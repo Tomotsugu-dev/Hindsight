@@ -19,7 +19,7 @@ pub(crate) mod snippet;
 use std::path::PathBuf;
 
 use crate::error::Result;
-use crate::storage::{Connection, DbError, SqliteResultExt};
+use crate::storage::{Connection, DbError, DbResult, SqliteResultExt};
 
 /// 记忆库连接——与主库 [`crate::storage::DbPool`] 同样的薄包装,独立类型
 /// 防止两个库的连接在函数签名里互相传错。
@@ -70,6 +70,19 @@ const SESSION_FRAMES_TABLE: &str = "
         PRIMARY KEY (session_id, first_line_no)
     ) WITHOUT ROWID;";
 
+/// Replaces the connection with an empty read-only database in memory, so every later read and
+/// write on it fails. The database file is closed and left as it is.
+///
+/// After a failed migration, the database still has the old layout, and reads and writes on it do
+/// not always fail: a new screenshot is skipped without an error. So screen memory and chat
+/// history are off for this run, and the next start tries the migration again.
+fn turn_off(conn: &mut rusqlite::Connection) -> DbResult<()> {
+    *conn =
+        rusqlite::Connection::open_in_memory_with_flags(rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .db()?;
+    Ok(())
+}
+
 impl MemoryDb {
     /// Opens or creates the memory database and makes sure its tables exist.
     /// Calling it again is safe.
@@ -93,6 +106,9 @@ impl MemoryDb {
     /// The connection runs one task at a time, in the order they were queued. This returns only
     /// after the maintenance has started, so later reads and writes queue up behind it and never
     /// see half-moved tables.
+    ///
+    /// If the migration fails, VACUUM does not run, and the connection is replaced by an empty
+    /// database: see [`turn_off`].
     async fn start_maintenance(&self) {
         let (started_tx, started) = tokio::sync::oneshot::channel();
         let conn = self.0.clone();
@@ -100,7 +116,13 @@ impl MemoryDb {
             let done = conn
                 .call(move |c| {
                     let _ = started_tx.send(());
-                    migrations::to_session_frames(c)?;
+                    if let Err(e) = migrations::to_session_frames(c) {
+                        log::error!(
+                            "memory: migration failed, the memory database is off until the next start: {e}"
+                        );
+                        turn_off(c)?;
+                        return Ok(());
+                    }
                     compact::compact(c)?;
                     Ok(())
                 })
@@ -361,36 +383,71 @@ mod tests {
         .unwrap();
     }
 
-    /// 打开旧库后马上读写：排在迁移后面，读到的已经是新结构。
-    #[tokio::test]
-    async fn calls_after_open_wait_for_the_migration() {
-        let dir = std::env::temp_dir().join(format!(
-            "hindsight-memory-migrate-test-{}",
-            std::process::id()
-        ));
+    /// 在临时目录里写一个 0.12 的旧库：a 已识别、带一行字，b 待识别。`extra` 最后执行。
+    /// 返回临时目录和库文件路径。
+    fn old_database(name: &str, extra: &str) -> (std::path::PathBuf, std::path::PathBuf) {
+        let dir =
+            std::env::temp_dir().join(format!("hindsight-memory-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("memory.sqlite");
-        {
-            let old = rusqlite::Connection::open(&path).unwrap();
-            old.execute_batch(
-                "CREATE TABLE frames (
-                     path TEXT PRIMARY KEY, ts TEXT NOT NULL, local_date TEXT NOT NULL,
-                     app_id TEXT, title TEXT,
-                     ocr_state INTEGER NOT NULL DEFAULT 0, attempts INTEGER NOT NULL DEFAULT 0,
-                     session_id INTEGER);
-                 CREATE TABLE session_lines (
-                     session_id INTEGER NOT NULL, line_no INTEGER NOT NULL, text TEXT NOT NULL,
-                     first_path TEXT NOT NULL, first_ts TEXT NOT NULL,
-                     PRIMARY KEY (session_id, line_no));
-                 INSERT INTO frames VALUES
-                     ('/shots/a.jpg', '2026-11-20T09:00:00+09:00', '2026-11-20', 'editor', 't', 1, 0, 1),
-                     ('/shots/b.jpg', '2026-11-20T09:00:05+09:00', '2026-11-20', 'editor', 't', 0, 0, NULL);
-                 INSERT INTO session_lines VALUES
-                     (1, 0, 'alpha line', '/shots/a.jpg', '2026-11-20T09:00:00+09:00');",
-            )
-            .unwrap();
-        }
+        let old = rusqlite::Connection::open(&path).unwrap();
+        old.execute_batch(
+            "CREATE TABLE frames (
+                 path TEXT PRIMARY KEY, ts TEXT NOT NULL, local_date TEXT NOT NULL,
+                 app_id TEXT, title TEXT,
+                 ocr_state INTEGER NOT NULL DEFAULT 0, attempts INTEGER NOT NULL DEFAULT 0,
+                 session_id INTEGER);
+             CREATE TABLE session_lines (
+                 session_id INTEGER NOT NULL, line_no INTEGER NOT NULL, text TEXT NOT NULL,
+                 first_path TEXT NOT NULL, first_ts TEXT NOT NULL,
+                 PRIMARY KEY (session_id, line_no));
+             INSERT INTO frames VALUES
+                 ('/shots/a.jpg', '2026-11-20T09:00:00+09:00', '2026-11-20', 'editor', 't', 1, 0, 1),
+                 ('/shots/b.jpg', '2026-11-20T09:00:05+09:00', '2026-11-20', 'editor', 't', 0, 0, NULL);
+             INSERT INTO session_lines VALUES
+                 (1, 0, 'alpha line', '/shots/a.jpg', '2026-11-20T09:00:00+09:00');",
+        )
+        .unwrap();
+        old.execute_batch(extra).unwrap();
+        (dir, path)
+    }
+
+    /// 迁移失败：之后的调用都报错，不在旧结构上读写；旧库原样留着，下次启动再迁移。
+    #[tokio::test]
+    async fn calls_fail_after_the_migration_fails() {
+        // 先占住 frames_old，迁移第一步改表名就会失败
+        let (dir, path) = old_database("migrate-fails", "CREATE TABLE frames_old (x);");
+
+        let db = MemoryDb::open_at(&path).await.unwrap();
+        let registered = frames::register(
+            &db,
+            "/shots/c.jpg".to_string(),
+            "2026-11-20T09:01:00+09:00".to_string(),
+            Some("editor".to_string()),
+            None,
+        )
+        .await;
+        assert!(registered.is_err(), "登记新截图应该报错");
+        assert!(
+            frames::take_pending(&db, 10).await.is_err(),
+            "取待识别截图应该报错"
+        );
+        db.0.close().await.unwrap();
+
+        // 旧库没动：还是两张截图、一行字
+        let old = rusqlite::Connection::open(&path).unwrap();
+        let count = |sql: &str| old.query_row(sql, [], |r| r.get::<_, i64>(0)).unwrap();
+        assert_eq!(count("SELECT COUNT(*) FROM frames"), 2);
+        assert_eq!(count("SELECT COUNT(*) FROM session_lines"), 1);
+        drop(old);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// 打开旧库后马上读写：排在迁移后面，读到的已经是新结构。
+    #[tokio::test]
+    async fn calls_after_open_wait_for_the_migration() {
+        let (dir, path) = old_database("migrate", "");
 
         let db = MemoryDb::open_at(&path).await.unwrap();
         // 第一个调用：取待识别截图，用的是新结构的列
