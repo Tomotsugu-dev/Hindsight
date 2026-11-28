@@ -7,6 +7,7 @@ use tauri::State;
 
 use crate::memory::search::{find_sessions, first_line_containing, screenshot_of_line};
 use crate::memory::snippet::snippet;
+use crate::memory::status::{MemoryStatus, StatusCell};
 use crate::memory::{digest, MemoryDb};
 use crate::storage::{DbPool, DbResult, SqliteResultExt};
 
@@ -18,6 +19,13 @@ pub(crate) fn require(mem: &MemoryState) -> Result<&MemoryDb, String> {
     mem.0
         .as_ref()
         .ok_or_else(|| "屏幕记忆库不可用(启动时打开失败,详见日志)".to_string())
+}
+
+/// Returns whether the screen memory database can be used at this start: ready, upgrading, or off
+/// with the reason. The notice at the top of the window uses it.
+#[tauri::command]
+pub fn memory_status(status: State<'_, StatusCell>) -> MemoryStatus {
+    status.get()
 }
 
 /// 历史回填:把主库已有截图的活动行登记为待消化帧。幂等,重复调用无副作用。

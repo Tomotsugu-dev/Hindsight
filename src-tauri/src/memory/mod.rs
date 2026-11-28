@@ -15,11 +15,13 @@ pub mod scheduled;
 pub mod search;
 pub mod sessions;
 pub(crate) mod snippet;
+pub mod status;
 
 use std::path::PathBuf;
 
 use crate::error::Result;
 use crate::storage::{Connection, DbError, DbResult, SqliteResultExt};
+use status::{Failure, MemoryStatus, StatusCell, Step};
 
 /// 记忆库连接——与主库 [`crate::storage::DbPool`] 同样的薄包装,独立类型
 /// 防止两个库的连接在函数签名里互相传错。
@@ -83,48 +85,70 @@ fn turn_off(conn: &mut rusqlite::Connection) -> DbResult<()> {
     Ok(())
 }
 
+/// The maintenance work: moves the database to the new layout if needed, then runs VACUUM if
+/// needed. Records the result in `status`.
+///
+/// Before a migration, the status is set to upgrading, and only then is `started` called, so the
+/// frontend sees it as soon as the open returns. After the migration, the status goes back to
+/// ready, and a failed VACUUM does not change it. If the migration fails, the status records why,
+/// and the database is turned off: see [`turn_off`].
+fn maintain(
+    c: &mut rusqlite::Connection,
+    status: &StatusCell,
+    started: impl FnOnce(),
+) -> DbResult<()> {
+    // If this check fails, take it as no migration: the migration checks again and reports the
+    // same error below
+    if migrations::has_session_lines(c).unwrap_or(false) {
+        status.set(MemoryStatus::Upgrading);
+    }
+    started();
+    if let Err(e) = migrations::to_session_frames(c) {
+        log::error!(
+            "memory: migration failed, the memory database is off until the next start: {e}"
+        );
+        status.set(MemoryStatus::Off {
+            failure: Failure::new(Step::Migrate, &e),
+        });
+        turn_off(c)?;
+        return Ok(());
+    }
+    status.set(MemoryStatus::Ready);
+    compact::compact(c)?;
+    Ok(())
+}
+
 impl MemoryDb {
     /// Opens or creates the memory database and makes sure its tables exist.
     /// Calling it again is safe.
     ///
     /// `synchronous = NORMAL` for the same reason as the main database: see
     /// [`crate::storage::DbPool::open`].
-    pub async fn open_at(path: &std::path::Path) -> Result<Self> {
+    pub async fn open_at(path: &std::path::Path, status: &StatusCell) -> Result<Self> {
         let conn = Connection::open(path).await?;
         conn.call(|c| c.execute_batch("PRAGMA synchronous = NORMAL;").db())
             .await?;
         let db = Self(conn);
         db.init_schema().await?;
-        db.start_maintenance().await;
+        db.start_maintenance(status.clone()).await;
         Ok(db)
     }
 
-    /// Starts the maintenance work in the background: moves an old database to the new layout
-    /// ([`migrations`]), then runs VACUUM if needed ([`compact`]). Waits only until it starts,
+    /// Starts the maintenance work in the background: see [`maintain`]. Waits only until it starts,
     /// not until it ends.
     ///
     /// The connection runs one task at a time, in the order they were queued. This returns only
     /// after the maintenance has started, so later reads and writes queue up behind it and never
     /// see half-moved tables.
-    ///
-    /// If the migration fails, VACUUM does not run, and the connection is replaced by an empty
-    /// database: see [`turn_off`].
-    async fn start_maintenance(&self) {
+    async fn start_maintenance(&self, status: StatusCell) {
         let (started_tx, started) = tokio::sync::oneshot::channel();
         let conn = self.0.clone();
         tokio::spawn(async move {
             let done = conn
                 .call(move |c| {
-                    let _ = started_tx.send(());
-                    if let Err(e) = migrations::to_session_frames(c) {
-                        log::error!(
-                            "memory: migration failed, the memory database is off until the next start: {e}"
-                        );
-                        turn_off(c)?;
-                        return Ok(());
-                    }
-                    compact::compact(c)?;
-                    Ok(())
+                    maintain(c, &status, || {
+                        let _ = started_tx.send(());
+                    })
                 })
                 .await;
             if let Err(e) = done {
@@ -137,9 +161,9 @@ impl MemoryDb {
     }
 
     /// 按当前账号的默认路径打开。
-    pub async fn open() -> Result<Self> {
+    pub async fn open(status: &StatusCell) -> Result<Self> {
         let path = memory_db_path()?;
-        Self::open_at(&path).await
+        Self::open_at(&path, status).await
     }
 
     /// 内存库,单元测试用。
@@ -315,6 +339,12 @@ impl MemoryDb {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
+
+    /// 状态转成给前端的 JSON。
+    fn json(status: &StatusCell) -> serde_json::Value {
+        serde_json::to_value(status.get()).unwrap()
+    }
 
     /// schema 建得起来 + trigram FTS 可用(bundled SQLite 版本达标的证明)。
     #[tokio::test]
@@ -419,7 +449,9 @@ mod tests {
         // 先占住 frames_old，迁移第一步改表名就会失败
         let (dir, path) = old_database("migrate-fails", "CREATE TABLE frames_old (x);");
 
-        let db = MemoryDb::open_at(&path).await.unwrap();
+        let db = MemoryDb::open_at(&path, &StatusCell::default())
+            .await
+            .unwrap();
         let registered = frames::register(
             &db,
             "/shots/c.jpg".to_string(),
@@ -449,7 +481,9 @@ mod tests {
     async fn calls_after_open_wait_for_the_migration() {
         let (dir, path) = old_database("migrate", "");
 
-        let db = MemoryDb::open_at(&path).await.unwrap();
+        let db = MemoryDb::open_at(&path, &StatusCell::default())
+            .await
+            .unwrap();
         // 第一个调用：取待识别截图，用的是新结构的列
         let pending = frames::take_pending(&db, 10).await.unwrap();
         assert_eq!(pending.len(), 1);
@@ -472,6 +506,97 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// 新库、迁移过的库：打开后状态都是 ready。
+    #[tokio::test]
+    async fn status_is_ready_after_a_normal_open() {
+        let (dir, path) = old_database("ready", "");
+        // 第一次打开把旧库迁移完，第二次打开的就是迁移过的库；第三个是新库
+        for path in [&path, &path, &dir.join("new.sqlite")] {
+            let status = StatusCell::default();
+            let db = MemoryDb::open_at(path, &status).await.unwrap();
+            // 排在维护任务后面，返回时维护已经做完
+            frames::take_pending(&db, 10).await.unwrap();
+            assert_eq!(json(&status), json!({ "state": "ready" }));
+            db.0.close().await.unwrap();
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// 不用迁移的库：维护开始时、做完后都是 ready，提示条不会闪一下。
+    #[test]
+    fn normal_start_never_shows_upgrading() {
+        let mut conn = rusqlite::Connection::open_in_memory().unwrap();
+        conn.execute_batch(FRAMES_TABLE).unwrap();
+        conn.execute_batch(SESSION_FRAMES_TABLE).unwrap();
+
+        let status = StatusCell::default();
+        let mut at_start = None;
+        maintain(&mut conn, &status, || at_start = Some(status.get())).unwrap();
+        assert_eq!(at_start, Some(MemoryStatus::Ready));
+        assert_eq!(status.get(), MemoryStatus::Ready);
+    }
+
+    /// 要迁移的库：开始迁移之前就是 upgrading，所以打开返回时前端已经能看到；迁移成功后回到 ready。
+    #[test]
+    fn status_is_upgrading_while_the_migration_runs() {
+        let (dir, path) = old_database("upgrading", "");
+        let mut conn = rusqlite::Connection::open(&path).unwrap();
+
+        let status = StatusCell::default();
+        let mut at_start = None;
+        maintain(&mut conn, &status, || at_start = Some(json(&status))).unwrap();
+        assert_eq!(at_start, Some(json!({ "state": "upgrading" })));
+        assert_eq!(json(&status), json!({ "state": "ready" }));
+        assert!(columns(&conn, "session_lines").is_empty(), "迁移做完了");
+
+        drop(conn);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// 迁移失败：状态是 off，步骤是 migrate，种类和原始报错都给前端。
+    #[tokio::test]
+    async fn failed_migration_reports_step_kind_and_detail() {
+        // 先占住 frames_old，迁移第一步改表名就会失败
+        let (dir, path) = old_database("migrate-fails-status", "CREATE TABLE frames_old (x);");
+
+        let status = StatusCell::default();
+        let db = MemoryDb::open_at(&path, &status).await.unwrap();
+        // 排在维护任务后面，返回时迁移已经失败了
+        assert!(frames::take_pending(&db, 10).await.is_err());
+        let v = json(&status);
+        assert_eq!(v["state"], "off");
+        assert_eq!(v["failure"]["step"], "migrate");
+        assert_eq!(v["failure"]["kind"], "other");
+        let detail = v["failure"]["detail"].as_str().unwrap();
+        assert!(detail.contains("frames_old"), "原始报错：{detail}");
+
+        db.0.close().await.unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// 打开失败：文件不是数据库。报错换算成 open 这一步、corrupt，原始报错原样给前端。
+    #[tokio::test]
+    async fn open_failure_reports_step_open() {
+        let dir = std::env::temp_dir().join(format!(
+            "hindsight-memory-open-fails-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("memory.sqlite");
+        std::fs::write(&path, "not a database. ".repeat(64)).unwrap();
+
+        let Err(e) = MemoryDb::open_at(&path, &StatusCell::default()).await else {
+            panic!("打开应该失败");
+        };
+        let failure = serde_json::to_value(Failure::new(Step::Open, &e)).unwrap();
+        assert_eq!(failure["step"], "open");
+        assert_eq!(failure["kind"], "corrupt");
+        assert_eq!(failure["detail"], e.to_string());
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     /// 记忆库按 WAL + NORMAL 打开，和主库一样。
     #[tokio::test]
     async fn open_at_uses_wal_and_normal_sync() {
@@ -480,7 +605,9 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
-        let db = MemoryDb::open_at(&dir.join("memory.sqlite")).await.unwrap();
+        let db = MemoryDb::open_at(&dir.join("memory.sqlite"), &StatusCell::default())
+            .await
+            .unwrap();
         let (mode, sync): (String, i64) =
             db.0.call(|c| {
                 let mode = c.query_row("PRAGMA journal_mode", [], |r| r.get(0)).db()?;

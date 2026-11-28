@@ -1554,7 +1554,9 @@ mod tests {
         // scratch 记忆库
         let tmp = std::env::temp_dir().join(format!("hindsight-e2e-{date}.sqlite"));
         let _ = std::fs::remove_file(&tmp);
-        let mem = MemoryDb::open_at(&tmp).await.unwrap();
+        let mem = MemoryDb::open_at(&tmp, &crate::memory::status::StatusCell::default())
+            .await
+            .unwrap();
 
         // 真实主库(只读用途;WAL 下与运行中的 app 并存)
         let main = crate::storage::db_path().unwrap();

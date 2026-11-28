@@ -11,6 +11,18 @@ use rusqlite::Connection;
 use super::{FRAMES_TABLE, SESSION_FRAMES_TABLE};
 use crate::storage::{DbResult, SqliteResultExt};
 
+/// Returns whether the database still has the table `session_lines`. If it does, the database
+/// has the old layout and needs the migration to `session_frames`.
+pub fn has_session_lines(conn: &Connection) -> DbResult<bool> {
+    conn.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sqlite_master
+                        WHERE type = 'table' AND name = 'session_lines')",
+        [],
+        |r| r.get(0),
+    )
+    .db()
+}
+
 /// Migrates the screen memory database from `session_lines` to `session_frames` (ADR-0021).
 ///
 /// In a single transaction, it adds an explicit integer primary key `id` to `frames` and drops
@@ -21,16 +33,7 @@ use crate::storage::{DbResult, SqliteResultExt};
 /// If it fails, the transaction rolls back, and the database stays as it was.
 pub fn to_session_frames(conn: &mut Connection) -> DbResult<bool> {
     let tx = conn.transaction().db()?;
-    // A database that still has session_lines has the old layout and needs the migration.
-    let old: bool = tx
-        .query_row(
-            "SELECT EXISTS(SELECT 1 FROM sqlite_master
-                            WHERE type = 'table' AND name = 'session_lines')",
-            [],
-            |r| r.get(0),
-        )
-        .db()?;
-    if !old {
+    if !has_session_lines(&tx)? {
         return Ok(false);
     }
     let started = Instant::now();

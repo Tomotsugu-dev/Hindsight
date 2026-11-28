@@ -218,13 +218,18 @@ pub fn run() {
                 }
 
                 // 屏幕记忆库(L2):打开失败不阻塞启动,采集端只是不登记帧
-                let memdb = match memory::MemoryDb::open().await {
+                let memory_status = memory::status::StatusCell::default();
+                let memdb = match memory::MemoryDb::open(&memory_status).await {
                     Ok(db) => Some(db),
                     Err(e) => {
                         log::warn!("屏幕记忆库打开失败,帧登记停用: {e}");
+                        memory_status.set(memory::status::MemoryStatus::Off {
+                            failure: memory::status::Failure::new(memory::status::Step::Open, &e),
+                        });
                         None
                     }
                 };
+                handle.manage(memory_status);
                 // The queue of focus changes, see plugins::events::focus. Capture runs every 5 seconds,
                 // so the queue is full only if nothing is taken from it for 5 minutes
                 let (focus_tx, focus_rx) = tokio::sync::mpsc::channel(64);
@@ -395,6 +400,7 @@ pub fn run() {
             commands::ai_models::cancel_model_download,
             commands::ai_models::list_partial_downloads,
             // --- 屏幕记忆(L2/L3) ---
+            commands::screen_memory::memory_status,
             commands::screen_memory::memory_backfill,
             commands::screen_memory::memory_digest_now,
             commands::screen_memory::memory_digest_stop,
