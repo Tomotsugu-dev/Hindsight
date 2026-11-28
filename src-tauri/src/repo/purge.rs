@@ -320,7 +320,9 @@ fn cut_sessions_across(tx: &Connection, at_s: &str) -> DbResult<()> {
         let mut kept_runs = Vec::new();
         for (i, &(_, frame_id, late)) in runs.iter().enumerate() {
             let (start, end) = (start_of(i), start_of(i + 1).max(start_of(i)));
-            if !late {
+            // Drop empty runs: when start line numbers are past the end of the text, several empty
+            // runs would get the same start line number
+            if !late && start < end {
                 kept_runs.push((kept.len() as i64, frame_id));
                 kept.extend_from_slice(&lines[start..end]);
             }
@@ -1702,6 +1704,64 @@ mod tests {
                 Some((format!("{sid}-2.jpg"), "2026-11-20T20:55:00+09:00".into())),
             ]
         );
+    }
+
+    /// 起始行号超出文字行数的段没有行（OCR 在内存里留着旧行号时会写出这种记录）。截断时跳过它们：
+    /// 两段空的拿到同一个起始行号会主键冲突，整次截断失败。
+    #[tokio::test]
+    async fn truncate_at_skips_runs_that_start_past_the_text() {
+        let pool = fresh_test_pool().await;
+        let mem = MemoryDb::open_in_memory().await.unwrap();
+        let sid = seed_text(
+            &mem,
+            None,
+            "2026-11-20T20:50:00+09:00",
+            "2026-11-20T21:20:00+09:00",
+            &[
+                ("睡前看到的第一行字", "2026-11-20T20:50:00+09:00"),
+                ("睡前看到的第二行字", "2026-11-20T20:52:00+09:00"),
+                ("睡前看到的第三行字", "2026-11-20T20:55:00+09:00"),
+                ("睡着以后才出现的字幕", "2026-11-20T21:05:00+09:00"),
+            ],
+        )
+        .await;
+        // 后三段的起始行号都往后挪 3：变成 4、5、6，文字只有 4 行
+        mem.0
+            .call(move |conn| {
+                conn.execute(
+                    "UPDATE session_frames SET first_line_no = first_line_no + 3
+                      WHERE session_id = ?1 AND first_line_no > 0",
+                    [sid],
+                )
+                .db()
+            })
+            .await
+            .unwrap();
+
+        truncate_at(&pool, Some(&mem), Path::new(""), TEST_SELF_ID, at(CUT))
+            .await
+            .unwrap();
+
+        let runs: Vec<(i64, String)> = mem
+            .0
+            .call(move |conn| {
+                let mut stmt = conn
+                    .prepare(
+                        "SELECT sf.first_line_no, f.path
+                           FROM session_frames sf JOIN frames f ON f.id = sf.frame_id
+                          WHERE sf.session_id = ?1 ORDER BY sf.first_line_no",
+                    )
+                    .db()?;
+                let rows = stmt
+                    .query_map([sid], |r| Ok((r.get(0)?, r.get(1)?)))
+                    .db()?
+                    .collect::<rusqlite::Result<Vec<_>>>()
+                    .db()?;
+                Ok(rows)
+            })
+            .await
+            .unwrap();
+        assert_eq!(runs, [(0, format!("{sid}-0.jpg"))]);
     }
 
     /// 别的设备同步过来的文字不动，哪怕在截断点之后。
