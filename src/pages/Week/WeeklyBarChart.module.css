@@ -106,10 +106,11 @@
   box-shadow: inset 1px 0 0 var(--segment-seam);
 }
 
-/* —— 右侧：总时长 —— */
+/* Keep localized durations on one line while scaling the column with the text. */
 .total {
   flex-shrink: 0;
-  width: calc(60px * var(--font-scale));
+  width: calc(96px * var(--font-scale));
+  white-space: nowrap;
   text-align: right;
   font-size: calc(var(--font-size-body-sm) * var(--font-scale));
   font-weight: var(--font-weight-600);
