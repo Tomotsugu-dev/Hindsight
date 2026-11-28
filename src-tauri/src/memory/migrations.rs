@@ -63,15 +63,22 @@ pub fn to_session_frames(conn: &mut Connection) -> DbResult<bool> {
         [],
     )
     .db()?;
-    // Merge session_lines by (session, screenshot path first_path): for each screenshot, keep only
-    // the first line number of its text, and look up its integer frame_id in frames. LEFT JOIN
-    // keeps the runs whose screenshot is no longer in frames (frame_id is NULL). If they were
-    // dropped, their lines would belong to the screenshot before them.
+    // Merge session_lines by (session_id, first_path), so that each screenshot keeps one run
+    // record (start line number + frame_id):
+    // - ROW_NUMBER() - 1 numbers the lines in each session again from 0, instead of using
+    //   line_no. When an older version's cut deleted lines in the middle, line_no has gaps, but
+    //   text_sessions.text is built from the remaining lines with no gaps. With the new numbers,
+    //   the two indexes match.
+    // - LEFT JOIN with frames: a run whose screenshot was deleted is kept with frame_id = NULL.
+    //   Otherwise a lookup would give its lines to the screenshot before it.
     let runs = tx
         .execute(
             "INSERT INTO session_frames(session_id, first_line_no, frame_id)
-             SELECT l.session_id, MIN(l.line_no) AS first_line_no, f.id
-               FROM session_lines l LEFT JOIN frames f ON f.path = l.first_path
+             SELECT l.session_id, MIN(l.pos) AS first_line_no, f.id
+               FROM (SELECT session_id, first_path,
+                            ROW_NUMBER() OVER (PARTITION BY session_id ORDER BY line_no) - 1 AS pos
+                       FROM session_lines) l
+               LEFT JOIN frames f ON f.path = l.first_path
               GROUP BY l.session_id, l.first_path
               ORDER BY l.session_id, first_line_no",
             [],
@@ -238,6 +245,37 @@ mod tests {
             }
             assert_eq!(rows(conn, TEXTS), texts);
             assert_eq!(rows(conn, FRAMES), frames);
+        })
+        .await;
+    }
+
+    /// 0.12 挂机截断删掉一段里的部分行以后，常驻 OCR 接着旧行号往下写，行号会断档；会话文字是剩下
+    /// 的行拼起来的。迁移后按行在文字里的位置编号：会话 3 原来的第 3、4 行是文字的第 2、3 行，来自 b。
+    #[tokio::test]
+    async fn migration_numbers_lines_by_their_place_in_the_text() {
+        on_old_database(|conn| {
+            conn.execute_batch(
+                "INSERT INTO session_lines VALUES
+                     (3, 0, 'one',   '/shots/a.jpg', '2026-11-20T09:00:00+09:00'),
+                     (3, 1, 'two',   '/shots/a.jpg', '2026-11-20T09:00:00+09:00'),
+                     (3, 3, 'four',  '/shots/b.jpg', '2026-11-20T09:00:05+09:00'),
+                     (3, 4, 'five',  '/shots/b.jpg', '2026-11-20T09:00:05+09:00');",
+            )
+            .unwrap();
+
+            assert!(to_session_frames(conn).unwrap());
+
+            let a = Some((
+                "/shots/a.jpg".to_string(),
+                "2026-11-20T09:00:00+09:00".to_string(),
+            ));
+            let b = Some((
+                "/shots/b.jpg".to_string(),
+                "2026-11-20T09:00:05+09:00".to_string(),
+            ));
+            assert_eq!(frame_of_line(conn, 3, 1), a);
+            assert_eq!(frame_of_line(conn, 3, 2), b, "文字的第 2 行来自 b");
+            assert_eq!(frame_of_line(conn, 3, 3), b);
         })
         .await;
     }
