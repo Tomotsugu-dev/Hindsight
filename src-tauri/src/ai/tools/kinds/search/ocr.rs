@@ -5,7 +5,7 @@ use std::fmt::Display;
 use std::sync::LazyLock;
 
 use chrono::NaiveDate;
-use rusqlite::params;
+use rusqlite::{params, OptionalExtension};
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -285,13 +285,17 @@ struct Line {
 ///
 /// 关键词都只在标题里时，用这一段的第一行。
 fn line_of(conn: &rusqlite::Connection, session: i64, keywords: &[String]) -> DbResult<Line> {
+    // Finding the session and reading its text are two calls, and the session may be deleted in
+    // between: then take it as having no text
     let text: String = conn
         .query_row(
             "SELECT text FROM text_sessions WHERE id = ?1",
             params![session],
             |r| r.get(0),
         )
-        .db()?;
+        .optional()
+        .db()?
+        .unwrap_or_default();
     for k in keywords {
         if let Some((line_no, line)) = first_line_containing(&text, k) {
             let after = SNIPPET_MAX_CHARS.saturating_sub(SNIPPET_BEFORE_CHARS + k.chars().count());
@@ -673,6 +677,22 @@ mod tests {
         assert_eq!(line, &expected);
         assert_eq!(line.chars().count(), SNIPPET_MAX_CHARS + 2);
         assert_eq!(f.windows[0].screenshot.as_deref(), Some("shots/1-1.jpg"));
+    }
+
+    /// 找到会话以后、读它的文字之前，会话被删了（两次数据库调用之间）：这一段给空片段、没有截图，
+    /// 整次查询不失败。
+    #[tokio::test]
+    async fn a_session_deleted_before_its_line_is_read_gives_an_empty_line() {
+        let ctx = real_ctx(&main_db().await).await;
+
+        let line = ctx
+            .mem
+            .call(|c| line_of(c, 999, &["财务".to_string()]))
+            .await
+            .unwrap();
+
+        assert_eq!(line.text, "");
+        assert_eq!(line.shot, None);
     }
 
     #[tokio::test]
