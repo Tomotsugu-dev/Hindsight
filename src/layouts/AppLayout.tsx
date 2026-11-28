@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "../components/Sidebar/Sidebar";
 import { WindowControls } from "../components/WindowControls/WindowControls";
+import { useWindowMaximized } from "../hooks/useWindowMaximized";
 import { ErrorBoundary } from "../components/ErrorBoundary/ErrorBoundary";
 import { ScrollIndicator } from "../components/ScrollIndicator/ScrollIndicator";
 import { GnomeExtensionBanner } from "../components/GnomeExtensionBanner/GnomeExtensionBanner";
@@ -10,8 +11,9 @@ import styles from "./AppLayout.module.css";
 export function AppLayout() {
   const location = useLocation();
   const contentRef = useRef<HTMLElement>(null);
+  const isMaximized = useWindowMaximized();
   return (
-    <div className={styles.shell} data-part="app">
+    <div className={styles.shell} data-part="app" data-maximized={isMaximized}>
       <div className={styles.dragStrip} data-tauri-drag-region />
 
       <main ref={contentRef} className={styles.content} data-part="content">
@@ -31,7 +33,7 @@ export function AppLayout() {
         <Sidebar />
       </div>
 
-      <WindowControls />
+      <WindowControls isMaximized={isMaximized} />
     </div>
   );
 }
