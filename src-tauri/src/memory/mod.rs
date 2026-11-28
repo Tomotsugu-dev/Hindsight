@@ -445,6 +445,15 @@ mod tests {
                  (1, 0, 'alpha line', '/shots/a.jpg', '2026-11-20T09:00:00+09:00');",
         )
         .unwrap();
+        // 0.12.2 的其余表（text_sessions），再放进会话 1
+        old.execute_batch(V0_12_2_SCHEMA_START).unwrap();
+        old.execute(
+            "INSERT INTO text_sessions(id, local_date, started_ts, ended_ts, app_id, title, text)
+             VALUES (1, '2026-11-20', '2026-11-20T09:00:00+09:00', '2026-11-20T09:00:00+09:00',
+                     'editor', 't', 'alpha line')",
+            [],
+        )
+        .unwrap();
         old.execute_batch(extra).unwrap();
         (dir, path)
     }

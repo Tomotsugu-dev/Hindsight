@@ -71,13 +71,17 @@ pub fn to_session_frames(conn: &mut Connection) -> DbResult<bool> {
     //   the two indexes match.
     // - LEFT JOIN with frames: a run whose screenshot was deleted is kept with frame_id = NULL.
     //   Otherwise a lookup would give its lines to the screenshot before it.
+    // - WHERE session_id IN (...): migrate only rows whose session still exists in text_sessions.
+    //   After a session is deleted, OCR can still append lines to its old id; those orphan rows
+    //   would never be read or deleted again.
     let runs = tx
         .execute(
             "INSERT INTO session_frames(session_id, first_line_no, frame_id)
              SELECT l.session_id, MIN(l.pos) AS first_line_no, f.id
                FROM (SELECT session_id, first_path,
                             ROW_NUMBER() OVER (PARTITION BY session_id ORDER BY line_no) - 1 AS pos
-                       FROM session_lines) l
+                       FROM session_lines
+                      WHERE session_id IN (SELECT id FROM text_sessions)) l
                LEFT JOIN frames f ON f.path = l.first_path
               GROUP BY l.session_id, l.first_path
               ORDER BY l.session_id, first_line_no",
@@ -255,7 +259,10 @@ mod tests {
     async fn migration_numbers_lines_by_their_place_in_the_text() {
         on_old_database(|conn| {
             conn.execute_batch(
-                "INSERT INTO session_lines VALUES
+                "INSERT INTO text_sessions(id, local_date, started_ts, ended_ts, text) VALUES
+                     (3, '2026-11-20', '2026-11-20T09:00:00+09:00', '2026-11-20T09:00:05+09:00',
+                      'one' || char(10) || 'two' || char(10) || 'four' || char(10) || 'five');
+                 INSERT INTO session_lines VALUES
                      (3, 0, 'one',   '/shots/a.jpg', '2026-11-20T09:00:00+09:00'),
                      (3, 1, 'two',   '/shots/a.jpg', '2026-11-20T09:00:00+09:00'),
                      (3, 3, 'four',  '/shots/b.jpg', '2026-11-20T09:00:05+09:00'),
@@ -330,6 +337,31 @@ mod tests {
                 ),
                 0
             );
+        })
+        .await;
+    }
+
+    /// 会话已经删了、OCR 还接着往这个会话号里写的行（清除数据以后还在同一个窗口）：没有会话认领，
+    /// 不迁进 session_frames；别的会话照常迁移。
+    #[tokio::test]
+    async fn lines_of_a_deleted_session_are_not_migrated() {
+        on_old_database(|conn| {
+            conn.execute_batch(
+                "INSERT INTO session_lines
+                 VALUES (7, 2, 'orphan line', '/shots/d.jpg', '2026-11-20T11:00:00+09:00');",
+            )
+            .unwrap();
+
+            assert!(to_session_frames(conn).unwrap());
+
+            assert_eq!(
+                count(
+                    conn,
+                    "SELECT COUNT(*) FROM session_frames WHERE session_id = 7"
+                ),
+                0
+            );
+            assert_eq!(count(conn, "SELECT COUNT(*) FROM session_frames"), 3);
         })
         .await;
     }
