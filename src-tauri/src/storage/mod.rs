@@ -15,6 +15,7 @@
 //! monomorphization it is the same code. Its only purpose is to keep the noise out of SQL calls.
 
 pub mod connection;
+pub mod downgrade_guard;
 pub mod migrations;
 pub mod pool;
 

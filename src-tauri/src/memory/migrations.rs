@@ -11,6 +11,10 @@ use rusqlite::Connection;
 use super::{FRAMES_TABLE, SESSION_FRAMES_TABLE};
 use crate::storage::{DbResult, SqliteResultExt};
 
+/// The memory database layout version that this code knows: see
+/// [`crate::storage::downgrade_guard`]. Version 1 is the layout of ADR-0021.
+pub const LAYOUT_VERSION: i64 = 1;
+
 /// Returns whether the database still has the table `session_lines`. If it does, the database
 /// has the old layout and needs the migration to `session_frames`.
 pub fn has_session_lines(conn: &Connection) -> DbResult<bool> {

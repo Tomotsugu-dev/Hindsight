@@ -6,6 +6,8 @@ use std::sync::{Arc, Mutex};
 use rusqlite::ffi::ErrorCode;
 use serde::Serialize;
 
+use crate::storage::downgrade_guard::NewerLayout;
+
 /// The state of the screen memory database. In JSON it is `{"state": "ready"}`,
 /// `{"state": "upgrading"}` or `{"state": "off", "failure": {...}}`.
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
@@ -45,6 +47,9 @@ pub enum FailureKind {
     Busy,
     IoError,
     Corrupt,
+    /// A newer version of Hindsight has changed the layout of the database, and this version
+    /// cannot read it.
+    Newer,
     Other,
 }
 
@@ -60,12 +65,15 @@ impl Failure {
 }
 
 impl FailureKind {
-    /// Finds the SQLite error code in `error` and returns its kind.
+    /// Finds a [`NewerLayout`] or a SQLite error code in `error`, and returns its kind.
     ///
     /// The error can be wrapped in other errors, for example an app error that holds a database
-    /// error, so this goes through the sources one by one. Without a SQLite error code, the kind
-    /// is `Other`.
+    /// error, so this goes through the sources one by one. Without either of them, the kind is
+    /// `Other`.
     pub fn of(error: &(dyn std::error::Error + 'static)) -> Self {
+        if NewerLayout::find(error).is_some() {
+            return Self::Newer;
+        }
         let code = std::iter::successors(Some(error), |e| e.source())
             .find_map(|e| e.downcast_ref::<rusqlite::Error>()?.sqlite_error_code());
         match code {

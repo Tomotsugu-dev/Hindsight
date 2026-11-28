@@ -20,7 +20,7 @@ pub mod status;
 use std::path::PathBuf;
 
 use crate::error::Result;
-use crate::storage::{Connection, DbError, DbResult, SqliteResultExt};
+use crate::storage::{downgrade_guard, Connection, DbError, DbResult, SqliteResultExt};
 use status::{Failure, MemoryStatus, StatusCell, Step};
 
 /// 记忆库连接——与主库 [`crate::storage::DbPool`] 同样的薄包装,独立类型
@@ -85,8 +85,8 @@ fn turn_off(conn: &mut rusqlite::Connection) -> DbResult<()> {
     Ok(())
 }
 
-/// The maintenance work: moves the database to the new layout if needed, then runs VACUUM if
-/// needed. Records the result in `status`.
+/// The maintenance work: moves the database to the new layout if needed, writes the layout
+/// version, then runs VACUUM if needed. Records the result in `status`.
 ///
 /// Before a migration, the status is set to upgrading, and only then is `started` called, so the
 /// frontend sees it as soon as the open returns. After the migration, the status goes back to
@@ -114,6 +114,7 @@ fn maintain(
         return Ok(());
     }
     status.set(MemoryStatus::Ready);
+    downgrade_guard::record(c, migrations::LAYOUT_VERSION)?;
     compact::compact(c)?;
     Ok(())
 }
@@ -124,8 +125,13 @@ impl MemoryDb {
     ///
     /// `synchronous = NORMAL` for the same reason as the main database: see
     /// [`crate::storage::DbPool::open`].
+    ///
+    /// If the database's layout version is newer than this program's, it writes nothing and
+    /// returns [`downgrade_guard::NewerLayout`].
     pub async fn open_at(path: &std::path::Path, status: &StatusCell) -> Result<Self> {
         let conn = Connection::open(path).await?;
+        conn.call(|c| downgrade_guard::check(c, migrations::LAYOUT_VERSION))
+            .await?;
         conn.call(|c| c.execute_batch("PRAGMA synchronous = NORMAL;").db())
             .await?;
         let db = Self(conn);
@@ -719,6 +725,96 @@ mod tests {
         assert_eq!(line_1.as_deref(), Some("/shots/c.jpg"));
 
         db.0.close().await.unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// downgrade_guard 里的版本号；没有这张表就是空的。
+    fn layout_versions(conn: &rusqlite::Connection) -> Vec<i64> {
+        if columns(conn, "downgrade_guard").is_empty() {
+            return Vec::new();
+        }
+        let mut stmt = conn.prepare("SELECT version FROM downgrade_guard").unwrap();
+        stmt.query_map([], |r| r.get(0))
+            .unwrap()
+            .map(|version| version.unwrap())
+            .collect()
+    }
+
+    /// 库里所有表、索引、触发器的定义。
+    fn schema(conn: &rusqlite::Connection) -> Vec<(String, String, Option<String>)> {
+        let mut stmt = conn
+            .prepare("SELECT type, name, sql FROM sqlite_master ORDER BY type, name")
+            .unwrap();
+        stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+            .unwrap()
+            .map(|row| row.unwrap())
+            .collect()
+    }
+
+    /// 迁移完的库、新库：维护做完后都记下结构版本号 1，只有一行。
+    #[tokio::test]
+    async fn the_layout_version_is_recorded() {
+        let (dir, path) = old_database("layout-version", "");
+        // 第二次打开同一个库：不会多出一行
+        for path in [&path, &path, &dir.join("new.sqlite")] {
+            let db = MemoryDb::open_at(path, &StatusCell::default())
+                .await
+                .unwrap();
+            frames::take_pending(&db, 10).await.unwrap();
+            db.0.close().await.unwrap();
+
+            let conn = rusqlite::Connection::open(path).unwrap();
+            assert_eq!(layout_versions(&conn), [1]);
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// 迁移失败的库还是旧结构，不记结构版本号。
+    #[tokio::test]
+    async fn a_failed_migration_records_no_version() {
+        let (dir, path) = old_database("layout-version-failed", "CREATE TABLE frames_old (x);");
+        let db = MemoryDb::open_at(&path, &StatusCell::default())
+            .await
+            .unwrap();
+        assert!(frames::take_pending(&db, 10).await.is_err());
+        db.0.close().await.unwrap();
+
+        let conn = rusqlite::Connection::open(&path).unwrap();
+        assert!(layout_versions(&conn).is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// 库的结构版本号比这个程序新：打不开，种类是 newer，而且一条都不写。
+    #[tokio::test]
+    async fn a_newer_layout_is_refused() {
+        let (dir, _) = old_database("layout-version-newer", "");
+        let path = dir.join("newer.sqlite");
+        // 假装更新的版本升级过这个库
+        let conn = rusqlite::Connection::open(&path).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE downgrade_guard (version INTEGER NOT NULL);
+             INSERT INTO downgrade_guard VALUES (2);
+             PRAGMA user_version = 99;",
+        )
+        .unwrap();
+        let before = schema(&conn);
+        drop(conn);
+
+        let Err(e) = MemoryDb::open_at(&path, &StatusCell::default()).await else {
+            panic!("应该打不开");
+        };
+        let failure = serde_json::to_value(Failure::new(Step::Open, &e)).unwrap();
+        assert_eq!(failure["step"], "open");
+        assert_eq!(failure["kind"], "newer");
+
+        let conn = rusqlite::Connection::open(&path).unwrap();
+        assert_eq!(schema(&conn), before, "表结构没变");
+        let user_version: i64 = conn
+            .query_row("PRAGMA user_version", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(user_version, 99, "user_version 没被改");
+        assert_eq!(layout_versions(&conn), [2]);
+        drop(conn);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
