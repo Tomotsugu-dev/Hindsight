@@ -107,6 +107,12 @@ impl Folder {
             }
         }
         if !fresh.is_empty() {
+            // TODO: `next_line_no` and `seen` are a copy in memory of this session's text in the
+            // database, and only this code updates them. `purge::truncate_at`, clearing data and
+            // deleting an app's data change the database but not this copy. Then, when lines are
+            // added to this session, the new screenshot's `first_line_no` is larger than the
+            // number of lines in the text. If the whole session was deleted, the lines go to a
+            // session that does not exist. Rework this to use only the text in the database.
             append_lines(db, cur.id, cur.next_line_no, &fresh, &frame.path, &frame.ts).await?;
             cur.next_line_no += fresh.len() as i64;
             for n in fresh {
