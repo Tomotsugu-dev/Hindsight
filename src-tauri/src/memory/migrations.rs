@@ -49,10 +49,13 @@ pub fn to_session_frames(conn: &mut Connection) -> DbResult<bool> {
     .db()?;
     tx.execute_batch(FRAMES_TABLE).db()?;
     tx.execute_batch(SESSION_FRAMES_TABLE).db()?;
+    // Copy the rowid too: in the new layout, `id` is the rowid. After going back to an older
+    // version and then updating again, the migration runs a second time, and with the same ids,
+    // session_frames still points to the right screenshots
     tx.execute(
-        "INSERT INTO frames(path, ts, app_id, title, ocr_state, attempts, session_id)
-         SELECT path, ts, app_id, title, ocr_state, attempts, session_id
-           FROM frames_old ORDER BY rowid",
+        "INSERT INTO frames(id, path, ts, app_id, title, ocr_state, attempts, session_id)
+         SELECT rowid, path, ts, app_id, title, ocr_state, attempts, session_id
+           FROM frames_old",
         [],
     )
     .db()?;

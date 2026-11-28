@@ -622,4 +622,103 @@ mod tests {
 
         let _ = std::fs::remove_dir_all(&dir);
     }
+
+    /// v0.12.2 打开记忆库时执行的语句，原样抄到建 session_lines 为止（中文注释也是原样）。
+    /// 退回 0.12 时，它会在迁移过的库里重新建出一张空的 session_lines。
+    const V0_12_2_SCHEMA_START: &str = "PRAGMA journal_mode = WAL;
+
+        -- 每个落盘帧一条(采集侧登记,消化 worker 消费)
+        CREATE TABLE IF NOT EXISTS frames (
+            path        TEXT PRIMARY KEY,   -- 截图相对路径(相对截图根目录)
+            ts          TEXT NOT NULL,      -- 拍摄时刻(RFC3339)
+            local_date  TEXT NOT NULL,      -- 本地日期(YYYY-MM-DD)
+            app_id      TEXT,
+            title       TEXT,
+            ocr_state   INTEGER NOT NULL DEFAULT 0,  -- 0待 1完 2失败
+            attempts    INTEGER NOT NULL DEFAULT 0,  -- 失败重试计数
+            session_id  INTEGER             -- L3 文本会话归属
+        );
+        CREATE INDEX IF NOT EXISTS idx_frames_state
+            ON frames(ocr_state, ts);
+
+        -- L3 文本会话(折叠后的检索单元)
+        CREATE TABLE IF NOT EXISTS text_sessions (
+            id INTEGER PRIMARY KEY,
+            local_date TEXT NOT NULL,
+            started_ts TEXT NOT NULL,
+            ended_ts   TEXT NOT NULL,
+            app_id TEXT,
+            title  TEXT,
+            text   TEXT NOT NULL DEFAULT '',  -- session_lines 的物化拼接
+            guid   TEXT,                      -- 跨设备全局 id(可选上云用)
+            origin_device TEXT                -- NULL=本机;非 NULL=来自该设备
+        );
+
+        -- 行级留痕:每个唯一行 + 首次出现帧(证据卡精确到帧)
+        CREATE TABLE IF NOT EXISTS session_lines (
+            session_id INTEGER NOT NULL,
+            line_no    INTEGER NOT NULL,
+            text       TEXT NOT NULL,
+            first_path TEXT NOT NULL,
+            first_ts   TEXT NOT NULL,
+            PRIMARY KEY (session_id, line_no)
+        );";
+
+    /// 退回 0.12 再升回来：迁移会再跑一次。截图的 id 不能变，每一行还对到原来的截图。
+    #[tokio::test]
+    async fn a_second_migration_keeps_frame_ids() {
+        let (dir, path) = old_database("second-migration", "");
+        // 第一次迁移：a 的 id 是 1，b 是 2
+        let db = MemoryDb::open_at(&path, &StatusCell::default())
+            .await
+            .unwrap();
+        frames::take_pending(&db, 10).await.unwrap();
+        db.0.close().await.unwrap();
+
+        // 在新结构上留一个 id 空洞：加上 c（id 3，会话 1 从第 1 行起是它的），再删掉 b
+        let conn = rusqlite::Connection::open(&path).unwrap();
+        conn.execute_batch(
+            "INSERT INTO frames(id, path, ts, app_id, title, ocr_state, session_id)
+                 VALUES (3, '/shots/c.jpg', '2026-11-20T09:00:10+09:00', 'editor', 't', 1, 1);
+             INSERT INTO session_frames VALUES (1, 1, 3);
+             DELETE FROM frames WHERE path = '/shots/b.jpg';",
+        )
+        .unwrap();
+        // 退回 0.12：它重新建出一张空的 session_lines
+        conn.execute_batch(V0_12_2_SCHEMA_START).unwrap();
+        drop(conn);
+
+        // 升回来：又迁移一次
+        let db = MemoryDb::open_at(&path, &StatusCell::default())
+            .await
+            .unwrap();
+        let (migrated, ids, line_0, line_1) =
+            db.0.call(|conn| {
+                let mut stmt = conn.prepare("SELECT id, path FROM frames ORDER BY id")?;
+                let ids = stmt
+                    .query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?
+                    .collect::<rusqlite::Result<Vec<_>>>()?;
+                Ok((
+                    !migrations::has_session_lines(conn)?,
+                    ids,
+                    search::screenshot_of_line(conn, 1, 0)?.map(|(path, _)| path),
+                    search::screenshot_of_line(conn, 1, 1)?.map(|(path, _)| path),
+                ))
+            })
+            .await
+            .unwrap();
+        assert!(migrated, "又迁移了一次");
+        assert_eq!(
+            ids,
+            [
+                (1, "/shots/a.jpg".to_string()),
+                (3, "/shots/c.jpg".to_string())
+            ]
+        );
+        assert_eq!(line_0.as_deref(), Some("/shots/a.jpg"));
+        assert_eq!(line_1.as_deref(), Some("/shots/c.jpg"));
+
+        db.0.close().await.unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }
