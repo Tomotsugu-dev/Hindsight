@@ -738,20 +738,15 @@ async fn tick(inner: &Inner) -> Result<()> {
                 None => None,
             }
         };
-        // L2 帧登记:落盘成功的帧登进屏幕记忆库,消化 worker 按此消费。
-        // 失败只告警——记忆库问题永远不阻塞采集。
-        if let (Some(mem), Some(path)) = (inner.memory.as_ref(), shot.as_ref()) {
-            if let Err(e) = memory_frames::register(
-                mem,
-                path.clone(),
-                now.to_rfc3339(),
-                Some(info.app_name.clone()),
-                Some(info.title.clone()),
-            )
-            .await
-            {
-                log::warn!("帧登记失败 ({path}): {e}");
-            }
+        // Register the screenshot in the memory database. OCR reads the screenshots to recognize
+        // from there.
+        // TODO: the path, time, app and title that are registered are also in the activity row
+        // that `insert_new` writes below, and `backfill_from_activities` builds the same records
+        // again from activity rows. The same facts are kept twice. Capture could stop writing to
+        // the memory database, and OCR could find the screenshots it has not recognized yet in
+        // the main database.
+        if let Some(path) = shot.as_ref() {
+            register_frame(inner.memory.as_ref(), path, now, &info);
         }
         // 忽略规则：命中的行照常入库（截图/OCR 不受影响），仅打 excluded 标记，
         // 统计/报表/AI 总结一律跳过。叶子锁（同 keepawake），持 current 时可取。
@@ -1086,6 +1081,27 @@ async fn take_screenshot(inner: &Inner, expected_pid: u32) -> Option<String> {
             None
         }
     }
+}
+
+/// Registers a screenshot in the memory database in a background task, without waiting for it to
+/// finish. If the registration fails, it only logs a warning.
+///
+/// The memory database connection runs one task at a time, and the migration and `VACUUM` at
+/// start can keep it busy for a long time. If capture waited, no app switch would be recorded
+/// during that time.
+fn register_frame(memory: Option<&MemoryDb>, path: &str, at: DateTime<Local>, info: &WindowInfo) {
+    let Some(mem) = memory else {
+        return;
+    };
+    let (mem, path, ts) = (mem.clone(), path.to_string(), at.to_rfc3339());
+    let (app, title) = (info.app_name.clone(), info.title.clone());
+    tokio::spawn(async move {
+        if let Err(e) =
+            memory_frames::register(&mem, path.clone(), ts, Some(app), Some(title)).await
+        {
+            log::warn!("帧登记失败 ({path}): {e}");
+        }
+    });
 }
 
 #[cfg(test)]
@@ -1845,5 +1861,57 @@ mod tests {
         tick(&service.inner).await.unwrap();
 
         assert_eq!(recorded(&pool).await.len(), 1);
+    }
+
+    /// 记忆库正忙（比如启动时在迁移）：登记截图不等它，马上返回；记忆库空下来以后，截图照样登记进去。
+    #[tokio::test]
+    async fn registering_a_frame_does_not_wait_for_a_busy_memory_db() {
+        use crate::storage::SqliteResultExt;
+        let mem = MemoryDb::open_in_memory().await.unwrap();
+
+        // 占住记忆库的连接，直到测试放开它
+        let (started_tx, started_rx) = tokio::sync::oneshot::channel();
+        let (release_tx, release_rx) = std::sync::mpsc::channel::<()>();
+        let conn = mem.0.clone();
+        let busy = tokio::spawn(async move {
+            conn.call(move |_| {
+                let _ = started_tx.send(());
+                let _ = release_rx.recv();
+                Ok(())
+            })
+            .await
+        });
+        started_rx.await.unwrap();
+
+        let info = WindowInfo {
+            app_name: "Code".into(),
+            title: "main.rs".into(),
+            app_path: None,
+            pid: 1,
+        };
+        let returned = tokio::time::timeout(std::time::Duration::from_secs(1), async {
+            register_frame(Some(&mem), "/shots/a.jpg", Local::now(), &info)
+        })
+        .await;
+        release_tx.send(()).unwrap();
+        busy.await.unwrap().unwrap();
+        assert!(returned.is_ok(), "记忆库忙的时候，登记要马上返回");
+
+        let mut frames = 0;
+        for _ in 0..100 {
+            frames = mem
+                .0
+                .call(|c| {
+                    c.query_row("SELECT COUNT(*) FROM frames", [], |r| r.get::<_, i64>(0))
+                        .db()
+                })
+                .await
+                .unwrap();
+            if frames == 1 {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+        }
+        assert_eq!(frames, 1, "记忆库空下来以后，截图登记进去了");
     }
 }
