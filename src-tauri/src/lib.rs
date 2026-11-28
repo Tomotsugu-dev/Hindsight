@@ -171,9 +171,16 @@ pub fn run() {
                 let dev_meta = bootstrap::init_self_identity()
                     .await
                     .expect("加载设备身份失败");
-                let pool = bootstrap::init_database(&dev_meta)
-                    .await
-                    .expect("初始化数据库失败");
+                let pool = match bootstrap::init_database(&dev_meta).await {
+                    Ok(pool) => pool,
+                    Err(e) => match storage::downgrade_guard::NewerLayout::find(&e) {
+                        Some(newer) => {
+                            log::error!("main database: {e}");
+                            bootstrap::refuse_newer_database(newer);
+                        }
+                        None => panic!("初始化数据库失败: {e:?}"),
+                    },
+                };
 
                 let cfg = settings::load(&pool).await.expect("读取设置");
                 MINIMIZE_TO_TRAY

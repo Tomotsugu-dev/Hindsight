@@ -28,4 +28,4 @@ Each ADR records one decision: the problem, what we chose, and why. Start a new 
 | [0019](0019-private-category.md) | Private category: apps and websites in it are not recorded at all | 🟡 | ⬜ | [中文](zh/0019-private-category.md) |
 | [0020](0020-ui-state-in-database.md) | Move the UI state from localStorage to the main database | 🟢 | ✅ | [中文](zh/0020-ui-state-in-database.md) |
 | [0021](0021-memory-session-frames.md) | Remove repeated data from the screen memory: `session_lines` becomes `session_frames` | 🟢 | ✅ | [中文](zh/0021-memory-session-frames.md) |
-| [0022](0022-layout-version.md) | Keep older versions out of the databases with a layout version | 🟢 | ⬜ | [中文](zh/0022-layout-version.md) |
+| [0022](0022-layout-version.md) | Keep older versions out of the databases with a layout version | 🟢 | ✅ | [中文](zh/0022-layout-version.md) |

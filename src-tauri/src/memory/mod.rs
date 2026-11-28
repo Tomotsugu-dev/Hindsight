@@ -792,8 +792,8 @@ mod tests {
         // 假装更新的版本升级过这个库
         let conn = rusqlite::Connection::open(&path).unwrap();
         conn.execute_batch(
-            "CREATE TABLE downgrade_guard (version INTEGER NOT NULL);
-             INSERT INTO downgrade_guard VALUES (2);
+            "CREATE TABLE downgrade_guard (version INTEGER NOT NULL, app_version TEXT);
+             INSERT INTO downgrade_guard VALUES (2, '0.99.0');
              PRAGMA user_version = 99;",
         )
         .unwrap();
@@ -806,6 +806,11 @@ mod tests {
         let failure = serde_json::to_value(Failure::new(Step::Open, &e)).unwrap();
         assert_eq!(failure["step"], "open");
         assert_eq!(failure["kind"], "newer");
+        let detail = failure["detail"].as_str().unwrap();
+        assert!(
+            detail.contains("0.99.0"),
+            "原始报错里有要装的版本：{detail}"
+        );
 
         let conn = rusqlite::Connection::open(&path).unwrap();
         assert_eq!(schema(&conn), before, "表结构没变");
