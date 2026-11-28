@@ -9,7 +9,7 @@ Each table below sits under the heading of the file it lives in.
 
 # Main database (`hindsight.<uid>.sqlite`)
 
-Schema changes are applied by `src-tauri/src/storage/migrations.rs` (append-only, tracked in `schema_version`). Runs in WAL mode with `synchronous = NORMAL`, set in `DbPool::open`: capture commits several times every 5 seconds, and the default rollback journal made each commit write its pages twice and wait for two fsyncs. Timestamps are RFC3339 strings; `updated_at` columns are UTC and drive last-write-wins merging during sync; `deleted_at` columns are soft-delete tombstones (ordinary writes never physically delete rows, so the deletion can be synced; app deletion via `repo::purge::purge` is the one exception).
+Schema changes are applied by `src-tauri/src/storage/migrations.rs` (append-only, tracked in `schema_version`). `DbPool::open` first checks the layout version in `downgrade_guard`, before it writes anything, and `migrations::run` records it after the last migration (ADR-0022). Runs in WAL mode with `synchronous = NORMAL`, set in `DbPool::open`: capture commits several times every 5 seconds, and the default rollback journal made each commit write its pages twice and wait for two fsyncs. Timestamps are RFC3339 strings; `updated_at` columns are UTC and drive last-write-wins merging during sync; `deleted_at` columns are soft-delete tombstones (ordinary writes never physically delete rows, so the deletion can be synced; app deletion via `repo::purge::purge` is the one exception).
 
 ## activities
 
@@ -284,6 +284,25 @@ Icon bitmap per process name. Synced per device as `device.<id>.icons.json` (`ap
 Indexes: none beyond the primary key.
 Foreign keys: none.
 
+## downgrade_guard
+
+The layout version of the database, with one row (ADR-0022). A layout change that older versions cannot read adds 1 to the version. A version of Hindsight that finds a larger version than it knows refuses to open the database, before it writes anything. The memory database has its own `downgrade_guard` with its own version. The main database is at version 0. Local only, never synced.
+
+| Field | Type | Constraints | Description |
+|---|---|---|---|
+| version | INTEGER | NOT NULL | The layout version. It never goes down. No table or no row counts as 0 |
+| app_version | TEXT | | The first version of Hindsight that used this layout version, so the refusal can say which version to install. Written only when `version` goes up |
+
+Indexes: none.
+Foreign keys: none.
+
+Everything that touches the table (in both databases):
+
+| Kind | Function | What it does |
+|---|---|---|
+| Read | `storage::downgrade_guard::check`, called first by `DbPool::open` and `MemoryDb::open_at` | Refuses a database with a newer version. For the main database the app shows a dialog and quits; for the memory database `memory_status` reports it |
+| Write | `storage::downgrade_guard::record`, called by `storage::migrations::run` and by the memory maintenance task after the migration | Creates the table if needed and writes the version |
+
 ## screenshot_dedup_map (Dead)
 
 Added in v35 to record which screenshot frames the MobileNet-embedding dedup folded into a representative frame. **No code writes it any more**: the dedup was removed with MobileNet, and the only remaining statements are `DELETE`s (app deletion, purge activities, clear screenshots). Rows on older installs are read-only residue; `docs/design/screen-memory.md` plans to migrate them into an `attach_map` table.
@@ -302,7 +321,7 @@ Foreign keys: none.
 
 Created by `init_schema` in `src-tauri/src/memory/mod.rs`: one idempotent `CREATE ... IF NOT EXISTS` batch plus per-column `ALTER TABLE` back-fills, with `PRAGMA user_version` (currently 5) as a generation marker rather than a migration ladder. Runs in WAL mode. Paths in this database are full screenshot paths, the same value as `activities.screenshot_path`; `app_id` columns hold the process name, the same key as `activities.process_name`.
 
-After `init_schema`, the open queues a maintenance task first on the connection and returns without waiting for it (ADR-0021). The task moves an old database from `session_lines` to `session_frames` when `session_lines` still exists, then runs `VACUUM` when more than a quarter of the pages are free and the disk has room. Calls made after the open queue behind it.
+Before `init_schema`, the open checks the layout version in this database's own `downgrade_guard` (see the main database; the memory database is at version 1, the layout of ADR-0021). After `init_schema`, the open queues a maintenance task first on the connection and returns without waiting for it (ADR-0021). The task moves an old database from `session_lines` to `session_frames` when `session_lines` still exists, records the layout version, then runs `VACUUM` when more than a quarter of the pages are free and the disk has room. Calls made after the open queue behind it. If the migration fails, its transaction rolls back and the connection is replaced by an empty read-only one, so screen memory and chat history are off until the next start; `memory_status` tells the frontend why.
 
 The three tables of the OCR pipeline are documented, in pipeline order: `frames` (screenshots waiting for OCR) → `text_sessions` (the OCR text, folded and searchable) → `session_frames` (which screenshot each line of that text came from). `frame_insights`, the chat tables and `scheduled_ocr_marks` are not covered yet.
 
