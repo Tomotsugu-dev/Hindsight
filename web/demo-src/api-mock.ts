@@ -1934,12 +1934,16 @@ async function syncRound(): Promise<void> {
   state.syncStatus.lastPushedAt = new Date().toISOString();
 }
 
-/** Waits `ms`, but returns early once `stopped()` is true. Returns whether it stopped. */
+/**
+ * Waits `ms`, but returns early once `stopped()` is true. Returns whether it stopped.
+ *
+ * It adds up its own steps instead of reading the clock: the screenshot scripts fix the page's
+ * clock, and the wait would never end.
+ */
 async function sleepUntilStopped(ms: number, stopped: () => boolean): Promise<boolean> {
-  const end = Date.now() + ms;
-  while (Date.now() < end) {
+  for (let left = ms; left > 0; left -= 50) {
     if (stopped()) return true;
-    await sleep(Math.min(50, end - Date.now()));
+    await sleep(Math.min(50, left));
   }
   return stopped();
 }

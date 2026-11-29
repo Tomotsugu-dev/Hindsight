@@ -328,7 +328,9 @@ async function openPage(page, shot, labels, lang) {
   await ranking.locator("xpath=ancestor::section[1]").locator("ol > li").first().waitFor();
 
   const toggle = labels.today.chart.viewToggle;
-  const viewLabel = shot.view === "bars" ? toggle.ariaBars : toggle.ariaPie;
+  // A bar is an hour on the day page and a day on the week and month pages.
+  const barsLabel = scope === "today" ? toggle.ariaBars : toggle.ariaDays;
+  const viewLabel = shot.view === "bars" ? barsLabel : toggle.ariaPie;
   await page.getByRole("button", { name: viewLabel, exact: true, pressed: true }).waitFor();
   if (shot.detail) await openAppDetail(page, ranking);
 }
@@ -411,6 +413,8 @@ export async function withDemoPage(session, opts, fn) {
     await context.addInitScript(
       ({ lang, theme }) => {
         localStorage.setItem("hindsight.locale", lang);
+        // Hide the 「新」 badge on 设置: it is meant for users who just updated.
+        localStorage.setItem("hindsight.plugins.seen", "1");
         // 只在还没存过时写：每张图要换主题时由 shoot 改，重新载入后不能被覆盖回来。
         if (localStorage.getItem("hindsight.theme") === null) {
           localStorage.setItem("hindsight.theme", theme);
