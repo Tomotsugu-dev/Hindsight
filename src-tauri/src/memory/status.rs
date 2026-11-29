@@ -24,11 +24,14 @@ pub enum MemoryStatus {
 
 /// Why it cannot be used.
 #[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Failure {
     pub step: Step,
     pub kind: FailureKind,
     /// The error as it is. The notice shows it, and the user can copy it into an issue.
     pub detail: String,
+    /// The lowest version of Hindsight that can open this database.
+    pub app_version: Option<String>,
 }
 
 /// The step that failed.
@@ -60,6 +63,7 @@ impl Failure {
             step,
             kind: FailureKind::of(error),
             detail: error.to_string(),
+            app_version: NewerLayout::find(error).and_then(|n| n.app_version.clone()),
         }
     }
 }
@@ -141,5 +145,23 @@ mod tests {
 
         // 不是 SQLite 的报错
         assert_eq!(kind_name(&DbError::ConnectionClosed), "other");
+    }
+
+    /// 版本更新时，提示从 appVersion 拿到要装的版本；其它原因时 appVersion 是 null。
+    #[test]
+    fn newer_failure_carries_the_app_version() {
+        let newer = DbError::Other(Box::new(NewerLayout {
+            found: 2,
+            supported: 1,
+            app_version: Some("0.99.0".into()),
+        }));
+        let failure = serde_json::to_value(Failure::new(Step::Open, &newer)).unwrap();
+        assert_eq!(failure["kind"], "newer");
+        assert_eq!(failure["appVersion"], "0.99.0");
+
+        // 字段一直在，不是省掉
+        let full = DbError::Rusqlite(sqlite(ffi::SQLITE_FULL));
+        let failure = serde_json::to_value(Failure::new(Step::Migrate, &full)).unwrap();
+        assert_eq!(failure.get("appVersion"), Some(&serde_json::Value::Null));
     }
 }

@@ -934,6 +934,7 @@ mod tests {
         let failure = serde_json::to_value(Failure::new(Step::Open, &e)).unwrap();
         assert_eq!(failure["step"], "open");
         assert_eq!(failure["kind"], "newer");
+        assert_eq!(failure["appVersion"], "0.99.0");
         let detail = failure["detail"].as_str().unwrap();
         assert!(
             detail.contains("0.99.0"),
