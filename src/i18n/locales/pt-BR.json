@@ -105,6 +105,9 @@
     "zoomIn": "Ampliar",
     "zoomOut": "Reduzir",
     "zoomReset": "Redefinir zoom",
+    "upgradingPlaceholder": "Atualizando memória de tela…",
+    "offPlaceholder": "Memória de tela indisponível",
+    "offTitle": "Busca temporariamente indisponível",
     "textFallbackNotice": "A captura foi removida pela política de retenção; abaixo está o texto reconhecido na época"
   },
   "settings": {
@@ -574,6 +577,49 @@
       "unsupported": "Esta versão do GNOME não consegue executar a extensão do Hindsight. Atualize para o GNOME 46 ou mais recente.",
       "failed": "A extensão do Hindsight para o GNOME encontrou um erro. Tente sair da sessão e entrar de novo.",
       "enableFailed": "Não foi possível ativar: {{msg}}"
+    },
+    "memoryStatus": {
+      "offTitle": "Memória de tela indisponível",
+      "newerTitle": "É necessário atualizar o Hindsight",
+      "effect": "O registro de texto na tela, a busca e o chat ficam pausados até a resolução. As demais estatísticas não são afetadas.",
+      "body": {
+        "diskFullOpen": "Não foi possível abrir os dados da memória de tela por falta de espaço em disco. Libere espaço e reinicie o Hindsight.",
+        "diskFullMigrate": "Não foi possível atualizar a memória de tela por falta de espaço em disco. Libere espaço e reinicie o Hindsight.",
+        "busy": "Outro processo está usando os dados da memória de tela. Feche as outras janelas do Hindsight e reinicie.",
+        "corrupt": "O arquivo de dados da memória de tela parece estar corrompido. Reinicie o Hindsight; se o problema continuar, envie-nos os detalhes.",
+        "ioError": "Não foi possível ler ou gravar os dados da memória de tela. Reinicie o Hindsight; se o problema continuar, envie-nos os detalhes.",
+        "newer": "Os dados da memória de tela foram atualizados pelo Hindsight {{version}} e esta versão não consegue abri-los. Atualize para a {{version}} ou posterior.",
+        "newerUnknown": "Os dados da memória de tela foram atualizados por uma versão mais recente do Hindsight e esta versão não consegue abri-los. Atualize o Hindsight."
+      },
+      "restart": "Reiniciar Hindsight",
+      "restartFailed": "Não foi possível reiniciar: {{msg}}",
+      "details": "Detalhes",
+      "hideDetails": "Ocultar",
+      "collapse": "Minimizar para a barra lateral",
+      "stepLabel": "Etapa: ",
+      "step": {
+        "open": "Abrir",
+        "migrate": "Atualizar"
+      },
+      "reasonLabel": "Motivo: ",
+      "reason": {
+        "diskFull": "Disco cheio",
+        "busy": "Em uso por outro processo",
+        "ioError": "Erro de leitura/gravação",
+        "corrupt": "Arquivo corrompido",
+        "newer": "Formato de dados mais recente",
+        "other": "Outro erro"
+      },
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "chip": "Memória de tela inativa",
+      "chipAria": "Memória de tela indisponível. Ver detalhes",
+      "upgradingTitle": "Atualizando memória de tela",
+      "upgradingSearch": "Atualizando o formato de dados local. A busca ficará pronta em alguns segundos.",
+      "upgradingChat": "Atualizando o formato de dados local. O chat ficará pronto em alguns segundos.",
+      "upgradingNote": "Executando em segundo plano — o registro e as demais estatísticas não são afetados.",
+      "offHint": "Veja o aviso no topo da página para mais detalhes.",
+      "showNotice": "Ver motivo"
     },
     "devicePicker": {
       "all": "Todos os dispositivos",
@@ -1927,6 +1973,7 @@
       "local": "Local · {{model}}",
       "none": "Nenhum modelo selecionado"
     },
+    "offTitle": "Chat temporariamente indisponível",
     "localModelNoTools": "O modelo atual {{model}} não declara suporte a ferramentas; as respostas podem ser imprecisas.",
     "backfill": {
       "pending": "{{count}} capturas de tela ainda não estão no índice de texto; o chat pode não encontrá-las.",

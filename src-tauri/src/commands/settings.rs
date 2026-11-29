@@ -4,8 +4,8 @@ use tauri_plugin_autostart::ManagerExt;
 
 use crate::capture::ignore::IgnoreRule;
 use crate::capture::CaptureService;
-use crate::commands::screen_memory::MemoryState;
 use crate::memory::resident::ResidentOcr;
+use crate::memory::MemoryHandle;
 use crate::repo::settings::{self, Settings, SettingsPatch};
 use crate::storage::DbPool;
 
@@ -26,7 +26,7 @@ pub async fn update_settings(
     pool: State<'_, DbPool>,
     svc: State<'_, Arc<CaptureService>>,
     resident: State<'_, Arc<ResidentOcr>>,
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     patch: SettingsPatch,
 ) -> Result<Settings, String> {
     let current = settings::load(&pool).await.map_err(String::from)?;
@@ -92,7 +92,7 @@ pub async fn update_settings(
         resident
             .sync(
                 next.memory_ocr_resident,
-                mem.0.clone(),
+                mem.inner().clone(),
                 pool.inner().clone(),
             )
             .await;

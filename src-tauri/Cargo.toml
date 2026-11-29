@@ -19,6 +19,9 @@ tauri = { version = "2", features = ["tray-icon", "protocol-asset", "image-png"]
 tauri-plugin-opener = "2"
 tauri-plugin-notification = "2"
 tauri-plugin-dialog = "2"
+# The dialog shown at start before the window's event loop runs (bootstrap::refuse_newer_database).
+# The same version and features as tauri-plugin-dialog uses, so nothing new is built
+rfd = { version = "0.16", default-features = false, features = ["common-controls-v6"] }
 tauri-plugin-autostart = "2"
 tauri-plugin-single-instance = "2"
 tauri-plugin-os = "2"

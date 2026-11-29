@@ -171,9 +171,16 @@ pub fn run() {
                 let dev_meta = bootstrap::init_self_identity()
                     .await
                     .expect("加载设备身份失败");
-                let pool = bootstrap::init_database(&dev_meta)
-                    .await
-                    .expect("初始化数据库失败");
+                let pool = match bootstrap::init_database(&dev_meta).await {
+                    Ok(pool) => pool,
+                    Err(e) => match storage::downgrade_guard::NewerLayout::find(&e) {
+                        Some(newer) => {
+                            log::error!("main database: {e}");
+                            bootstrap::refuse_newer_database(newer);
+                        }
+                        None => panic!("初始化数据库失败: {e:?}"),
+                    },
+                };
 
                 let cfg = settings::load(&pool).await.expect("读取设置");
                 MINIMIZE_TO_TRAY
@@ -218,13 +225,19 @@ pub fn run() {
                 }
 
                 // 屏幕记忆库(L2):打开失败不阻塞启动,采集端只是不登记帧
-                let memdb = match memory::MemoryDb::open().await {
+                let memory_status = memory::status::StatusCell::default();
+                let memdb = match memory::MemoryDb::open(&memory_status).await {
                     Ok(db) => Some(db),
                     Err(e) => {
                         log::warn!("屏幕记忆库打开失败,帧登记停用: {e}");
+                        memory_status.set(memory::status::MemoryStatus::Off {
+                            failure: memory::status::Failure::new(memory::status::Step::Open, &e),
+                        });
                         None
                     }
                 };
+                let memdb = memory::MemoryHandle::new(memdb, memory_status.clone());
+                handle.manage(memory_status);
                 // The queue of focus changes, see plugins::events::focus. Capture runs every 5 seconds,
                 // so the queue is full only if nothing is taken from it for 5 minutes
                 let (focus_tx, focus_rx) = tokio::sync::mpsc::channel(64);
@@ -238,7 +251,7 @@ pub fn run() {
                     .await;
                 handle.manage(resident);
                 let memdb_for_sync = memdb.clone();
-                handle.manage(commands::screen_memory::MemoryState(memdb));
+                handle.manage(memdb);
                 spawn_cleanup_task(pool.clone());
                 bootstrap::spawn_backfill_tasks(pool.clone());
                 let sync_engine = bootstrap::init_sync_engine(pool.clone(), memdb_for_sync).await;
@@ -395,6 +408,7 @@ pub fn run() {
             commands::ai_models::cancel_model_download,
             commands::ai_models::list_partial_downloads,
             // --- 屏幕记忆(L2/L3) ---
+            commands::screen_memory::memory_status,
             commands::screen_memory::memory_backfill,
             commands::screen_memory::memory_digest_now,
             commands::screen_memory::memory_digest_stop,

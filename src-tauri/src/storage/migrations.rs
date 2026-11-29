@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use crate::error::Result;
-use crate::storage::{DbPool, SqliteResultExt};
+use crate::storage::{downgrade_guard, DbPool, SqliteResultExt};
 
 const MIGRATIONS: &[&str] = &[
     // v1
@@ -1092,6 +1092,11 @@ const UI_STATE_TABLE_SQL: &str = r#"
     );
 "#;
 
+/// The main database layout version that this code knows: see
+/// [`crate::storage::downgrade_guard`]. The main database has had no layout change that older
+/// versions cannot read, so it is 0.
+pub const LAYOUT_VERSION: i64 = 0;
+
 /// 跑全部待应用的 schema 迁移。幂等：已应用的版本号在 `schema_version` 表里查到就跳过。
 /// 启动期失败应中止应用启动（返回 `Err`，bootstrap.rs 用 `expect` 让 panic 立刻可见）。
 pub async fn run(pool: &DbPool) -> Result<()> {
@@ -1180,6 +1185,7 @@ pub async fn run(pool: &DbPool) -> Result<()> {
                 .db()?;
                 tx.commit().db()?;
             }
+            downgrade_guard::record(conn, LAYOUT_VERSION)?;
             Ok(())
         })
         .await?;
@@ -1827,6 +1833,19 @@ mod tests {
             count(&pool, "SELECT COUNT(*) FROM categories WHERE id = 'code'").await,
             1
         );
+    }
+
+    /// 跑完迁移，主库记下结构版本号 0；再跑一次也只有一行。
+    #[tokio::test]
+    async fn migrations_record_the_layout_version() {
+        let pool = DbPool::open_in_memory().await.unwrap();
+        run(&pool).await.unwrap();
+        run(&pool).await.unwrap();
+        assert_eq!(
+            count(&pool, "SELECT COUNT(*) FROM downgrade_guard").await,
+            1
+        );
+        assert_eq!(count(&pool, "SELECT version FROM downgrade_guard").await, 0);
     }
 
     /// 老库续跑:模拟停在 v10(静态段末)的旧安装,带着真实数据升到 35——

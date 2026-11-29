@@ -2,12 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { convertFileSrc } from "@tauri-apps/api/core";
-import { ImageOff, Loader2, ScanSearch, Search, ZoomIn, ZoomOut } from "lucide-react";
+import { ImageOff, Loader2, ScanSearch, Search, SearchX, ZoomIn, ZoomOut } from "lucide-react";
 import { api, type MemorySearchHit } from "../../api/hindsight";
 import { Button } from "../../components/Button/Button";
 import { EmptyHint } from "../../components/EmptyHint/EmptyHint";
+import {
+  MemoryOffState,
+  MemoryUpgradingCard,
+} from "../../components/MemoryStatusNotice/MemoryPageState";
 import { TextInput } from "../../components/TextInput/TextInput";
 import { logError } from "../../lib/logger";
+import { useMemoryStatus } from "../../state/memoryStatus";
 import styles from "./SearchPage.module.css";
 
 /** 每页条数；"加载更多"按此步长追加。 */
@@ -61,6 +66,7 @@ function Highlight({ text, words }: { text: string; words: string[] }) {
  */
 export default function SearchPage() {
   const { t } = useTranslation();
+  const memory = useMemoryStatus();
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<MemorySearchHit[]>([]);
   const [total, setTotal] = useState(0);
@@ -141,6 +147,10 @@ export default function SearchPage() {
 
   const showInitial = query.trim().length === 0;
   const showEmpty = !showInitial && !searching && !error && hits.length === 0;
+  // Search reads the screen memory database: while it is upgrading or off, the page says so in
+  // place of the results, and the box takes no input
+  const upgrading = memory?.state === "upgrading";
+  const off = memory?.state === "off";
 
   return (
     <div className={styles.page}>
@@ -153,7 +163,14 @@ export default function SearchPage() {
           className={searching ? `${styles.searchField} ${styles.searching}` : styles.searchField}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("search.placeholder")}
+          disabled={upgrading || off}
+          placeholder={t(
+            upgrading
+              ? "search.upgradingPlaceholder"
+              : off
+                ? "search.offPlaceholder"
+                : "search.placeholder",
+          )}
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
@@ -169,37 +186,49 @@ export default function SearchPage() {
         )}
       </div>
 
-      {!showInitial && !searching && !error && hits.length > 0 && (
-        <p className={styles.totalLine}>{t("search.total", { count: total })}</p>
-      )}
-      {error && <p className={styles.errorLine}>{t("search.unavailable", { message: error })}</p>}
-
-      {showInitial && (
-        <div className={styles.initial}>
-          <ScanSearch size={36} strokeWidth={1.4} className={styles.initialIcon} />
-          <p className={styles.initialText}>{t("search.initial")}</p>
-          <p className={styles.initialHint}>{t("search.hint")}</p>
+      {upgrading ? (
+        <div className={styles.memoryState}>
+          <MemoryUpgradingCard body={t("components.memoryStatus.upgradingSearch")} />
         </div>
-      )}
+      ) : off ? (
+        <MemoryOffState icon={SearchX} title={t("search.offTitle")} />
+      ) : (
+        <>
+          {!showInitial && !searching && !error && hits.length > 0 && (
+            <p className={styles.totalLine}>{t("search.total", { count: total })}</p>
+          )}
+          {error && (
+            <p className={styles.errorLine}>{t("search.unavailable", { message: error })}</p>
+          )}
 
-      {showEmpty && <EmptyHint message={t("search.empty")} />}
-      {showEmpty && <p className={styles.emptyHint}>{t("search.emptyHint")}</p>}
+          {showInitial && (
+            <div className={styles.initial}>
+              <ScanSearch size={36} strokeWidth={1.4} className={styles.initialIcon} />
+              <p className={styles.initialText}>{t("search.initial")}</p>
+              <p className={styles.initialHint}>{t("search.hint")}</p>
+            </div>
+          )}
 
-      <div className={styles.hitList}>
-        {hits.map((h) => (
-          <HitCard key={h.sessionId} hit={h} words={words} onOpen={() => setViewer(h)} />
-        ))}
-      </div>
+          {showEmpty && <EmptyHint message={t("search.empty")} />}
+          {showEmpty && <p className={styles.emptyHint}>{t("search.emptyHint")}</p>}
 
-      {hits.length < total && (
-        <Button
-          variant="outline"
-          className={styles.loadMoreBtn}
-          loading={loadingMore}
-          onClick={() => void loadMore()}
-        >
-          {t("search.loadMore", { count: total - hits.length })}
-        </Button>
+          <div className={styles.hitList}>
+            {hits.map((h) => (
+              <HitCard key={h.sessionId} hit={h} words={words} onOpen={() => setViewer(h)} />
+            ))}
+          </div>
+
+          {hits.length < total && (
+            <Button
+              variant="outline"
+              className={styles.loadMoreBtn}
+              loading={loadingMore}
+              onClick={() => void loadMore()}
+            >
+              {t("search.loadMore", { count: total - hits.length })}
+            </Button>
+          )}
+        </>
       )}
 
       {viewer && <Viewer hit={viewer} words={words} onClose={() => setViewer(null)} />}

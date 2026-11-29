@@ -112,9 +112,9 @@ pub(super) struct Inner {
     /// from; pull merges downloaded rows back into it.
     pub(super) pool: DbPool,
     /// The memory database, which holds the two optional datasets: chat history
-    /// and screen text. `None` when it failed to open at startup; those two
-    /// datasets then never sync, whatever the settings say.
-    pub(super) mem: Option<crate::memory::MemoryDb>,
+    /// and screen text. When it gives `None`, those two datasets do not sync,
+    /// whatever the settings say.
+    pub(super) mem: crate::memory::MemoryHandle,
     /// The cloud backend sync uses: Google Drive or WebDAV. Only
     /// [`Paused::replace_cloud`] replaces it, and a push or pull round holds
     /// `flush_gate` from start to end, so a round uses one backend throughout.
@@ -178,7 +178,7 @@ pub struct SyncEngine {
 
 impl SyncEngine {
     /// Used at app startup: the backend is built from `auth_state`.
-    pub async fn new(pool: DbPool, mem: Option<crate::memory::MemoryDb>) -> Self {
+    pub async fn new(pool: DbPool, mem: crate::memory::MemoryHandle) -> Self {
         let self_id = crate::device::self_id().unwrap_or("").to_string();
         let cloud = CloudBackend::from_auth_state(pool.clone(), self_id.clone()).await;
         Self::with_backend(pool, mem, cloud, self_id)
@@ -188,7 +188,7 @@ impl SyncEngine {
     /// several independent devices against the in-memory cloud.
     pub fn with_backend(
         pool: DbPool,
-        mem: Option<crate::memory::MemoryDb>,
+        mem: crate::memory::MemoryHandle,
         cloud: CloudBackend,
         self_id: String,
     ) -> Self {
@@ -488,7 +488,7 @@ mod tests {
         let drive = DriveClient::with_fake_drive(Arc::new(InMemoryDriveStore::new()), pool.clone());
         let engine = SyncEngine::with_backend(
             pool.clone(),
-            None,
+            crate::memory::MemoryHandle::default(),
             CloudBackend::from(drive),
             "device-a".into(),
         );

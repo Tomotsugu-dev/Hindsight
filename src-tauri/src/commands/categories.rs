@@ -8,7 +8,7 @@ use std::sync::Arc;
 use tauri::State;
 
 use crate::capture::CaptureService;
-use crate::commands::screen_memory::MemoryState;
+use crate::memory::MemoryHandle;
 use crate::privacy::{self, purge_private_after_change};
 use crate::repo::categories::{
     self, Category, CategoryInput, CategoryPatch, UnclassifiedApp, PRIVATE_CATEGORY_ID,
@@ -24,11 +24,11 @@ use crate::sync::engine::SyncEngine;
 #[tauri::command]
 pub async fn purge_private_data(
     pool: State<'_, DbPool>,
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     svc: State<'_, Arc<CaptureService>>,
     engine: State<'_, Arc<SyncEngine>>,
 ) -> Result<PurgeReport, String> {
-    privacy::purge_private(&pool, mem.0.as_ref(), &svc, &engine)
+    privacy::purge_private(&pool, mem.settled().await, &svc, &engine)
         .await
         .map_err(String::from)
 }
@@ -100,7 +100,7 @@ pub async fn reorder_categories(
 #[tauri::command]
 pub async fn assign_app_to_category(
     pool: State<'_, DbPool>,
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     svc: State<'_, Arc<CaptureService>>,
     engine: State<'_, Arc<SyncEngine>>,
     process_name: String,
@@ -110,7 +110,7 @@ pub async fn assign_app_to_category(
         .await
         .map_err(String::from)?;
     if category_id == PRIVATE_CATEGORY_ID {
-        purge_private_after_change(&pool, mem.0.as_ref(), &svc, &engine).await?;
+        purge_private_after_change(&pool, mem.settled().await, &svc, &engine).await?;
     }
     Ok(())
 }

@@ -2,23 +2,25 @@
 //!
 //! 定时触发与调试页观测后续接。
 
-use rusqlite::{params, OptionalExtension};
+use rusqlite::params;
 use tauri::State;
 
-use crate::ai::tools::like_pattern;
-use crate::memory::search::find_sessions;
+use crate::memory::search::{find_sessions, first_line_containing, screenshot_of_line};
 use crate::memory::snippet::snippet;
-use crate::memory::{digest, MemoryDb};
+use crate::memory::status::{MemoryStatus, StatusCell};
+use crate::memory::{digest, MemoryDb, MemoryHandle};
 use crate::storage::{DbPool, DbResult, SqliteResultExt};
 
-/// 记忆库句柄的 managed state。None = 启动时打开失败(帧登记同样停用),
-/// 命令层对 None 返回明确错误而不是 panic。
-pub struct MemoryState(pub Option<MemoryDb>);
+pub(crate) fn require(mem: &MemoryHandle) -> Result<&MemoryDb, String> {
+    mem.get()
+        .ok_or_else(|| "屏幕记忆库不可用(打开或升级失败,详见日志)".to_string())
+}
 
-pub(crate) fn require(mem: &MemoryState) -> Result<&MemoryDb, String> {
-    mem.0
-        .as_ref()
-        .ok_or_else(|| "屏幕记忆库不可用(启动时打开失败,详见日志)".to_string())
+/// Returns whether the screen memory database can be used at this start: ready, upgrading, or off
+/// with the reason. The notice at the top of the window uses it.
+#[tauri::command]
+pub fn memory_status(status: State<'_, StatusCell>) -> MemoryStatus {
+    status.get()
 }
 
 /// 历史回填:把主库已有截图的活动行登记为待消化帧。幂等,重复调用无副作用。
@@ -26,7 +28,7 @@ pub(crate) fn require(mem: &MemoryState) -> Result<&MemoryDb, String> {
 #[tauri::command]
 pub async fn memory_backfill(
     pool: State<'_, DbPool>,
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
 ) -> Result<u64, String> {
     let db = require(&mem)?;
     digest::backfill_from_activities(&pool, db)
@@ -38,7 +40,7 @@ pub async fn memory_backfill(
 /// 首次调用会自动下载 OCR 模型(约 21MB)。
 #[tauri::command]
 pub async fn memory_digest_now(
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     pool: State<'_, DbPool>,
 ) -> Result<digest::DigestReport, String> {
     let db = require(&mem)?;
@@ -123,7 +125,7 @@ fn truncate_chars(s: &str, max: usize) -> String {
 /// 每个词出现在段的文字或窗口标题里都算,见 [`find_sessions`]。
 #[tauri::command]
 pub async fn memory_search(
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     query: String,
     limit: Option<u32>,
     offset: Option<u32>,
@@ -148,54 +150,55 @@ pub async fn memory_search(
         .map_err(|e| e.to_string())
 }
 
-/// 搜一页:全部命中的段数,和从 `offset` 起的 `limit` 段。
+/// Returns one page of search results: the total number of matching sessions and the sessions on
+/// this page, sorted by start time, newest first.
 ///
-/// 每段的片段和证据帧跟着第一个出现在文字里的词:帧是这个词所在行第一次出现时的截图。
-/// 词都只在标题里时,片段从头截,没有帧。
+/// Every word in `words` must appear in the session text or the window title. Each result gets a
+/// snippet and a screenshot by these rules:
+/// - Find the first search word that appears in the text, and the line it is on. The snippet is
+///   cut around that word, and the screenshot is the frame that line comes from.
+/// - If only the window title matches (the text has none of the words), the snippet starts at the
+///   beginning of the text, and no screenshot is returned.
+/// - If the frame record no longer exists, no screenshot is returned either.
 fn search_page(
     conn: &rusqlite::Connection,
     words: &[String],
     limit: usize,
     offset: usize,
 ) -> DbResult<MemorySearchResp> {
-    let spans = find_sessions(conn, words, None, None)?;
-    let total = spans.len() as u64;
+    let sessions = find_sessions(conn, words, None, None)?;
+    let total = sessions.len() as u64;
     let mut hits = Vec::new();
-    for s in spans.into_iter().skip(offset).take(limit) {
+    for session in sessions.into_iter().skip(offset).take(limit) {
         let text: String = conn
             .query_row(
                 "SELECT text FROM text_sessions WHERE id = ?1",
-                params![s.id],
+                params![session.id],
                 |r| r.get(0),
             )
             .db()?;
-        let mut word = "";
-        let mut frame: Option<(String, String)> = None;
-        for w in words {
-            frame = conn
-                .query_row(
-                    "SELECT first_path, first_ts FROM session_lines
-                     WHERE session_id = ?1 AND text LIKE ?2 ESCAPE '\\'
-                     ORDER BY line_no LIMIT 1",
-                    params![s.id, like_pattern(w)],
-                    |r| Ok((r.get(0)?, r.get(1)?)),
-                )
-                .optional()
-                .db()?;
-            if frame.is_some() {
-                word = w;
-                break;
-            }
-        }
+        let body_match = words.iter().find_map(|w| {
+            first_line_containing(&text, w).map(|(line_no, _)| (w.as_str(), line_no))
+        });
+        let (anchor_word, frame) = match body_match {
+            Some((word, line_no)) => (word, screenshot_of_line(conn, session.id, line_no)?),
+            None => ("", None),
+        };
+        let (frame_path, frame_ts) = frame.unzip();
         hits.push(MemorySearchHit {
-            session_id: s.id,
-            app: s.app_id,
-            title: s.title,
-            started_ts: s.started_ts,
-            ended_ts: s.ended_ts,
-            snippet: snippet(&text, word, SNIPPET_BEFORE_CHARS, SNIPPET_AFTER_CHARS),
-            frame_path: frame.as_ref().map(|(p, _)| p.clone()),
-            frame_ts: frame.map(|(_, t)| t),
+            session_id: session.id,
+            app: session.app_id,
+            title: session.title,
+            started_ts: session.started_ts,
+            ended_ts: session.ended_ts,
+            snippet: snippet(
+                &text,
+                anchor_word,
+                SNIPPET_BEFORE_CHARS,
+                SNIPPET_AFTER_CHARS,
+            ),
+            frame_path,
+            frame_ts,
         });
     }
     Ok(MemorySearchResp { total, hits })
@@ -205,7 +208,7 @@ fn search_page(
 /// lightbox 降级为文字视图时用——"图没了字还在"的兑现。
 #[tauri::command]
 pub async fn memory_session_text(
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     session_id: i64,
 ) -> Result<String, String> {
     let db = require(&mem)?;
@@ -231,7 +234,7 @@ pub async fn memory_session_text(
 /// path 必须是 frames 表登记过的帧——拒绝对任意文件跑 OCR。
 #[tauri::command]
 pub async fn memory_locate(
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     path: String,
     words: Vec<String>,
 ) -> Result<Vec<[f32; 4]>, String> {
@@ -289,7 +292,7 @@ pub async fn memory_locate(
 #[tauri::command]
 pub async fn memory_pending_stats(
     pool: State<'_, DbPool>,
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
 ) -> Result<PendingStats, String> {
     let db = require(&mem)?;
 
@@ -369,11 +372,16 @@ mod tests {
             )
             .db()?;
             let id = c.last_insert_rowid();
-            for (n, line) in lines.iter().enumerate() {
+            for n in 0..lines.len() {
                 c.execute(
-                    "INSERT INTO session_lines(session_id, line_no, text, first_path, first_ts)
-                     VALUES (?1, ?2, ?3, ?4, ?5)",
-                    params![id, n as i64, line, format!("shots/{id}-{n}.jpg"), ts],
+                    "INSERT INTO frames(path, ts) VALUES (?1, ?2)",
+                    params![format!("shots/{id}-{n}.jpg"), ts],
+                )
+                .db()?;
+                c.execute(
+                    "INSERT INTO session_frames(session_id, first_line_no, frame_id)
+                     VALUES (?1, ?2, last_insert_rowid())",
+                    params![id, n as i64],
                 )
                 .db()?;
             }

@@ -14,6 +14,7 @@ import { CategoriesProvider } from "@app/state/categories";
 import { SuperCategoriesProvider } from "@app/state/superCategories";
 import { DeviceFilterProvider } from "@app/state/deviceFilter";
 import { Sidebar } from "@app/components/Sidebar/Sidebar";
+import { MemoryStatusNotice } from "@app/components/MemoryStatusNotice/MemoryStatusNotice";
 import { ROUTES } from "@app/config/nav";
 import TodayPage from "@app/pages/Today/TodayPage";
 
@@ -100,6 +101,8 @@ function DemoLayout() {
       onFocusCapture={preloadLinkTarget}
     >
       <main ref={contentRef} className={styles.content}>
+        {/* Same place as in AppLayout. The mock always answers "ready", so it shows only in screenshots */}
+        <MemoryStatusNotice />
         {/* Suspense 只包内容区，不挂起左侧 Sidebar */}
         <Suspense fallback={<></>}>
           <Routes>

@@ -21,6 +21,7 @@ use crate::capture::{CaptureService, FocusChange};
 use crate::device::{self, DeviceMeta};
 use crate::repo::devices;
 use crate::repo::settings::Settings;
+use crate::storage::downgrade_guard::NewerLayout;
 use crate::storage::SqliteResultExt;
 use crate::storage::{db_path, DbPool};
 use crate::sync::backend_switch::switch_to_drive_if_old_version_signed_in;
@@ -165,11 +166,108 @@ pub async fn init_database(dev_meta: &DeviceMeta) -> crate::error::Result<DbPool
     Ok(pool)
 }
 
+/// Shows a dialog that says a newer version of Hindsight has upgraded the main database and asks
+/// the user to update to `newer.app_version` or later, and quits when the user clicks OK.
+///
+/// It is called on the main thread at start. The event loop is then inside its start callback,
+/// and handles nothing else until the callback returns. The blocking dialog of
+/// `tauri-plugin-dialog` waits for the event loop to show it, so it would hang, and
+/// [`show_error`] is used instead. The app language is in the main database, which cannot be
+/// read, so the system language is used.
+pub fn refuse_newer_database(newer: &NewerLayout) -> ! {
+    let text = newer_database_message(platform::system_language(), newer.app_version.as_deref());
+    show_error(&text);
+    std::process::exit(1);
+}
+
+/// Shows `text` in a blocking dialog, and returns when the user clicks OK.
+#[cfg(not(target_os = "linux"))]
+fn show_error(text: &str) {
+    rfd::MessageDialog::new()
+        .set_level(rfd::MessageLevel::Error)
+        .set_title("Hindsight")
+        .set_description(text)
+        .set_buttons(rfd::MessageButtons::Ok)
+        .show();
+}
+
+/// Shows `text` in a blocking dialog, and returns when the user clicks OK.
+///
+/// On Linux, rfd hands the dialog to another thread and waits until it is shown. But this thread
+/// holds the GTK main loop now, so that thread cannot run it and waits too. Each waits for the
+/// other, and the app hangs. So GTK shows the dialog on this thread.
+#[cfg(target_os = "linux")]
+fn show_error(text: &str) {
+    use gtk::prelude::*;
+    let dialog = gtk::MessageDialog::new(
+        None::<&gtk::Window>,
+        gtk::DialogFlags::MODAL,
+        gtk::MessageType::Error,
+        gtk::ButtonsType::Ok,
+        text,
+    );
+    dialog.set_title("Hindsight");
+    dialog.run();
+}
+
+/// The text of the [`refuse_newer_database`] dialog. `lang` is one of the six from
+/// [`platform::system_language`], and any other value gets English. `app_version` is the oldest
+/// version to install; without it, the text asks the user to update to the latest version.
+fn newer_database_message(lang: &str, app_version: Option<&str>) -> String {
+    match (lang, app_version) {
+        ("zh", Some(v)) => format!(
+            "本机数据库被更新版本的 Hindsight 升级过，当前版本的 Hindsight 已经不支持本机数据库，\
+             请更新到 {v} 版本以上的 Hindsight。"
+        ),
+        ("zh", None) => "本机数据库被更新版本的 Hindsight 升级过，当前版本的 Hindsight 已经不支持本机数据库，\
+                         请更新到最新版本的 Hindsight。"
+            .to_string(),
+        ("tw", Some(v)) => format!(
+            "本機資料庫已被較新版本的 Hindsight 升級，目前版本的 Hindsight 已不支援本機資料庫，\
+             請更新到 {v} 以上版本的 Hindsight。"
+        ),
+        ("tw", None) => "本機資料庫已被較新版本的 Hindsight 升級，目前版本的 Hindsight 已不支援本機資料庫，\
+                         請更新到最新版本的 Hindsight。"
+            .to_string(),
+        ("ja", Some(v)) => format!(
+            "このコンピューターのデータベースは新しいバージョンの Hindsight でアップグレードされたため、\
+             このバージョンの Hindsight では使えません。Hindsight {v} 以降に更新してください。"
+        ),
+        ("ja", None) => "このコンピューターのデータベースは新しいバージョンの Hindsight でアップグレードされたため、\
+                         このバージョンの Hindsight では使えません。最新バージョンの Hindsight に更新してください。"
+            .to_string(),
+        ("pt", Some(v)) => format!(
+            "O banco de dados deste computador foi atualizado por uma versão mais nova do Hindsight, \
+             e esta versão do Hindsight não oferece mais suporte a ele. Atualize para o Hindsight {v} ou posterior."
+        ),
+        ("pt", None) => "O banco de dados deste computador foi atualizado por uma versão mais nova do Hindsight, \
+                         e esta versão do Hindsight não oferece mais suporte a ele. \
+                         Atualize para a versão mais recente do Hindsight."
+            .to_string(),
+        ("es", Some(v)) => format!(
+            "La base de datos de este equipo fue actualizada por una versión más reciente de Hindsight, \
+             y esta versión de Hindsight ya no la admite. Actualiza a Hindsight {v} o posterior."
+        ),
+        ("es", None) => "La base de datos de este equipo fue actualizada por una versión más reciente de Hindsight, \
+                         y esta versión de Hindsight ya no la admite. \
+                         Actualiza a la versión más reciente de Hindsight."
+            .to_string(),
+        (_, Some(v)) => format!(
+            "The database on this computer was upgraded by a newer version of Hindsight, \
+             and this version of Hindsight no longer supports it. Update to Hindsight {v} or later."
+        ),
+        (_, None) => "The database on this computer was upgraded by a newer version of Hindsight, \
+                      and this version of Hindsight no longer supports it. \
+                      Update to the latest version of Hindsight."
+            .to_string(),
+    }
+}
+
 /// 第 3 步：构造 [`CaptureService`] 并按当前 settings 配置一次。
 /// 不在这里 start —— 调用方根据 settings.capture_enabled 决定是否启动。
 pub async fn init_capture_service(
     pool: DbPool,
-    memory: Option<crate::memory::MemoryDb>,
+    memory: crate::memory::MemoryHandle,
     cfg: &Settings,
     focus_tx: tokio::sync::mpsc::Sender<FocusChange>,
 ) -> Arc<CaptureService> {
@@ -212,11 +310,8 @@ pub async fn init_capture_service(
 /// Step 4: starts the sync engine. The engine checks sign-in itself and skips
 /// every round while signed out, so it starts unconditionally and begins
 /// pushing once the user signs in. `mem` is the memory database, for the
-/// optional chat and screen-memory uploads; `None` if it failed to open.
-pub async fn init_sync_engine(
-    pool: DbPool,
-    mem: Option<crate::memory::MemoryDb>,
-) -> Arc<SyncEngine> {
+/// optional chat and screen-memory uploads.
+pub async fn init_sync_engine(pool: DbPool, mem: crate::memory::MemoryHandle) -> Arc<SyncEngine> {
     let sync_engine = Arc::new(SyncEngine::new(pool, mem).await);
     sync_engine.start().await;
     sync_engine
@@ -697,5 +792,66 @@ mod tests {
     #[test]
     fn autostart_is_silent_when_setting_does_not_ask_for_window() {
         assert!(silent_autostart(true, false));
+    }
+
+    // 主库被更新版本升级过时对话框的文字：六种语言，有要装的版本就写出来，没有就请用户更新到
+    // 最新版本；认不出的语言用英文
+    #[test]
+    fn newer_database_message_per_language() {
+        use super::newer_database_message;
+        let v = Some("0.13.0");
+        assert_eq!(
+            newer_database_message("zh", v),
+            "本机数据库被更新版本的 Hindsight 升级过，当前版本的 Hindsight 已经不支持本机数据库，\
+             请更新到 0.13.0 版本以上的 Hindsight。"
+        );
+        assert_eq!(
+            newer_database_message("zh", None),
+            "本机数据库被更新版本的 Hindsight 升级过，当前版本的 Hindsight 已经不支持本机数据库，\
+             请更新到最新版本的 Hindsight。"
+        );
+        assert_eq!(
+            newer_database_message("tw", v),
+            "本機資料庫已被較新版本的 Hindsight 升級，目前版本的 Hindsight 已不支援本機資料庫，\
+             請更新到 0.13.0 以上版本的 Hindsight。"
+        );
+        assert_eq!(
+            newer_database_message("en", v),
+            "The database on this computer was upgraded by a newer version of Hindsight, \
+             and this version of Hindsight no longer supports it. Update to Hindsight 0.13.0 or later."
+        );
+        assert_eq!(
+            newer_database_message("en", None),
+            "The database on this computer was upgraded by a newer version of Hindsight, \
+             and this version of Hindsight no longer supports it. Update to the latest version of Hindsight."
+        );
+        assert_eq!(
+            newer_database_message("ja", v),
+            "このコンピューターのデータベースは新しいバージョンの Hindsight でアップグレードされたため、\
+             このバージョンの Hindsight では使えません。Hindsight 0.13.0 以降に更新してください。"
+        );
+        assert_eq!(
+            newer_database_message("pt", v),
+            "O banco de dados deste computador foi atualizado por uma versão mais nova do Hindsight, \
+             e esta versão do Hindsight não oferece mais suporte a ele. Atualize para o Hindsight 0.13.0 ou posterior."
+        );
+        assert_eq!(
+            newer_database_message("es", v),
+            "La base de datos de este equipo fue actualizada por una versión más reciente de Hindsight, \
+             y esta versión de Hindsight ya no la admite. Actualiza a Hindsight 0.13.0 o posterior."
+        );
+        for lang in ["tw", "ja", "pt", "es"] {
+            let latest = newer_database_message(lang, None);
+            assert!(!latest.contains("0.13.0"), "{lang}：{latest}");
+            assert_ne!(
+                latest,
+                newer_database_message("en", None),
+                "{lang} 不是英文"
+            );
+        }
+        assert_eq!(
+            newer_database_message("xx", v),
+            newer_database_message("en", v)
+        );
     }
 }

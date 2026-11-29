@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::error::Result;
-use crate::storage::{Connection, SqliteResultExt};
+use crate::storage::{downgrade_guard, migrations, Connection, SqliteResultExt};
 
 /// The SQLite connection pool: a thin wrapper around [`Connection`].
 /// There is one per process, passed in as Tauri State. Commands get it through
@@ -22,8 +22,14 @@ impl DbPool {
     /// device picks the device index and reads every record of that device. The
     /// first open analyzes the tables. Once the statistics exist, running it again
     /// takes almost no time.
+    ///
+    /// If the database's layout version is newer than this program's, it writes nothing and
+    /// returns [`downgrade_guard::NewerLayout`]. The pragmas above can all write to the
+    /// database, so the check comes first.
     pub async fn open(path: &Path) -> Result<Self> {
         let conn = Connection::open(path).await?;
+        conn.call(|c| downgrade_guard::check(c, migrations::LAYOUT_VERSION))
+            .await?;
         conn.call(|c| {
             c.execute_batch(
                 "PRAGMA journal_mode = WAL;
@@ -101,6 +107,56 @@ mod tests {
             .query_row("PRAGMA journal_mode", [], |r| r.get(0))
             .unwrap();
         assert_eq!(mode, "wal");
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// 库的结构版本号比这个程序新：打不开，报错里带着把库升上去的版本；而且一条都不写——
+    /// 不生成统计信息，也不改日志模式。
+    #[tokio::test]
+    async fn open_refuses_a_newer_layout() {
+        let dir =
+            std::env::temp_dir().join(format!("hindsight-pool-newer-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("main.sqlite");
+
+        // 假装更新的版本升级过这个库；表里有数据，打开时本来会生成统计信息
+        let raw = rusqlite::Connection::open(&path).unwrap();
+        raw.execute_batch(
+            "CREATE TABLE downgrade_guard (version INTEGER NOT NULL, app_version TEXT);
+             INSERT INTO downgrade_guard VALUES (1, '0.99.0');
+             CREATE TABLE t(day TEXT);
+             CREATE INDEX t_day ON t(day);
+             WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 100)
+             INSERT INTO t SELECT 'd' || (i % 10) FROM n;",
+        )
+        .unwrap();
+        drop(raw);
+
+        let Err(e) = DbPool::open(&path).await else {
+            panic!("应该打不开");
+        };
+        let newer =
+            crate::storage::downgrade_guard::NewerLayout::find(&e).expect("报错里有 NewerLayout");
+        assert_eq!(newer.app_version.as_deref(), Some("0.99.0"));
+
+        let raw = rusqlite::Connection::open(&path).unwrap();
+        let mut stmt = raw
+            .prepare("SELECT name FROM sqlite_schema ORDER BY name")
+            .unwrap();
+        let names: Vec<String> = stmt
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .map(|name| name.unwrap())
+            .collect();
+        assert_eq!(names, ["downgrade_guard", "t", "t_day"], "没有多出表");
+        let mode: String = raw
+            .query_row("PRAGMA journal_mode", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(mode, "delete", "日志模式没改");
+        drop(stmt);
+        drop(raw);
 
         let _ = std::fs::remove_dir_all(&dir);
     }

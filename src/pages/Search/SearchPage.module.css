@@ -89,6 +89,11 @@
 
 /* ── 初始引导 / 空态 ── */
 
+/* The upgrade card, under the search box */
+.memoryState {
+  margin-top: calc(var(--space-4) * var(--density));
+}
+
 .initial {
   display: flex;
   flex-direction: column;
