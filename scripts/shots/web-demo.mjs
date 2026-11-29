@@ -328,7 +328,9 @@ async function openPage(page, shot, labels, lang) {
   await ranking.locator("xpath=ancestor::section[1]").locator("ol > li").first().waitFor();
 
   const toggle = labels.today.chart.viewToggle;
-  const viewLabel = shot.view === "bars" ? toggle.ariaBars : toggle.ariaPie;
+  // A bar is an hour on the day page and a day on the week and month pages.
+  const barsLabel = scope === "today" ? toggle.ariaBars : toggle.ariaDays;
+  const viewLabel = shot.view === "bars" ? barsLabel : toggle.ariaPie;
   await page.getByRole("button", { name: viewLabel, exact: true, pressed: true }).waitFor();
   if (shot.detail) await openAppDetail(page, ranking);
 }
