@@ -86,7 +86,11 @@ async fn push_round(inner: &Arc<Inner>) -> Result<usize> {
         log::warn!("push of the optional datasets failed: {e}");
     }
 
-    let rows = io::read_due_outbox(&inner.pool, PUSH_BATCH_SIZE).await?;
+    // When screen memory sync is on but the memory database cannot be used, keep the memory rows in
+    // the outbox until the database works again. Do not read them now: they would fill the batch and
+    // hold back the other rows
+    let keep_memory = cfg.sync_screen_memory && mem.is_none();
+    let rows = io::read_due_outbox(&inner.pool, PUSH_BATCH_SIZE, keep_memory).await?;
     if rows.is_empty() {
         return Ok(0);
     }

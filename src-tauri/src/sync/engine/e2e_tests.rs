@@ -1048,6 +1048,78 @@ async fn memory_outbox_rows_are_dropped_when_sync_is_off() {
     );
 }
 
+/// 屏幕记忆同步开着、记忆库用不了：memory 行留在 outbox 里，也不挡住后面的活动。
+/// 记忆库好了以后，memory 行照样推上去，删掉的会话从云端文件里消失。
+#[tokio::test]
+async fn memory_outbox_rows_wait_while_the_memory_db_is_off() {
+    let drive = Arc::new(InMemoryDriveStore::default());
+    let mut a = make_device("device-a", Arc::clone(&drive)).await;
+    enable_optional_sync(&a).await;
+    insert_two_memory_sessions(&a).await;
+    a.engine.sync_now().await.unwrap();
+
+    // 删掉 g1，那天的文件要重传。再加 200 天，memory 行比一轮读的行数多，活动排在它们后面
+    a.mem
+        .0
+        .call(|conn| {
+            conn.execute("DELETE FROM text_sessions WHERE guid = 'g1'", [])
+                .db()
+        })
+        .await
+        .unwrap();
+    enqueue_memory_day(&a, "2026-07-05").await;
+    let first = chrono::NaiveDate::from_ymd_opt(2025, 1, 1).unwrap();
+    for n in 0..200 {
+        enqueue_memory_day(&a, &(first + Duration::days(n)).to_string()).await;
+    }
+    let captured = Local::now();
+    insert_sealed(&a, "Code", captured, 30).await;
+
+    // 下次启动，记忆库用不了
+    a.engine = Arc::new(SyncEngine::with_backend(
+        a.pool.clone(),
+        crate::memory::MemoryHandle::off_for_test().await,
+        CloudBackend::from(DriveClient::with_fake_drive(
+            Arc::clone(&drive),
+            a.pool.clone(),
+        )),
+        "device-a".into(),
+    ));
+    a.engine.sync_now().await.unwrap();
+    assert_eq!(outbox_count(&a.pool).await, 201, "memory 行应该都留着");
+    let activities = format!(
+        "device.device-a.activities.{}.ndjson",
+        captured.format("%Y-%m-%d")
+    );
+    let files = drive.list_appdata_files("").await.unwrap();
+    assert!(
+        files.iter().any(|f| f.name == activities),
+        "活动应该照样推上去"
+    );
+
+    // 再下次启动，记忆库好了
+    a.engine = Arc::new(SyncEngine::with_backend(
+        a.pool.clone(),
+        crate::memory::MemoryHandle::new(Some(a.mem.clone()), Default::default()),
+        CloudBackend::from(DriveClient::with_fake_drive(
+            Arc::clone(&drive),
+            a.pool.clone(),
+        )),
+        "device-a".into(),
+    ));
+    a.engine.sync_now().await.unwrap();
+    assert_eq!(outbox_count(&a.pool).await, 0);
+    let file = drive
+        .list_appdata_files("")
+        .await
+        .unwrap()
+        .into_iter()
+        .find(|f| f.name == "device.device-a.memory.2026-07-05.ndjson")
+        .expect("那天的记忆文件应在云端");
+    let body = String::from_utf8(drive.download(&file.id).await.unwrap()).unwrap();
+    assert!(!body.contains("g1"), "删掉的会话应从云端文件消失: {body}");
+}
+
 /// 别的设备把应用设成隐私：这边合并到分组以后，删掉这个应用的数据。本机自己记的、从那边拉来的都删。
 #[tokio::test]
 async fn pull_purges_private_data_after_merging_groups() {
