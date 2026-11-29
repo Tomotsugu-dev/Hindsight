@@ -8,9 +8,9 @@
 .logo {
   width: 56px;
   height: 56px;
-  border-radius: var(--radius-lg);
   object-fit: cover;
-  box-shadow: 0 4px 14px rgba(var(--shadow-rgb), calc(0.12 * var(--shadow-strength)));
+  /* The logo image carries its own rounded shape, so the shadow follows its alpha. */
+  filter: drop-shadow(0 4px 14px rgba(var(--shadow-rgb), calc(0.12 * var(--shadow-strength))));
   user-select: none;
 }
 
