@@ -573,6 +573,43 @@
       "failed": "Hindsight 的 GNOME 扩展出错了。请尝试注销并重新登录。",
       "enableFailed": "打开失败：{{msg}}"
     },
+    "memoryStatus": {
+      "offTitle": "屏幕记忆暂时停用",
+      "newerTitle": "屏幕记忆需要更新的 Hindsight",
+      "effect": "这段时间屏幕文字不会记录，搜索和对话用不了；其它统计照常。",
+      "body": {
+        "diskFullOpen": "磁盘空间不足，屏幕记忆库没能打开。腾出一些空间后，重启 Hindsight。",
+        "diskFullMigrate": "磁盘空间不足，屏幕记忆库没能完成升级。腾出一些空间后，重启 Hindsight。",
+        "busy": "屏幕记忆库正被其它程序占用。关掉其它 Hindsight 窗口后，重启 Hindsight。",
+        "corrupt": "屏幕记忆库的文件损坏了，Hindsight 读不了它。重启 Hindsight；还是这样的话，请附上详情反馈给我们。",
+        "ioError": "读写屏幕记忆库时出错了。重启 Hindsight；还是这样的话，请附上详情反馈给我们。",
+        "newer": "屏幕记忆库已经被 Hindsight {{version}} 升级过，这个版本读不了它。更新到 {{version}} 或更高版本后就能恢复。",
+        "newerUnknown": "屏幕记忆库已经被更新版本的 Hindsight 升级过，这个版本读不了它。更新 Hindsight 后就能恢复。"
+      },
+      "restart": "重启 Hindsight",
+      "restartFailed": "重启失败：{{msg}}",
+      "details": "详情",
+      "hideDetails": "收起",
+      "collapse": "收起到侧栏",
+      "stepLabel": "出错的步骤：",
+      "step": {
+        "open": "打开",
+        "migrate": "升级"
+      },
+      "reasonLabel": "原因：",
+      "reason": {
+        "diskFull": "磁盘空间不足",
+        "busy": "被其它程序占用",
+        "ioError": "读写出错",
+        "corrupt": "文件损坏",
+        "newer": "版本更新",
+        "other": "其它错误"
+      },
+      "copy": "复制",
+      "copied": "已复制",
+      "chip": "屏幕记忆已停用",
+      "chipAria": "屏幕记忆已停用，查看原因"
+    },
     "devicePicker": {
       "all": "所有设备",
       "thisDevice": "本机"

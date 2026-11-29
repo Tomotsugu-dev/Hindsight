@@ -1,0 +1,44 @@
+/* Sits just above the capture row, and lines up with the rows of StatusFooter. */
+
+.wrap {
+  padding: 0 calc(var(--space-2) * var(--density));
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-2) * var(--density));
+  width: 100%;
+  height: calc(28px * var(--density));
+  padding: 0 calc(var(--space-2) * var(--density));
+  border: 1px solid color-mix(in oklab, var(--status-error) 28%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--status-error-soft);
+  color: var(--status-error-strong);
+  font: inherit;
+  font-size: calc(var(--font-size-caption) * var(--font-scale));
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease-out);
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.chip:hover {
+  background: color-mix(in oklab, var(--status-error) 18%, transparent);
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:global([data-layout="flat"]) .chip {
+  border-radius: 5px;
+}

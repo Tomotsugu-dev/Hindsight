@@ -5,6 +5,7 @@ import { WindowControls } from "../components/WindowControls/WindowControls";
 import { ErrorBoundary } from "../components/ErrorBoundary/ErrorBoundary";
 import { ScrollIndicator } from "../components/ScrollIndicator/ScrollIndicator";
 import { GnomeExtensionBanner } from "../components/GnomeExtensionBanner/GnomeExtensionBanner";
+import { MemoryStatusNotice } from "../components/MemoryStatusNotice/MemoryStatusNotice";
 import styles from "./AppLayout.module.css";
 
 export function AppLayout() {
@@ -17,6 +18,8 @@ export function AppLayout() {
       <main ref={contentRef} className={styles.content} data-part="content">
         {/* 只有 GNOME Wayland 要靠扩展记录，其他环境不显示 */}
         <GnomeExtensionBanner />
+        {/* 屏幕记忆库这次启动用不了时才显示 */}
+        <MemoryStatusNotice />
         {/* 页面级边界：单页崩溃只换掉内容区，侧栏/窗口 chrome 仍在；
             key=路由让用户切到别的页时边界重挂、自动恢复 */}
         <ErrorBoundary key={location.pathname} scope="page.crash">

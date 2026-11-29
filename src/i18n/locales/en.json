@@ -573,6 +573,43 @@
       "failed": "The Hindsight GNOME extension ran into an error. Try logging out and back in.",
       "enableFailed": "Couldn't turn it on: {{msg}}"
     },
+    "memoryStatus": {
+      "offTitle": "Screen memory is off for now",
+      "newerTitle": "Screen memory needs a newer Hindsight",
+      "effect": "Until it is back, screen text is not recorded, and search and chat do not work. Other stats work as usual.",
+      "body": {
+        "diskFullOpen": "The disk is full, so the screen memory database could not open. Free up some space, then restart Hindsight.",
+        "diskFullMigrate": "The disk is full, so the screen memory database could not finish its upgrade. Free up some space, then restart Hindsight.",
+        "busy": "Another program is using the screen memory database. Close other Hindsight windows, then restart Hindsight.",
+        "corrupt": "The screen memory database file is damaged, and Hindsight cannot read it. Restart Hindsight. If it still fails, send us the details.",
+        "ioError": "Hindsight could not read or write the screen memory database. Restart Hindsight. If it still fails, send us the details.",
+        "newer": "Hindsight {{version}} upgraded the screen memory database, and this version cannot read it. Update to {{version}} or later to get it back.",
+        "newerUnknown": "A newer Hindsight upgraded the screen memory database, and this version cannot read it. Update Hindsight to get it back."
+      },
+      "restart": "Restart Hindsight",
+      "restartFailed": "Could not restart: {{msg}}",
+      "details": "Details",
+      "hideDetails": "Hide",
+      "collapse": "Move to the sidebar",
+      "stepLabel": "Failed step:",
+      "step": {
+        "open": "Open",
+        "migrate": "Upgrade"
+      },
+      "reasonLabel": "Reason:",
+      "reason": {
+        "diskFull": "Disk full",
+        "busy": "In use by another program",
+        "ioError": "Read or write error",
+        "corrupt": "Damaged file",
+        "newer": "Newer version",
+        "other": "Other error"
+      },
+      "copy": "Copy",
+      "copied": "Copied",
+      "chip": "Screen memory off",
+      "chipAria": "Screen memory is off. Show why"
+    },
     "devicePicker": {
       "all": "All devices",
       "thisDevice": "This device"

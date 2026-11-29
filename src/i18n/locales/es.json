@@ -573,6 +573,43 @@
       "failed": "La extensión de Hindsight para GNOME tuvo un error. Prueba a cerrar sesión y volver a entrar.",
       "enableFailed": "No se pudo activar: {{msg}}"
     },
+    "memoryStatus": {
+      "offTitle": "La memoria de pantalla está desactivada por ahora",
+      "newerTitle": "La memoria de pantalla necesita un Hindsight más reciente",
+      "effect": "Mientras tanto, no se registra el texto de la pantalla, y la búsqueda y el chat no funcionan. Las demás estadísticas funcionan como siempre.",
+      "body": {
+        "diskFullOpen": "El disco está lleno, así que no se pudo abrir la base de datos de la memoria de pantalla. Libera algo de espacio y reinicia Hindsight.",
+        "diskFullMigrate": "El disco está lleno, así que la base de datos de la memoria de pantalla no pudo terminar de actualizarse. Libera algo de espacio y reinicia Hindsight.",
+        "busy": "Otro programa está usando la base de datos de la memoria de pantalla. Cierra las demás ventanas de Hindsight y reinicia Hindsight.",
+        "corrupt": "El archivo de la base de datos de la memoria de pantalla está dañado y Hindsight no puede leerlo. Reinicia Hindsight. Si sigue fallando, envíanos los detalles.",
+        "ioError": "Hindsight no pudo leer ni escribir la base de datos de la memoria de pantalla. Reinicia Hindsight. Si sigue fallando, envíanos los detalles.",
+        "newer": "Hindsight {{version}} actualizó la base de datos de la memoria de pantalla y esta versión no puede leerla. Actualiza a {{version}} o posterior para recuperarla.",
+        "newerUnknown": "Una versión más reciente de Hindsight actualizó la base de datos de la memoria de pantalla y esta versión no puede leerla. Actualiza Hindsight para recuperarla."
+      },
+      "restart": "Reiniciar Hindsight",
+      "restartFailed": "No se pudo reiniciar: {{msg}}",
+      "details": "Detalles",
+      "hideDetails": "Ocultar",
+      "collapse": "Mover a la barra lateral",
+      "stepLabel": "Paso que falló:",
+      "step": {
+        "open": "Abrir",
+        "migrate": "Actualizar"
+      },
+      "reasonLabel": "Motivo:",
+      "reason": {
+        "diskFull": "Disco lleno",
+        "busy": "En uso por otro programa",
+        "ioError": "Error de lectura o escritura",
+        "corrupt": "Archivo dañado",
+        "newer": "Versión más reciente",
+        "other": "Otro error"
+      },
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "chip": "Memoria de pantalla desactivada",
+      "chipAria": "La memoria de pantalla está desactivada. Ver por qué"
+    },
     "devicePicker": {
       "all": "Todos los dispositivos",
       "thisDevice": "Este dispositivo"

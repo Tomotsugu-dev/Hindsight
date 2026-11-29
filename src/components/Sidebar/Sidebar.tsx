@@ -6,6 +6,7 @@ import { NAV_ITEMS, ROUTES } from "../../config/nav";
 import type { NavGroup } from "../../types/nav";
 import { NavItem } from "./NavItem";
 import { StatusFooter } from "./StatusFooter";
+import { MemoryOffChip } from "./MemoryOffChip";
 import { useCaptureStatus } from "../../hooks/useCaptureStatus";
 import { api, type AuthState } from "../../api/hindsight";
 import { usePluginPages } from "../../state/pluginPages";
@@ -250,6 +251,7 @@ export function Sidebar() {
         })}
       </nav>
 
+      <MemoryOffChip />
       <StatusFooter captureStatus={captureUI} onToggleCapture={toggle} />
     </aside>
   );

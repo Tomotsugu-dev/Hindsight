@@ -1,0 +1,153 @@
+/* The off notice at the top of the content, in the same place as the GNOME extension notice.
+   The top padding is more than the 36px drag strip, or a click on a button would drag the window. */
+
+.wrap {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 40px calc(32px * var(--density)) 0;
+}
+
+.notice {
+  --tone: var(--status-error);
+  --tone-strong: var(--status-error-strong);
+  --tone-soft: var(--status-error-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  border: 1px solid color-mix(in oklab, var(--tone) 28%, transparent);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+/* A newer version upgraded the database: nothing is broken, the user only has to update */
+.newer {
+  --tone: var(--status-pending);
+  --tone-strong: var(--status-pending-strong);
+  --tone-soft: var(--status-pending-soft);
+}
+
+.main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: calc(12px * var(--density));
+  padding: calc(12px * var(--density)) calc(12px * var(--density)) calc(12px * var(--density))
+    calc(14px * var(--density));
+}
+
+.badge {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  border-radius: var(--radius-sm);
+  background: var(--tone-soft);
+  color: var(--tone-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.text {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.title {
+  margin: 0;
+  font-size: calc(var(--font-size-body) * var(--font-scale));
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-strong);
+}
+
+.body {
+  margin: 0;
+  font-size: calc(var(--font-size-body-sm) * var(--font-scale));
+  line-height: 1.6;
+  color: var(--text-regular);
+}
+
+.effect {
+  margin: 0;
+  font-size: calc(var(--font-size-caption) * var(--font-scale));
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.actionError {
+  margin: 0;
+  font-size: calc(var(--font-size-caption) * var(--font-scale));
+  line-height: 1.6;
+  color: var(--status-error-strong);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.chevron {
+  flex: none;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: calc(8px * var(--density));
+  padding: calc(10px * var(--density)) calc(14px * var(--density)) calc(12px * var(--density))
+    calc(54px * var(--density));
+  border-top: 1px solid var(--border-subtle);
+  background: var(--fill-subtle);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: calc(var(--font-size-caption) * var(--font-scale));
+  color: var(--text-muted);
+}
+
+.facts strong {
+  color: var(--text-regular);
+  font-weight: var(--font-weight-medium);
+}
+
+.detailRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: calc(var(--font-size-caption) * var(--font-scale));
+  color: var(--text-regular);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}
