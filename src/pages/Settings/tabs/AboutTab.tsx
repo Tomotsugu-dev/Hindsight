@@ -7,6 +7,7 @@ import {
   MessageSquare,
   RefreshCw,
   Scale,
+  Star,
   User,
   type LucideProps,
 } from "lucide-react";
@@ -165,10 +166,14 @@ export default function AboutTab() {
             {t("settings.about.links.homepageLink")}
           </a>
         </Row>
-        <Row label={t("settings.about.links.repoLabel")} icon={GithubMark}>
-          <a href={REPO_URL} className={styles.link} onClick={(e) => openExternal(e, REPO_URL)}>
-            {t("settings.about.links.repoLink")}
-          </a>
+        <Row
+          label={t("settings.about.links.repoLabel")}
+          description={t("settings.about.links.repoDescription")}
+          icon={GithubMark}
+        >
+          <Button icon={Star} tone="accent" onClick={(e) => openExternal(e, REPO_URL)}>
+            {t("settings.about.links.repoStar")}
+          </Button>
         </Row>
         <Row label={t("settings.about.links.feedbackLabel")} icon={MessageSquare}>
           <a href={ISSUES_URL} className={styles.link} onClick={(e) => openExternal(e, ISSUES_URL)}>

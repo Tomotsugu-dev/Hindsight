@@ -560,7 +560,8 @@
         "homepageLabel": "主頁",
         "homepageLink": "前往 →",
         "repoLabel": "GitHub 倉庫",
-        "repoLink": "檢視 →",
+        "repoDescription": "覺得好用的話，去給個 Star，讓更多人看到它",
+        "repoStar": "去給 Star",
         "feedbackLabel": "反饋與建議",
         "feedbackLink": "提交 →"
       }
