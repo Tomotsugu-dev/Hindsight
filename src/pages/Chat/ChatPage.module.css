@@ -1,4 +1,4 @@
-/* 对话页外壳:全高布局,消息区内部滚动、输入框钉底 */
+/* Full-height page with a scrollable message area and an input pinned to the bottom. */
 
 .page {
   height: 100%;
@@ -6,7 +6,6 @@
   display: flex;
   flex-direction: column;
   padding: calc(32px * var(--density)) calc(32px * var(--density)) calc(24px * var(--density));
-  max-width: 960px;
   margin: 0 auto;
 }
 

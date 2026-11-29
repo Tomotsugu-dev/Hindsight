@@ -1,8 +1,6 @@
-/* GNOME 扩展提示条（挂在 AppLayout 内容区顶部）。样式跟 BackfillBanner 一致。
-   上边距要大于窗口顶部 36px 的拖动条，不然按钮上半截点下去会变成拖窗口。 */
+/* Keep the banner below the 36px titlebar drag strip so its buttons remain clickable. */
 
 .wrap {
-  max-width: 800px;
   margin: 0 auto;
   padding: 40px calc(32px * var(--density)) 0;
 }

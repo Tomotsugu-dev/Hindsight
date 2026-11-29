@@ -2,7 +2,6 @@
   display: flex;
   flex-direction: column;
   gap: calc(24px * var(--density));
-  max-width: 960px;
   padding: calc(32px * var(--density));
   color: var(--text-regular);
 }

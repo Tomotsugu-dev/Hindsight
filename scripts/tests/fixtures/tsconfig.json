@@ -1,0 +1,5 @@
+{
+  "extends": "../../../web/demo-src/tsconfig.json",
+  "compilerOptions": { "types": ["vite/client"] },
+  "include": ["window-layout.tsx"]
+}
