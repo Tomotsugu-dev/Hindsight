@@ -107,6 +107,11 @@
           <span id="gh-downloads" hidden></span>
           <span>GPL 3.0 のオープンソース、無料</span>
         </p>
+        <div aria-live="polite">
+          <p class="dl-tip" data-os="win" hidden>Windows：インストーラーはまだ署名されていません。<span class="keep">「Windows によって PC が保護されました」</span>と表示されたら、<span class="keep">「詳細情報」→「実行」</span>をクリックしてください。</p>
+          <p class="dl-tip" data-os="linux" hidden>Linux：Ubuntu 22.04・Debian 12 以降、または Fedora。Wayland では <span class="keep">GNOME 46〜51</span> のみ対応。</p>
+          <p class="star-line" hidden>気に入ったら、ほかの人も見つけやすくなるよう <a class="keep" href="https://github.com/Tomotsugu-dev/Hindsight"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95z"/></svg>GitHub でスターを付けて</a>ください</p>
+        </div>
 
         <figure class="hero-demo">
           <div class="frame">
@@ -271,6 +276,9 @@
           <li>Windows：インストーラーはまだ署名されていません。<span class="keep">「Windows によって PC が保護されました」</span>と表示されたら、<span class="keep">「詳細情報」→「実行」</span>をクリックしてください。</li>
           <li>Linux：Ubuntu 22.04・Debian 12 以降、または Fedora。Wayland では GNOME 46〜51 のみ対応。</li>
         </ul>
+        <div aria-live="polite">
+          <p class="star-line" hidden>気に入ったら、ほかの人も見つけやすくなるよう <a class="keep" href="https://github.com/Tomotsugu-dev/Hindsight"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95z"/></svg>GitHub でスターを付けて</a>ください</p>
+        </div>
       </div>
     </section>
   </main>
@@ -363,6 +371,39 @@
           el.hidden = false;
         })
         .catch(() => {});
+    })();
+
+    // After a download button is clicked, mark the button as started. The lines under the
+    // buttons then show the install tip for that system and ask for a GitHub star.
+    (function () {
+      const systemOf = { win: 'win', mac: 'mac', deb: 'linux', rpm: 'linux' };
+      const check = '<svg class="dl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+      document.querySelectorAll('.cta').forEach((cta) => {
+        const area = cta.parentElement;
+        cta.addEventListener('click', (e) => {
+          const dl = e.target.closest('.dl');
+          if (!dl) return;
+          if (!dl.dataset.started) {
+            dl.dataset.started = '1';
+            // Keep the button as wide as before, so the row does not move
+            dl.style.minWidth = `${dl.offsetWidth}px`;
+            dl.querySelector('.dl-icon').outerHTML = check;
+            dl.querySelector('.dl-meta').textContent = 'ダウンロード開始';
+            if (!cta.classList.contains('cta-all')) dl.classList.add('dl-quiet');
+          }
+          const system = systemOf[dl.id.split('-')[1]];
+          let tip = null;
+          area.querySelectorAll('.dl-tip').forEach((t) => {
+            t.hidden = t.dataset.os !== system;
+            if (!t.hidden) tip = t;
+          });
+          const platforms = area.querySelector('.platforms');
+          if (platforms) platforms.hidden = tip !== null;
+          const tally = area.querySelector('.tally');
+          if (tally) tally.hidden = true;
+          area.querySelector('.star-line').hidden = false;
+        });
+      });
     })();
 
     // 功能卡片左右翻：一次翻一张，翻到头那一侧的按钮变灰
