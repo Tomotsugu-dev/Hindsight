@@ -34,7 +34,7 @@ pub async fn purge_app_group_data(
 ) -> Result<(), String> {
     let memdb = mem
         .get()
-        .ok_or_else(|| "屏幕记忆库不可用(启动时打开失败,详见日志)".to_string())?;
+        .ok_or_else(|| "屏幕记忆库不可用(打开或升级失败,详见日志)".to_string())?;
     let cfg = settings::load(&pool).await.map_err(String::from)?;
     let root = std::path::PathBuf::from(&cfg.screenshot_path);
     let self_id = crate::device::self_id().map_err(String::from)?;

@@ -236,7 +236,7 @@ pub fn run() {
                         None
                     }
                 };
-                let memdb = memory::MemoryHandle::new(memdb);
+                let memdb = memory::MemoryHandle::new(memdb, memory_status.clone());
                 handle.manage(memory_status);
                 // The queue of focus changes, see plugins::events::focus. Capture runs every 5 seconds,
                 // so the queue is full only if nothing is taken from it for 5 minutes

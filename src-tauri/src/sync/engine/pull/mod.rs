@@ -92,6 +92,8 @@ pub(super) async fn flush_pull(inner: &Arc<Inner>) -> Result<()> {
     let cfg = crate::repo::settings::load(&inner.pool)
         .await
         .unwrap_or_default();
+    // Take the memory database once for this round. It can be turned off during the round, so a
+    // second `get` could disagree with the datasets chosen here
     let mem = inner.mem.get();
     let mut streams: Vec<(Dataset, String)> = Vec::new();
     for dataset in super::enabled_datasets(&cfg, mem.is_some()) {

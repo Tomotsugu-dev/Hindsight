@@ -41,7 +41,7 @@ async fn make_device(self_id: &str, drive: Arc<InMemoryDriveStore>) -> TestDevic
     let mem = crate::memory::MemoryDb::open_in_memory().await.unwrap();
     let engine = Arc::new(SyncEngine::with_backend(
         pool.clone(),
-        crate::memory::MemoryHandle::new(Some(mem.clone())),
+        crate::memory::MemoryHandle::new(Some(mem.clone()), Default::default()),
         CloudBackend::from(DriveClient::with_fake_drive(drive, pool.clone())),
         self_id.to_string(),
     ));
@@ -1072,6 +1072,39 @@ async fn pull_purges_private_data_after_merging_groups() {
     assert_eq!(count_for_device(&b, "device-b").await, 1, "只剩 B 的 Code");
 }
 
+/// B 的记忆库迁移失败、已经关掉：A 把应用设成隐私，B 拉下来以后照样删掉这个应用的数据。
+#[tokio::test]
+async fn pull_deletes_private_data_when_the_memory_db_is_off() {
+    let drive = Arc::new(InMemoryDriveStore::default());
+    let a = make_device("device-a", Arc::clone(&drive)).await;
+    let mut b = make_device("device-b", Arc::clone(&drive)).await;
+    b.engine = Arc::new(SyncEngine::with_backend(
+        b.pool.clone(),
+        crate::memory::MemoryHandle::off_for_test().await,
+        CloudBackend::from(DriveClient::with_fake_drive(
+            Arc::clone(&drive),
+            b.pool.clone(),
+        )),
+        "device-b".into(),
+    ));
+    let captured = Local::now();
+    insert_sealed(&a, "Tor", captured, 30).await;
+    insert_sealed(&b, "Tor", captured, 30).await;
+    insert_sealed(&b, "Code", captured, 30).await;
+    a.engine.sync_now().await.unwrap();
+    b.engine.sync_now().await.unwrap();
+    assert_eq!(count_for_device(&b, "device-a").await, 1);
+
+    crate::repo::categories::assign_app(&a.pool, "Tor", "private")
+        .await
+        .unwrap();
+    a.engine.sync_now().await.unwrap();
+    b.engine.sync_now().await.unwrap();
+
+    assert_eq!(count_for_device(&b, "device-a").await, 0, "从 A 拉来的 Tor");
+    assert_eq!(count_for_device(&b, "device-b").await, 1, "只剩 B 的 Code");
+}
+
 /// A 把应用设成隐私：A 删掉自己的数据并重传那天的文件，B 拉下来以后也删掉。两台设备上都没有了。
 #[tokio::test]
 async fn private_app_data_is_deleted_on_every_device() {
@@ -1956,7 +1989,7 @@ async fn make_webdav_device(self_id: &str, dav: Arc<FakeDav>) -> TestDevice {
     let client = WebDavClient::with_fake_server(dav, pool.clone(), self_id.to_string());
     let engine = Arc::new(SyncEngine::with_backend(
         pool.clone(),
-        crate::memory::MemoryHandle::new(Some(mem.clone())),
+        crate::memory::MemoryHandle::new(Some(mem.clone()), Default::default()),
         CloudBackend::from(client),
         self_id.to_string(),
     ));
@@ -2702,7 +2735,7 @@ async fn site_rules_first_pull_retries_and_preserves_progress_after_restart() {
 
     let restarted = SyncEngine::with_backend(
         b.pool.clone(),
-        crate::memory::MemoryHandle::new(Some(b.mem.clone())),
+        crate::memory::MemoryHandle::new(Some(b.mem.clone()), Default::default()),
         CloudBackend::from(DriveClient::with_fake_drive(drive.clone(), b.pool.clone())),
         "device-b".into(),
     );
@@ -3172,7 +3205,7 @@ async fn sync_paused_survives_a_restart() {
     // 在同一个数据库上重新建引擎，相当于重启
     let restarted = SyncEngine::with_backend(
         a.pool.clone(),
-        crate::memory::MemoryHandle::new(Some(a.mem.clone())),
+        crate::memory::MemoryHandle::new(Some(a.mem.clone()), Default::default()),
         CloudBackend::from(DriveClient::with_fake_drive(drive, a.pool.clone())),
         a.self_id.clone(),
     );

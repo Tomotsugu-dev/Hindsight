@@ -28,20 +28,44 @@ use status::{Failure, MemoryStatus, StatusCell, Step};
 #[derive(Clone)]
 pub struct MemoryDb(pub Connection);
 
-/// What the other modules get for the memory database: capture, resident OCR, sync and the
-/// commands keep this handle, and call [`Self::get`] when they use it.
+/// A handle to the memory database. Capture, resident OCR, sync and the commands each keep a copy,
+/// and call [`Self::get`] each time they use the database.
+///
+/// Callers must not keep the database that `get` returns: after a failed migration the database
+/// is turned off, and `get` returns `None` from then on.
 #[derive(Clone, Default)]
-pub struct MemoryHandle(Option<MemoryDb>);
+pub struct MemoryHandle {
+    db: Option<MemoryDb>,
+    status: StatusCell,
+}
 
 impl MemoryHandle {
-    /// `db` is `None` when the database did not open at start.
-    pub fn new(db: Option<MemoryDb>) -> Self {
-        Self(db)
+    /// Creates the handle from the result of the open. `db` is the opened memory database, or
+    /// `None` if the open failed. `status` must be the same `StatusCell` that was passed to
+    /// [`MemoryDb::open_at`]: the maintenance task sets it to off when the migration fails.
+    pub fn new(db: Option<MemoryDb>, status: StatusCell) -> Self {
+        Self { db, status }
     }
 
-    /// Returns the memory database, or `None` if it did not open.
+    /// Returns the memory database, or `None` if it did not open or was turned off after a failed
+    /// migration.
     pub fn get(&self) -> Option<&MemoryDb> {
-        self.0.as_ref()
+        if matches!(self.status.get(), MemoryStatus::Off { .. }) {
+            return None;
+        }
+        self.db.as_ref()
+    }
+
+    /// 测试用：迁移失败、记忆库已经关掉时的句柄。
+    #[cfg(test)]
+    pub(crate) async fn off_for_test() -> Self {
+        let db = MemoryDb::open_in_memory().await.unwrap();
+        db.0.call(turn_off).await.unwrap();
+        let status = StatusCell::default();
+        status.set(MemoryStatus::Off {
+            failure: Failure::new(Step::Migrate, &std::io::Error::other("test")),
+        });
+        Self::new(Some(db), status)
     }
 }
 
@@ -601,6 +625,23 @@ mod tests {
         assert_eq!(v["failure"]["kind"], "other");
         let detail = v["failure"]["detail"].as_str().unwrap();
         assert!(detail.contains("frames_old"), "原始报错：{detail}");
+
+        db.0.close().await.unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// 迁移失败、记忆库关掉以后，句柄不再给出记忆库，和打开失败时一样：各处就会跳过它。
+    #[tokio::test]
+    async fn get_gives_none_after_a_failed_migration() {
+        // 先占住 frames_old，迁移第一步改表名就会失败
+        let (dir, path) = old_database("handle-off", "CREATE TABLE frames_old (x);");
+
+        let status = StatusCell::default();
+        let db = MemoryDb::open_at(&path, &status).await.unwrap();
+        let handle = MemoryHandle::new(Some(db.clone()), status);
+        // 排在维护任务后面，返回时迁移已经失败了
+        assert!(frames::take_pending(&db, 10).await.is_err());
+        assert!(handle.get().is_none(), "关掉的记忆库不该再给出去");
 
         db.0.close().await.unwrap();
         let _ = std::fs::remove_dir_all(&dir);

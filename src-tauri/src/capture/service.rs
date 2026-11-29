@@ -168,8 +168,8 @@ struct Inner {
     waker: FocusWaker,
     /// 读挂机判定用的信号，见 [`idle::detect`]。不加锁：实现自己负责内部状态。
     idle: Arc<dyn IdleSource>,
-    /// 屏幕记忆库(L2 帧登记)。None = 记忆库打开失败,采集照常、只是不登记——
-    /// 帧登记失败永远不该阻塞采集本身。
+    /// Each tick registers its screenshot in this memory database. When `get` returns `None`, the
+    /// tick skips the registration and does the rest as usual.
     memory: MemoryHandle,
     interval_secs: Mutex<u32>,
     handle: Mutex<Option<JoinHandle<()>>>,

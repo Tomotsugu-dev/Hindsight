@@ -108,7 +108,7 @@ pub struct ChatAskResult {
 
 fn require(mem: &MemoryHandle) -> Result<&MemoryDb, String> {
     mem.get()
-        .ok_or_else(|| "屏幕记忆库不可用(启动时打开失败,详见日志)".to_string())
+        .ok_or_else(|| "屏幕记忆库不可用(打开或升级失败,详见日志)".to_string())
 }
 
 /// 一次问答。`conversation_id` 为 None = 首条消息,隐式建会话(标题=首问截断)。

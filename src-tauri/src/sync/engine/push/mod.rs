@@ -76,11 +76,14 @@ async fn push_round(inner: &Arc<Inner>) -> Result<usize> {
     }
 
     let cfg = crate::repo::settings::load(&inner.pool).await?;
+    // Take the memory database once for this round. It can be turned off during the round, so a
+    // second `get` could disagree with the datasets chosen here
     let mem = inner.mem.get();
-    // 可选上云数据集(AI 总结/聊天历史/屏幕记忆):水位线检测,
-    // 放在 outbox 早退之前保证每轮 push tick 都有机会跑到。
+    // The optional datasets (AI summaries, chat history and screen memory) are pushed when their
+    // fingerprints change. This runs before the early return on an empty outbox, so every push
+    // round reaches it.
     if let Err(e) = push_optional(inner, &cfg, mem).await {
-        log::warn!("push 可选数据集失败: {e}");
+        log::warn!("push of the optional datasets failed: {e}");
     }
 
     let rows = io::read_due_outbox(&inner.pool, PUSH_BATCH_SIZE).await?;

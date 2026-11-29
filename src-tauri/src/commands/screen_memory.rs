@@ -13,7 +13,7 @@ use crate::storage::{DbPool, DbResult, SqliteResultExt};
 
 pub(crate) fn require(mem: &MemoryHandle) -> Result<&MemoryDb, String> {
     mem.get()
-        .ok_or_else(|| "屏幕记忆库不可用(启动时打开失败,详见日志)".to_string())
+        .ok_or_else(|| "屏幕记忆库不可用(打开或升级失败,详见日志)".to_string())
 }
 
 /// Returns whether the screen memory database can be used at this start: ready, upgrading, or off
