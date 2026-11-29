@@ -560,7 +560,8 @@
         "homepageLabel": "主页",
         "homepageLink": "访问 →",
         "repoLabel": "GitHub 仓库",
-        "repoLink": "查看 →",
+        "repoDescription": "觉得好用的话，去点个 Star，能让更多人看到它",
+        "repoStar": "去点 Star",
         "feedbackLabel": "反馈与建议",
         "feedbackLink": "提交 →"
       }

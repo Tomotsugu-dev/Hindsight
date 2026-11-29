@@ -136,6 +136,42 @@ mark {
   background: var(--band);
 }
 
+/* After a download starts, the install tip and the star request take the places of the
+   platform line and the tally, in the same type */
+.platforms[hidden],
+.tally[hidden] {
+  display: none;
+}
+
+/* Same text and width as .close-notes at the end of the page */
+.dl-tip {
+  max-width: 52em;
+  margin: 14px auto 0;
+  font-size: 14px;
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+.star-line {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+/* Same look as the link in .tally. It stays inline, so it sits on the line of the sentence
+   and the sentence still breaks by Chinese and Japanese line rules */
+.star-line a {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.star-line svg {
+  margin-right: 5px;
+  vertical-align: -2px;
+}
+
 /* 首屏只显示访客自己系统的下载按钮，这一行告诉他另外两个系统也有 */
 .platforms {
   display: flex;
@@ -177,7 +213,8 @@ mark {
   text-decoration: none;
 }
 
-.tally svg {
+.tally svg,
+.star-line svg {
   color: #e3a008;
 }
 

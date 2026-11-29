@@ -560,7 +560,8 @@
         "homepageLabel": "Site",
         "homepageLink": "Visitar →",
         "repoLabel": "Repositório no GitHub",
-        "repoLink": "Ver →",
+        "repoDescription": "Se você gosta do Hindsight, uma estrela no GitHub ajuda mais pessoas a encontrá-lo",
+        "repoStar": "Dar uma estrela",
         "feedbackLabel": "Comentários e sugestões",
         "feedbackLink": "Enviar →"
       }
