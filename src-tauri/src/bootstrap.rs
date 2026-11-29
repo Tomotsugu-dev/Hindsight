@@ -169,19 +169,46 @@ pub async fn init_database(dev_meta: &DeviceMeta) -> crate::error::Result<DbPool
 /// Shows a dialog that says a newer version of Hindsight has upgraded the main database and asks
 /// the user to update to `newer.app_version` or later, and quits when the user clicks OK.
 ///
-/// This runs on the main thread during start, before the window's event loop runs. The blocking
-/// dialog of `tauri-plugin-dialog` waits for the main thread to show it, so it would hang here,
-/// and the blocking dialog of `rfd` is used instead. The app language is in the main database,
-/// which cannot be read, so the system language is used.
+/// It is called on the main thread at start. The event loop is then inside its start callback,
+/// and handles nothing else until the callback returns. The blocking dialog of
+/// `tauri-plugin-dialog` waits for the event loop to show it, so it would hang, and
+/// [`show_error`] is used instead. The app language is in the main database, which cannot be
+/// read, so the system language is used.
 pub fn refuse_newer_database(newer: &NewerLayout) -> ! {
     let text = newer_database_message(platform::system_language(), newer.app_version.as_deref());
+    show_error(&text);
+    std::process::exit(1);
+}
+
+/// Shows `text` in a blocking dialog, and returns when the user clicks OK.
+#[cfg(not(target_os = "linux"))]
+fn show_error(text: &str) {
     rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Error)
         .set_title("Hindsight")
         .set_description(text)
         .set_buttons(rfd::MessageButtons::Ok)
         .show();
-    std::process::exit(1);
+}
+
+/// Shows `text` in a blocking dialog, and returns when the user clicks OK.
+///
+/// On Linux, rfd hands the dialog to another thread and waits until it is shown. But this thread
+/// holds the GTK main loop now, so that thread cannot run it and waits too. Each waits for the
+/// other, and the app hangs. So GTK shows the dialog on this thread.
+// TODO: not tested on Linux yet. Check that the dialog shows, and that the app quits after OK.
+#[cfg(target_os = "linux")]
+fn show_error(text: &str) {
+    use gtk::prelude::*;
+    let dialog = gtk::MessageDialog::new(
+        None::<&gtk::Window>,
+        gtk::DialogFlags::MODAL,
+        gtk::MessageType::Error,
+        gtk::ButtonsType::Ok,
+        text,
+    );
+    dialog.set_title("Hindsight");
+    dialog.run();
 }
 
 /// The text of the [`refuse_newer_database`] dialog. `lang` is one of the six from
