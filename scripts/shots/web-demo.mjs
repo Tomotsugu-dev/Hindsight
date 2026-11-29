@@ -413,6 +413,8 @@ export async function withDemoPage(session, opts, fn) {
     await context.addInitScript(
       ({ lang, theme }) => {
         localStorage.setItem("hindsight.locale", lang);
+        // Hide the 「新」 badge on 设置: it is meant for users who just updated.
+        localStorage.setItem("hindsight.plugins.seen", "1");
         // 只在还没存过时写：每张图要换主题时由 shoot 改，重新载入后不能被覆盖回来。
         if (localStorage.getItem("hindsight.theme") === null) {
           localStorage.setItem("hindsight.theme", theme);
