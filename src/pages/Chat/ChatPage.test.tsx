@@ -59,7 +59,7 @@ it("shows the upgrade in place of the chat while upgrading", () => {
   status = { state: "upgrading" };
   const html = render();
   expect(html).toContain("正在升级屏幕记忆");
-  expect(html).toContain("升级完成后就能使用对话");
+  expect(html).toContain("完成后即可使用对话");
   expect(html).not.toContain("[chat view]");
 });
 
@@ -75,7 +75,7 @@ it("points to the notice when screen memory is off", () => {
     },
   };
   const html = render();
-  expect(html).toContain("对话暂时不能用");
-  expect(html).toContain("原因和解决办法见页面上方的提示。");
+  expect(html).toContain("对话暂不可用");
+  expect(html).toContain("详情请查看顶部提示");
   expect(html).not.toContain("[conversations]");
 });

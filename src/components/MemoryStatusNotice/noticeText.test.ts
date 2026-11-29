@@ -33,8 +33,8 @@ function show(f: MemoryFailure) {
 // 版本更新：标题换成「需要更新」，正文写出要装的版本
 it("names the version to install when a newer version upgraded the database", () => {
   const { title, body } = show({ ...failure("newer", "open"), appVersion: "0.14.0" });
-  expect(title).toBe("屏幕记忆需要更新的 Hindsight");
-  expect(body).toContain("更新到 0.14.0 或更高版本");
+  expect(title).toBe("需要更新 Hindsight");
+  expect(body).toContain("更新至 0.14.0 或更高版本");
 });
 
 // 库里没记版本号时，不写「更新到 ? 」
@@ -46,14 +46,14 @@ it("does not show a version when the database has none", () => {
 
 // 磁盘满：打开时和升级时说法不同
 it("says which step failed when the disk is full", () => {
-  expect(show(failure("diskFull", "open")).body).toContain("没能打开");
-  expect(show(failure("diskFull", "migrate")).body).toContain("没能完成升级");
+  expect(show(failure("diskFull", "open")).body).toContain("无法打开");
+  expect(show(failure("diskFull", "migrate")).body).toContain("升级失败");
 });
 
 // 其它原因和读写出错用同一句
 it("uses the read and write text for other errors", () => {
   expect(show(failure("other")).body).toBe(show(failure("ioError")).body);
-  expect(show(failure("other")).title).toBe("屏幕记忆暂时停用");
+  expect(show(failure("other")).title).toBe("屏幕记忆暂不可用");
 });
 
 // 六种语言都有每种原因的文案，少一个界面上就会露出键名

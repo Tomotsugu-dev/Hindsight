@@ -103,9 +103,9 @@
     "zoomIn": "Ampliar",
     "zoomOut": "Reduzir",
     "zoomReset": "Redefinir zoom",
-    "upgradingPlaceholder": "A busca funcionará quando a atualização terminar",
-    "offPlaceholder": "A busca funcionará quando a memória de tela voltar",
-    "offTitle": "A busca de texto na tela não funciona por enquanto",
+    "upgradingPlaceholder": "Atualizando memória de tela…",
+    "offPlaceholder": "Memória de tela indisponível",
+    "offTitle": "Busca temporariamente indisponível",
     "textFallbackNotice": "A captura foi removida pela política de retenção; abaixo está o texto reconhecido na época"
   },
   "settings": {
@@ -577,47 +577,47 @@
       "enableFailed": "Não foi possível ativar: {{msg}}"
     },
     "memoryStatus": {
-      "offTitle": "A memória de tela está desativada por enquanto",
-      "newerTitle": "A memória de tela precisa de um Hindsight mais recente",
-      "effect": "Enquanto isso, o texto da tela não é registrado, e a busca e o chat não funcionam. As outras estatísticas funcionam normalmente.",
+      "offTitle": "Memória de tela indisponível",
+      "newerTitle": "É necessário atualizar o Hindsight",
+      "effect": "O registro de texto na tela, a busca e o chat ficam pausados até a resolução. As demais estatísticas não são afetadas.",
       "body": {
-        "diskFullOpen": "O disco está cheio, então não foi possível abrir o banco de dados da memória de tela. Libere algum espaço e reinicie o Hindsight.",
-        "diskFullMigrate": "O disco está cheio, então o banco de dados da memória de tela não conseguiu terminar a atualização. Libere algum espaço e reinicie o Hindsight.",
-        "busy": "Outro programa está usando o banco de dados da memória de tela. Feche as outras janelas do Hindsight e reinicie o Hindsight.",
-        "corrupt": "O arquivo do banco de dados da memória de tela está danificado e o Hindsight não consegue lê-lo. Reinicie o Hindsight. Se continuar falhando, envie-nos os detalhes.",
-        "ioError": "O Hindsight não conseguiu ler ou gravar o banco de dados da memória de tela. Reinicie o Hindsight. Se continuar falhando, envie-nos os detalhes.",
-        "newer": "O Hindsight {{version}} atualizou o banco de dados da memória de tela e esta versão não consegue lê-lo. Atualize para a {{version}} ou posterior para recuperá-lo.",
-        "newerUnknown": "Uma versão mais recente do Hindsight atualizou o banco de dados da memória de tela e esta versão não consegue lê-lo. Atualize o Hindsight para recuperá-lo."
+        "diskFullOpen": "Não foi possível abrir os dados da memória de tela por falta de espaço em disco. Libere espaço e reinicie o Hindsight.",
+        "diskFullMigrate": "Não foi possível atualizar a memória de tela por falta de espaço em disco. Libere espaço e reinicie o Hindsight.",
+        "busy": "Outro processo está usando os dados da memória de tela. Feche as outras janelas do Hindsight e reinicie.",
+        "corrupt": "O arquivo de dados da memória de tela parece estar corrompido. Reinicie o Hindsight; se o problema continuar, envie-nos os detalhes.",
+        "ioError": "Não foi possível ler ou gravar os dados da memória de tela. Reinicie o Hindsight; se o problema continuar, envie-nos os detalhes.",
+        "newer": "Os dados da memória de tela foram atualizados pelo Hindsight {{version}} e esta versão não consegue abri-los. Atualize para a {{version}} ou posterior.",
+        "newerUnknown": "Os dados da memória de tela foram atualizados por uma versão mais recente do Hindsight e esta versão não consegue abri-los. Atualize o Hindsight."
       },
-      "restart": "Reiniciar o Hindsight",
+      "restart": "Reiniciar Hindsight",
       "restartFailed": "Não foi possível reiniciar: {{msg}}",
       "details": "Detalhes",
       "hideDetails": "Ocultar",
-      "collapse": "Mover para a barra lateral",
-      "stepLabel": "Etapa que falhou:",
+      "collapse": "Minimizar para a barra lateral",
+      "stepLabel": "Etapa: ",
       "step": {
         "open": "Abrir",
         "migrate": "Atualizar"
       },
-      "reasonLabel": "Motivo:",
+      "reasonLabel": "Motivo: ",
       "reason": {
         "diskFull": "Disco cheio",
-        "busy": "Em uso por outro programa",
-        "ioError": "Erro de leitura ou gravação",
-        "corrupt": "Arquivo danificado",
-        "newer": "Versão mais recente",
+        "busy": "Em uso por outro processo",
+        "ioError": "Erro de leitura/gravação",
+        "corrupt": "Arquivo corrompido",
+        "newer": "Formato de dados mais recente",
         "other": "Outro erro"
       },
       "copy": "Copiar",
       "copied": "Copiado",
-      "chip": "Memória de tela desativada",
-      "chipAria": "A memória de tela está desativada. Ver por quê",
-      "upgradingTitle": "Atualizando a memória de tela",
-      "upgradingSearch": "Esta versão guarda o texto da tela de outra forma. A busca funcionará quando a atualização terminar. Costuma levar alguns segundos, e você não precisa fazer nada.",
-      "upgradingChat": "Esta versão guarda o texto da tela de outra forma. O chat funcionará quando a atualização terminar. Costuma levar alguns segundos, e você não precisa fazer nada.",
-      "upgradingNote": "A atualização acontece em segundo plano. O registro e as outras estatísticas não são afetados.",
-      "offHint": "O aviso no topo da página explica o motivo e o que fazer.",
-      "showNotice": "Ver o motivo e o que fazer"
+      "chip": "Memória de tela inativa",
+      "chipAria": "Memória de tela indisponível. Ver detalhes",
+      "upgradingTitle": "Atualizando memória de tela",
+      "upgradingSearch": "Atualizando o formato de dados local. A busca ficará pronta em alguns segundos.",
+      "upgradingChat": "Atualizando o formato de dados local. O chat ficará pronto em alguns segundos.",
+      "upgradingNote": "Executando em segundo plano — o registro e as demais estatísticas não são afetados.",
+      "offHint": "Veja o aviso no topo da página para mais detalhes.",
+      "showNotice": "Ver motivo"
     },
     "devicePicker": {
       "all": "Todos os dispositivos",
@@ -1971,7 +1971,7 @@
       "local": "Local · {{model}}",
       "none": "Nenhum modelo selecionado"
     },
-    "offTitle": "O chat não funciona por enquanto",
+    "offTitle": "Chat temporariamente indisponível",
     "localModelNoTools": "O modelo atual {{model}} não declara suporte a ferramentas; as respostas podem ser imprecisas.",
     "backfill": {
       "pending": "{{count}} capturas de tela ainda não estão no índice de texto; o chat pode não encontrá-las.",

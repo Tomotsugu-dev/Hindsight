@@ -55,7 +55,7 @@ it("lets the user search when screen memory is ready", () => {
 it("shows the upgrade in place of the results while upgrading", () => {
   status = { state: "upgrading" };
   const html = render();
-  expect(html).toContain('placeholder="升级完成后就能搜索"');
+  expect(html).toContain('placeholder="屏幕记忆升级中…"');
   expect(html).toContain("disabled");
   expect(html).toContain("正在升级屏幕记忆");
   expect(html).not.toContain("输入关键词，搜索你屏幕上出现过的内容");
@@ -66,8 +66,8 @@ it("points to the notice when screen memory is off", () => {
   status = OFF;
   const html = render();
   expect(html).toContain("disabled");
-  expect(html).toContain("屏幕文字搜索暂时不能用");
-  expect(html).toContain("原因和解决办法见页面上方的提示。");
+  expect(html).toContain("搜索暂不可用");
+  expect(html).toContain("详情请查看顶部提示");
   expect(html).not.toContain("搜索不可用");
 });
 
@@ -75,5 +75,5 @@ it("points to the notice when screen memory is off", () => {
 it("offers to bring the notice back after it is moved into the sidebar", () => {
   status = OFF;
   collapsed = true;
-  expect(render()).toContain("查看原因和解决办法");
+  expect(render()).toContain("查看原因");
 });

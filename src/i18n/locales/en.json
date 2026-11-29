@@ -103,9 +103,9 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "zoomReset": "Reset zoom",
-    "upgradingPlaceholder": "Search works when the upgrade is done",
-    "offPlaceholder": "Search works when screen memory is back",
-    "offTitle": "Screen text search does not work for now",
+    "upgradingPlaceholder": "Upgrading screen memory…",
+    "offPlaceholder": "Screen memory unavailable",
+    "offTitle": "Search is temporarily unavailable",
     "textFallbackNotice": "The screenshot was cleaned up per the retention policy; below is the screen text recognized at the time"
   },
   "settings": {
@@ -577,47 +577,47 @@
       "enableFailed": "Couldn't turn it on: {{msg}}"
     },
     "memoryStatus": {
-      "offTitle": "Screen memory is off for now",
-      "newerTitle": "Screen memory needs a newer Hindsight",
-      "effect": "Until it is back, screen text is not recorded, and search and chat do not work. Other stats work as usual.",
+      "offTitle": "Screen memory unavailable",
+      "newerTitle": "Hindsight update required",
+      "effect": "Screen text recording, search, and chat are paused until resolved. Other stats are unaffected.",
       "body": {
-        "diskFullOpen": "The disk is full, so the screen memory database could not open. Free up some space, then restart Hindsight.",
-        "diskFullMigrate": "The disk is full, so the screen memory database could not finish its upgrade. Free up some space, then restart Hindsight.",
-        "busy": "Another program is using the screen memory database. Close other Hindsight windows, then restart Hindsight.",
-        "corrupt": "The screen memory database file is damaged, and Hindsight cannot read it. Restart Hindsight. If it still fails, send us the details.",
-        "ioError": "Hindsight could not read or write the screen memory database. Restart Hindsight. If it still fails, send us the details.",
-        "newer": "Hindsight {{version}} upgraded the screen memory database, and this version cannot read it. Update to {{version}} or later to get it back.",
-        "newerUnknown": "A newer Hindsight upgraded the screen memory database, and this version cannot read it. Update Hindsight to get it back."
+        "diskFullOpen": "Couldn't open screen memory because the disk is full. Free up space and restart Hindsight.",
+        "diskFullMigrate": "Couldn't upgrade screen memory because the disk is full. Free up space and restart Hindsight.",
+        "busy": "Screen memory data is in use by another process. Close other Hindsight windows and restart.",
+        "corrupt": "The screen memory database appears corrupted. Try restarting Hindsight; if this persists, share the details below with us.",
+        "ioError": "Couldn't read or write the screen memory database. Try restarting Hindsight; if this persists, share the details below with us.",
+        "newer": "Screen memory data was upgraded by Hindsight {{version}} and can't be opened by this version. Update to {{version}} or later.",
+        "newerUnknown": "Screen memory data was upgraded by a newer version of Hindsight and can't be opened by this version. Update Hindsight to restore access."
       },
       "restart": "Restart Hindsight",
-      "restartFailed": "Could not restart: {{msg}}",
+      "restartFailed": "Couldn't restart: {{msg}}",
       "details": "Details",
       "hideDetails": "Hide",
-      "collapse": "Move to the sidebar",
-      "stepLabel": "Failed step:",
+      "collapse": "Minimize to sidebar",
+      "stepLabel": "Step: ",
       "step": {
         "open": "Open",
         "migrate": "Upgrade"
       },
-      "reasonLabel": "Reason:",
+      "reasonLabel": "Reason: ",
       "reason": {
         "diskFull": "Disk full",
-        "busy": "In use by another program",
-        "ioError": "Read or write error",
-        "corrupt": "Damaged file",
-        "newer": "Newer version",
+        "busy": "In use by another process",
+        "ioError": "Read/write error",
+        "corrupt": "Corrupted file",
+        "newer": "Newer data format",
         "other": "Other error"
       },
       "copy": "Copy",
       "copied": "Copied",
       "chip": "Screen memory off",
-      "chipAria": "Screen memory is off. Show why",
+      "chipAria": "Screen memory unavailable. Click for details",
       "upgradingTitle": "Upgrading screen memory",
-      "upgradingSearch": "This version stores screen text in a new way. Search works when the upgrade is done. It usually takes a few seconds, and you do not need to do anything.",
-      "upgradingChat": "This version stores screen text in a new way. Chat works when the upgrade is done. It usually takes a few seconds, and you do not need to do anything.",
-      "upgradingNote": "The upgrade runs in the background. Recording and other stats are not affected.",
-      "offHint": "The notice at the top of the page says why and what to do.",
-      "showNotice": "Show why and what to do"
+      "upgradingSearch": "Updating local data format. Search will be ready in a few seconds.",
+      "upgradingChat": "Updating local data format. Chat will be ready in a few seconds.",
+      "upgradingNote": "Running in the background — recording and other stats are unaffected.",
+      "offHint": "See the notice at the top for details.",
+      "showNotice": "See why"
     },
     "devicePicker": {
       "all": "All devices",
@@ -1971,7 +1971,7 @@
       "local": "Local · {{model}}",
       "none": "No model selected"
     },
-    "offTitle": "Chat does not work for now",
+    "offTitle": "Chat is temporarily unavailable",
     "localModelNoTools": "The current model {{model}} does not declare tool-calling support; answers may be unreliable.",
     "backfill": {
       "pending": "{{count}} screenshots are not yet in the text index; chat may miss them.",

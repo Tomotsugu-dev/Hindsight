@@ -103,9 +103,9 @@
     "zoomIn": "放大",
     "zoomOut": "缩小",
     "zoomReset": "重置缩放",
-    "upgradingPlaceholder": "升级完成后就能搜索",
-    "offPlaceholder": "屏幕记忆恢复后才能搜索",
-    "offTitle": "屏幕文字搜索暂时不能用",
+    "upgradingPlaceholder": "屏幕记忆升级中…",
+    "offPlaceholder": "屏幕记忆暂不可用",
+    "offTitle": "搜索暂不可用",
     "textFallbackNotice": "截图已按保留策略清理,以下为当时识别的屏幕文字"
   },
   "settings": {
@@ -577,24 +577,24 @@
       "enableFailed": "打开失败：{{msg}}"
     },
     "memoryStatus": {
-      "offTitle": "屏幕记忆暂时停用",
-      "newerTitle": "屏幕记忆需要更新的 Hindsight",
-      "effect": "这段时间屏幕文字不会记录，搜索和对话用不了；其它统计照常。",
+      "offTitle": "屏幕记忆暂不可用",
+      "newerTitle": "需要更新 Hindsight",
+      "effect": "恢复前暂停记录屏幕文字，搜索和对话不可用，其他统计不受影响。",
       "body": {
-        "diskFullOpen": "磁盘空间不足，屏幕记忆库没能打开。腾出一些空间后，重启 Hindsight。",
-        "diskFullMigrate": "磁盘空间不足，屏幕记忆库没能完成升级。腾出一些空间后，重启 Hindsight。",
-        "busy": "屏幕记忆库正被其它程序占用。关掉其它 Hindsight 窗口后，重启 Hindsight。",
-        "corrupt": "屏幕记忆库的文件损坏了，Hindsight 读不了它。重启 Hindsight；还是这样的话，请附上详情反馈给我们。",
-        "ioError": "读写屏幕记忆库时出错了。重启 Hindsight；还是这样的话，请附上详情反馈给我们。",
-        "newer": "屏幕记忆库已经被 Hindsight {{version}} 升级过，这个版本读不了它。更新到 {{version}} 或更高版本后就能恢复。",
-        "newerUnknown": "屏幕记忆库已经被更新版本的 Hindsight 升级过，这个版本读不了它。更新 Hindsight 后就能恢复。"
+        "diskFullOpen": "磁盘空间不足，无法打开屏幕记忆数据。请释放空间后重启 Hindsight。",
+        "diskFullMigrate": "磁盘空间不足，屏幕记忆升级失败。请释放空间后重启 Hindsight。",
+        "busy": "屏幕记忆数据正被其他程序占用。请关闭其他 Hindsight 窗口后重启。",
+        "corrupt": "屏幕记忆数据文件已损坏，无法读取。请尝试重启 Hindsight；如仍未恢复，请附上详情反馈给我们。",
+        "ioError": "读写屏幕记忆数据时出错。请尝试重启 Hindsight；如仍未恢复，请附上详情反馈给我们。",
+        "newer": "屏幕记忆数据已由 Hindsight {{version}} 升级，当前版本无法读取，请更新至 {{version}} 或更高版本。",
+        "newerUnknown": "屏幕记忆数据已由更高版本的 Hindsight 升级，当前版本无法读取，请更新 Hindsight。"
       },
       "restart": "重启 Hindsight",
       "restartFailed": "重启失败：{{msg}}",
       "details": "详情",
       "hideDetails": "收起",
       "collapse": "收起到侧栏",
-      "stepLabel": "出错的步骤：",
+      "stepLabel": "步骤：",
       "step": {
         "open": "打开",
         "migrate": "升级"
@@ -602,22 +602,22 @@
       "reasonLabel": "原因：",
       "reason": {
         "diskFull": "磁盘空间不足",
-        "busy": "被其它程序占用",
-        "ioError": "读写出错",
+        "busy": "被其他程序占用",
+        "ioError": "读写错误",
         "corrupt": "文件损坏",
-        "newer": "版本更新",
-        "other": "其它错误"
+        "newer": "数据版本过高",
+        "other": "其他错误"
       },
       "copy": "复制",
       "copied": "已复制",
-      "chip": "屏幕记忆已停用",
-      "chipAria": "屏幕记忆已停用，查看原因",
+      "chip": "屏幕记忆不可用",
+      "chipAria": "屏幕记忆不可用，点击查看详情",
       "upgradingTitle": "正在升级屏幕记忆",
-      "upgradingSearch": "这个版本换了屏幕文字的存储方式。升级完成后就能搜索，通常只要几秒钟，你不用做任何事。",
-      "upgradingChat": "这个版本换了屏幕文字的存储方式。升级完成后就能使用对话，通常只要几秒钟，你不用做任何事。",
-      "upgradingNote": "升级在后台进行，采集和其它统计不受影响。",
-      "offHint": "原因和解决办法见页面上方的提示。",
-      "showNotice": "查看原因和解决办法"
+      "upgradingSearch": "正在更新本地数据格式，通常只需几秒，完成后即可搜索。",
+      "upgradingChat": "正在更新本地数据格式，通常只需几秒，完成后即可使用对话。",
+      "upgradingNote": "升级在后台进行，采集和其他统计不受影响。",
+      "offHint": "详情请查看顶部提示",
+      "showNotice": "查看原因"
     },
     "devicePicker": {
       "all": "所有设备",
@@ -1966,7 +1966,7 @@
       "local": "本地 · {{model}}",
       "none": "未选择模型"
     },
-    "offTitle": "对话暂时不能用",
+    "offTitle": "对话暂不可用",
     "localModelNoTools": "当前模型 {{model}} 不支持工具调用，回答可能不可靠，建议更换。",
     "backfill": {
       "pending": "有 {{count}} 张截图尚未进入文字索引，对话可能查不到它们。",
