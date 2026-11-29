@@ -49,11 +49,55 @@ impl MemoryHandle {
 
     /// Returns the memory database, or `None` if it did not open or was turned off after a failed
     /// migration.
+    ///
+    /// Before the migration ends, this also returns the memory database. Use [`Self::settled`]
+    /// before deleting data.
     pub fn get(&self) -> Option<&MemoryDb> {
         if matches!(self.status.get(), MemoryStatus::Off { .. }) {
             return None;
         }
         self.db.as_ref()
+    }
+
+    /// Waits until the migration ends, then returns the memory database. Returns `None` if the
+    /// migration failed.
+    ///
+    /// The delete functions delete from the memory database first, then the screenshots and the
+    /// main database. After a failed migration, every call on the memory database fails. When the
+    /// memory database fails, the delete functions do not delete the screenshots or the main
+    /// database.
+    pub async fn settled(&self) -> Option<&MemoryDb> {
+        if let (MemoryStatus::Upgrading, Some(db)) = (self.status.get(), &self.db) {
+            // The connection runs its tasks in order. This empty task runs after the migration, so
+            // the migration has ended when it returns
+            let _ = db.0.call(|_| Ok(())).await;
+        }
+        self.get()
+    }
+
+    /// 测试用：迁移正在跑的句柄。往返回的 sender 发一次（或者丢掉它），迁移就失败、记忆库关掉。
+    #[cfg(test)]
+    pub(crate) async fn upgrading_for_test() -> (Self, std::sync::mpsc::Sender<()>) {
+        let db = MemoryDb::open_in_memory().await.unwrap();
+        let status = StatusCell::default();
+        status.set(MemoryStatus::Upgrading);
+        // 假的维护任务：占住连接，等到信号再像 maintain 那样先设成关闭、再关掉连接
+        let (fail_tx, fail_rx) = std::sync::mpsc::channel::<()>();
+        let (started_tx, started_rx) = tokio::sync::oneshot::channel();
+        let (conn, cell) = (db.0.clone(), status.clone());
+        tokio::spawn(async move {
+            conn.call(move |c| {
+                let _ = started_tx.send(());
+                let _ = fail_rx.recv();
+                cell.set(MemoryStatus::Off {
+                    failure: Failure::new(Step::Migrate, &std::io::Error::other("test")),
+                });
+                turn_off(c)
+            })
+            .await
+        });
+        started_rx.await.unwrap();
+        (Self::new(Some(db), status), fail_tx)
     }
 
     /// 测试用：迁移失败、记忆库已经关掉时的句柄。
@@ -645,6 +689,21 @@ mod tests {
 
         db.0.close().await.unwrap();
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// 迁移还在跑：get 照样给出库，settled 要等迁移结束；迁移失败了，settled 给 None。
+    #[tokio::test]
+    async fn settled_waits_for_the_migration_to_end() {
+        let (handle, fail_migration) = MemoryHandle::upgrading_for_test().await;
+        assert!(handle.get().is_some(), "迁移还在跑，get 照样给出库");
+
+        let mut settled = std::pin::pin!(handle.settled());
+        let waited =
+            tokio::time::timeout(std::time::Duration::from_millis(200), &mut settled).await;
+        assert!(waited.is_err(), "迁移还没结束，settled 不该返回");
+
+        fail_migration.send(()).unwrap();
+        assert!(settled.await.is_none(), "迁移失败了，settled 应该给 None");
     }
 
     /// 打开失败：文件不是数据库。报错换算成 open 这一步、corrupt，原始报错原样给前端。

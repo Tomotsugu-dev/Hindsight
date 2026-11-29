@@ -28,7 +28,7 @@ pub async fn purge_private_data(
     svc: State<'_, Arc<CaptureService>>,
     engine: State<'_, Arc<SyncEngine>>,
 ) -> Result<PurgeReport, String> {
-    privacy::purge_private(&pool, mem.get(), &svc, &engine)
+    privacy::purge_private(&pool, mem.settled().await, &svc, &engine)
         .await
         .map_err(String::from)
 }
@@ -110,7 +110,7 @@ pub async fn assign_app_to_category(
         .await
         .map_err(String::from)?;
     if category_id == PRIVATE_CATEGORY_ID {
-        purge_private_after_change(&pool, mem.get(), &svc, &engine).await?;
+        purge_private_after_change(&pool, mem.settled().await, &svc, &engine).await?;
     }
     Ok(())
 }

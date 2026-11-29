@@ -943,24 +943,25 @@ fn roll_decision(
     }
 }
 
-/// 结束当前会话，从最后一次输入起记下的活动、截图和屏幕文字都删掉。
+/// Ends the current session, and deletes the activities, screenshots and screen text recorded
+/// after the last input.
 async fn drop_since_last_input(inner: &Inner, idle_now: u64) {
     let Some(prev) = inner.current.lock().await.take() else {
         return;
     };
     let last_input = Local::now() - Duration::seconds(idle_now as i64);
-    log::info!("键鼠空闲 {idle_now}s，最后一次输入以后的记录不算");
+    log::info!("no input for {idle_now}s, dropping the records since the last input");
     if let Err(e) = activities::seal_session(&inner.pool, prev.id, last_input).await {
-        log::warn!("seal_session 失败 (空闲满上限, id={}): {e}", prev.id);
+        log::warn!("could not end session {} at the idle limit: {e}", prev.id);
     }
     let root = std::path::PathBuf::from(&inner.screenshot.lock().await.dir);
-    let mem = inner.memory.get();
+    let mem = inner.memory.settled().await;
     let dropped = async {
         let self_id = crate::device::self_id()?;
         purge::truncate_at(&inner.pool, mem, &root, self_id, last_input).await
     };
     if let Err(e) = dropped.await {
-        log::warn!("删最后一次输入以后的记录失败: {e}");
+        log::warn!("could not delete the records since the last input: {e}");
     }
     inner.focus_tx.lock().await.away(last_input);
 }

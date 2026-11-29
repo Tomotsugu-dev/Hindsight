@@ -6,7 +6,6 @@ use chrono::Local;
 use tauri::State;
 
 use crate::capture::CaptureService;
-use crate::commands::screen_memory::require;
 use crate::memory::MemoryHandle;
 use crate::privacy::{purge_private_after_change, purge_with_sync_paused};
 use crate::repo::categories::PRIVATE_CATEGORY_ID;
@@ -39,7 +38,7 @@ pub async fn set_site_rule(
         .await
         .map_err(String::from)?;
     if category_id == PRIVATE_CATEGORY_ID {
-        purge_private_after_change(&pool, mem.get(), &svc, &engine).await?;
+        purge_private_after_change(&pool, mem.settled().await, &svc, &engine).await?;
     }
     Ok(())
 }
@@ -58,7 +57,7 @@ pub async fn remove_site_rule(
     site_rules::remove(&pool, &host)
         .await
         .map_err(String::from)?;
-    purge_private_after_change(&pool, mem.get(), &svc, &engine).await
+    purge_private_after_change(&pool, mem.settled().await, &svc, &engine).await
 }
 
 /// Deletes all data for `host` and any subdomains that follow its rule, both locally and in
@@ -76,7 +75,10 @@ pub async fn purge_site_data(
     engine: State<'_, Arc<SyncEngine>>,
     host: String,
 ) -> Result<(), String> {
-    let memdb = require(&mem)?;
+    let memdb = mem
+        .settled()
+        .await
+        .ok_or_else(|| "屏幕记忆库不可用(打开或升级失败,详见日志)".to_string())?;
     let target = PurgeTarget::Site { host };
     purge_with_sync_paused(&pool, Some(memdb), &svc, &engine, &target)
         .await

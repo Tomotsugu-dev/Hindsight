@@ -137,20 +137,21 @@ pub(super) async fn flush_pull(inner: &Arc<Inner>) -> Result<()> {
         )
     });
     if rules_merged {
-        purge_private(inner, mem, self_id).await?;
+        purge_private(inner, self_id).await?;
     }
     Ok(())
 }
 
 /// Deletes the data that is now in the `private` category. Merged app groups and website rules
 /// may have made an app or a website private.
-async fn purge_private(inner: &Arc<Inner>, mem: Option<&MemoryDb>, self_id: &str) -> Result<()> {
+async fn purge_private(inner: &Arc<Inner>, self_id: &str) -> Result<()> {
     // Not the defaults when settings cannot be read, as above: the default screenshot folder is
     // empty, so deleting screenshots would delete in the wrong place.
     let root = crate::repo::settings::load(&inner.pool)
         .await?
         .screenshot_path;
     let target = PurgeTarget::Private;
+    let mem = inner.mem.settled().await;
     let report = purge(&inner.pool, mem, Path::new(&root), self_id, &target).await?;
     if report != PurgeReport::default() {
         log::info!(

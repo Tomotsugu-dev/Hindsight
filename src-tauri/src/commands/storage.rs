@@ -92,7 +92,8 @@ pub async fn purge_local_data(
     //    the DELETE and before the pointer reset, leaving a row that is never
     //    sealed.
     let _sync_guard = engine.pause_flushes().await;
-    svc.run_with_session_cleared(|| async { purge_local_data_impl(&pool, mem.get()).await })
+    let mem = mem.settled().await;
+    svc.run_with_session_cleared(|| async { purge_local_data_impl(&pool, mem).await })
         .await
 }
 
@@ -265,7 +266,7 @@ pub async fn purge_cloud_data(
     svc: State<'_, Arc<CaptureService>>,
     keep_local: bool,
 ) -> Result<u64, String> {
-    purge_cloud_data_impl(&pool, &engine, Some(&svc), mem.get(), keep_local).await
+    purge_cloud_data_impl(&pool, &engine, Some(&svc), mem.settled().await, keep_local).await
 }
 
 /// 抽出来的实际实现，给测试直接调用（绕开 Tauri State<> 包装）。测试没有采集服务，`svc` 传 `None`。

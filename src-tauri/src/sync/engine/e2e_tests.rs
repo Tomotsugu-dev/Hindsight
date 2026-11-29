@@ -1105,6 +1105,46 @@ async fn pull_deletes_private_data_when_the_memory_db_is_off() {
     assert_eq!(count_for_device(&b, "device-b").await, 1, "只剩 B 的 Code");
 }
 
+/// B 的记忆库正在迁移：这一轮拉到 A 设的隐私规则，删除排在迁移后面；迁移失败了，照样删掉这个应用的数据。
+#[tokio::test]
+async fn pull_deletes_private_data_when_the_migration_fails_during_the_round() {
+    let drive = Arc::new(InMemoryDriveStore::default());
+    let a = make_device("device-a", Arc::clone(&drive)).await;
+    let mut b = make_device("device-b", Arc::clone(&drive)).await;
+    let captured = Local::now();
+    insert_sealed(&a, "Tor", captured, 30).await;
+    insert_sealed(&b, "Tor", captured, 30).await;
+    insert_sealed(&b, "Code", captured, 30).await;
+    a.engine.sync_now().await.unwrap();
+    b.engine.sync_now().await.unwrap();
+    assert_eq!(count_for_device(&b, "device-a").await, 1);
+
+    // B 重新启动，这次记忆库要迁移
+    let (mem, fail_migration) = crate::memory::MemoryHandle::upgrading_for_test().await;
+    b.engine = Arc::new(SyncEngine::with_backend(
+        b.pool.clone(),
+        mem,
+        CloudBackend::from(DriveClient::with_fake_drive(
+            Arc::clone(&drive),
+            b.pool.clone(),
+        )),
+        "device-b".into(),
+    ));
+    crate::repo::categories::assign_app(&a.pool, "Tor", "private")
+        .await
+        .unwrap();
+    a.engine.sync_now().await.unwrap();
+
+    let mut round = std::pin::pin!(b.engine.sync_now());
+    let waited = tokio::time::timeout(std::time::Duration::from_millis(500), &mut round).await;
+    assert!(waited.is_err(), "删除应该排在迁移后面");
+    fail_migration.send(()).unwrap();
+    round.await.unwrap();
+
+    assert_eq!(count_for_device(&b, "device-a").await, 0, "从 A 拉来的 Tor");
+    assert_eq!(count_for_device(&b, "device-b").await, 1, "只剩 B 的 Code");
+}
+
 /// A 把应用设成隐私：A 删掉自己的数据并重传那天的文件，B 拉下来以后也删掉。两台设备上都没有了。
 #[tokio::test]
 async fn private_app_data_is_deleted_on_every_device() {
