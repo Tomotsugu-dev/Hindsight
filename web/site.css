@@ -141,10 +141,6 @@ ol {
   text-decoration: none;
 }
 
-.brand img {
-  border-radius: 7px;
-}
-
 /* 页面导航紧跟在品牌后面，语言和 GitHub 推到右边 */
 .topline-links {
   display: flex;

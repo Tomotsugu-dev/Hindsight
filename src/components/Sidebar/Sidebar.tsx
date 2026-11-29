@@ -13,7 +13,7 @@ import { usePluginPages } from "../../state/pluginPages";
 import { usePluginIcons } from "../../state/pluginIcons";
 import { usePluginsSeen } from "../../state/pluginsSeen";
 import { loadSyncStatus, setSyncPaused, useSyncPaused } from "../../state/syncPaused";
-import logoUrl from "../../assets/logo.png";
+import logoUrl from "../../assets/logo-small.svg";
 import styles from "./Sidebar.module.css";
 
 // 分组标题 i18n key 映射
