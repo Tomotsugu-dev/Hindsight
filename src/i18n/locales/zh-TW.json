@@ -103,6 +103,9 @@
     "zoomIn": "放大",
     "zoomOut": "縮小",
     "zoomReset": "重設縮放",
+    "upgradingPlaceholder": "螢幕記憶升級中…",
+    "offPlaceholder": "螢幕記憶暫時無法使用",
+    "offTitle": "搜尋暫時無法使用",
     "textFallbackNotice": "截圖已按保留策略清理,以下為當時辨識的螢幕文字"
   },
   "settings": {
@@ -572,6 +575,49 @@
       "unsupported": "這個 GNOME 版本無法使用 Hindsight 的擴充功能。請升級到 GNOME 46 或更新的版本。",
       "failed": "Hindsight 的 GNOME 擴充功能出錯了。請嘗試登出並重新登入。",
       "enableFailed": "開啟失敗：{{msg}}"
+    },
+    "memoryStatus": {
+      "offTitle": "螢幕記憶暫時無法使用",
+      "newerTitle": "需要更新 Hindsight",
+      "effect": "恢復前暫停記錄螢幕文字，搜尋與對話無法使用，其他統計不受影響。",
+      "body": {
+        "diskFullOpen": "磁碟空間不足，無法開啟螢幕記憶資料。請釋放空間後重啟 Hindsight。",
+        "diskFullMigrate": "磁碟空間不足，螢幕記憶升級失敗。請釋放空間後重啟 Hindsight。",
+        "busy": "螢幕記憶資料正被其他程式佔用。請關閉其他 Hindsight 視窗後重啟。",
+        "corrupt": "螢幕記憶資料檔案已損壞，無法讀取。請嘗試重啟 Hindsight；如仍未恢復，請附上詳情回報給我們。",
+        "ioError": "讀寫螢幕記憶資料時發生錯誤。請嘗試重啟 Hindsight；如仍未恢復，請附上詳情回報給我們。",
+        "newer": "螢幕記憶資料已由 Hindsight {{version}} 升級，目前版本無法讀取，請更新至 {{version}} 或更高版本。",
+        "newerUnknown": "螢幕記憶資料已由較新版本的 Hindsight 升級，目前版本無法讀取，請更新 Hindsight。"
+      },
+      "restart": "重啟 Hindsight",
+      "restartFailed": "重啟失敗：{{msg}}",
+      "details": "詳情",
+      "hideDetails": "收起",
+      "collapse": "收合至側欄",
+      "stepLabel": "步驟：",
+      "step": {
+        "open": "開啟",
+        "migrate": "升級"
+      },
+      "reasonLabel": "原因：",
+      "reason": {
+        "diskFull": "磁碟空間不足",
+        "busy": "被其他程式佔用",
+        "ioError": "讀寫錯誤",
+        "corrupt": "檔案損壞",
+        "newer": "資料版本過高",
+        "other": "其他錯誤"
+      },
+      "copy": "複製",
+      "copied": "已複製",
+      "chip": "螢幕記憶無法使用",
+      "chipAria": "螢幕記憶無法使用，點擊查看詳情",
+      "upgradingTitle": "正在升級螢幕記憶",
+      "upgradingSearch": "正在更新本機資料格式，通常只需幾秒，完成後即可搜尋。",
+      "upgradingChat": "正在更新本機資料格式，通常只需幾秒，完成後即可使用對話。",
+      "upgradingNote": "升級在背景進行，採集與其他統計不受影響。",
+      "offHint": "詳情請查看頂部提示",
+      "showNotice": "查看原因"
     },
     "devicePicker": {
       "all": "所有裝置",
@@ -1920,6 +1966,7 @@
       "local": "本機 · {{model}}",
       "none": "未選擇模型"
     },
+    "offTitle": "對話暫時無法使用",
     "localModelNoTools": "目前模型 {{model}} 不支援工具調用，回答可能不可靠，建議更換。",
     "backfill": {
       "pending": "有 {{count}} 張截圖尚未進入文字索引，對話可能查不到它們。",

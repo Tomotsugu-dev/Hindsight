@@ -807,6 +807,24 @@ export interface MemoryPendingStats {
   digestRunning: boolean;
 }
 
+/** Why the screen memory database cannot be used. */
+export type MemoryFailureKind = "diskFull" | "busy" | "ioError" | "corrupt" | "newer" | "other";
+
+export interface MemoryFailure {
+  step: "open" | "migrate";
+  kind: MemoryFailureKind;
+  /** The error as it is, for the user to copy into an issue */
+  detail: string;
+  /** The lowest version of Hindsight that can open the database. Only when kind is "newer" */
+  appVersion: string | null;
+}
+
+/** The state of the screen memory database at this start. Off lasts until the next start. */
+export type MemoryStatus =
+  | { state: "ready" }
+  | { state: "upgrading" }
+  | { state: "off"; failure: MemoryFailure };
+
 export const api = {
   /** 把文本写到指定路径（AI 总结导出 Markdown 用） */
   writeTextFile: (path: string, content: string) =>
@@ -1146,6 +1164,8 @@ export const api = {
     invoke<void>("chat_delete_conversation", { conversationId }),
   /** 未入索引截图统计（Chat 页 banner 用）。 */
   memoryPendingStats: () => invoke<MemoryPendingStats>("memory_pending_stats"),
+  /** Whether the screen memory database can be used: ready, upgrading, or off with the reason. */
+  memoryStatus: () => invoke<MemoryStatus>("memory_status"),
   /** 全文搜索屏幕记忆（搜索页）：空白拆词隐式 AND，命中会话按时间倒序分页。
    *  limit 默认 30；offset 配合"加载更多"翻页。 */
   memorySearch: (query: string, limit?: number, offset?: number) =>

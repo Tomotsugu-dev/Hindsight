@@ -103,6 +103,9 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "zoomReset": "Reset zoom",
+    "upgradingPlaceholder": "Upgrading screen memory…",
+    "offPlaceholder": "Screen memory unavailable",
+    "offTitle": "Search is temporarily unavailable",
     "textFallbackNotice": "The screenshot was cleaned up per the retention policy; below is the screen text recognized at the time"
   },
   "settings": {
@@ -572,6 +575,49 @@
       "unsupported": "This version of GNOME can't run the Hindsight extension. Update to GNOME 46 or later.",
       "failed": "The Hindsight GNOME extension ran into an error. Try logging out and back in.",
       "enableFailed": "Couldn't turn it on: {{msg}}"
+    },
+    "memoryStatus": {
+      "offTitle": "Screen memory unavailable",
+      "newerTitle": "Hindsight update required",
+      "effect": "Screen text recording, search, and chat are paused until resolved. Other stats are unaffected.",
+      "body": {
+        "diskFullOpen": "Couldn't open screen memory because the disk is full. Free up space and restart Hindsight.",
+        "diskFullMigrate": "Couldn't upgrade screen memory because the disk is full. Free up space and restart Hindsight.",
+        "busy": "Screen memory data is in use by another process. Close other Hindsight windows and restart.",
+        "corrupt": "The screen memory database appears corrupted. Try restarting Hindsight; if this persists, share the details below with us.",
+        "ioError": "Couldn't read or write the screen memory database. Try restarting Hindsight; if this persists, share the details below with us.",
+        "newer": "Screen memory data was upgraded by Hindsight {{version}} and can't be opened by this version. Update to {{version}} or later.",
+        "newerUnknown": "Screen memory data was upgraded by a newer version of Hindsight and can't be opened by this version. Update Hindsight to restore access."
+      },
+      "restart": "Restart Hindsight",
+      "restartFailed": "Couldn't restart: {{msg}}",
+      "details": "Details",
+      "hideDetails": "Hide",
+      "collapse": "Minimize to sidebar",
+      "stepLabel": "Step: ",
+      "step": {
+        "open": "Open",
+        "migrate": "Upgrade"
+      },
+      "reasonLabel": "Reason: ",
+      "reason": {
+        "diskFull": "Disk full",
+        "busy": "In use by another process",
+        "ioError": "Read/write error",
+        "corrupt": "Corrupted file",
+        "newer": "Newer data format",
+        "other": "Other error"
+      },
+      "copy": "Copy",
+      "copied": "Copied",
+      "chip": "Screen memory off",
+      "chipAria": "Screen memory unavailable. Click for details",
+      "upgradingTitle": "Upgrading screen memory",
+      "upgradingSearch": "Updating local data format. Search will be ready in a few seconds.",
+      "upgradingChat": "Updating local data format. Chat will be ready in a few seconds.",
+      "upgradingNote": "Running in the background — recording and other stats are unaffected.",
+      "offHint": "See the notice at the top for details.",
+      "showNotice": "See why"
     },
     "devicePicker": {
       "all": "All devices",
@@ -1925,6 +1971,7 @@
       "local": "Local · {{model}}",
       "none": "No model selected"
     },
+    "offTitle": "Chat is temporarily unavailable",
     "localModelNoTools": "The current model {{model}} does not declare tool-calling support; answers may be unreliable.",
     "backfill": {
       "pending": "{{count}} screenshots are not yet in the text index; chat may miss them.",

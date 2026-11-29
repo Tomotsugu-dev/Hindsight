@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { listen } from "@tauri-apps/api/event";
+import { MessageSquareOff } from "lucide-react";
 import {
   api,
   CHAT_ANSWER_READY_EVENT,
@@ -16,6 +17,11 @@ import ConversationList from "./ConversationList";
 import { chatLocalModelName, chatUsesCloud } from "./chatRouting";
 import { ChatPrivacyDialog } from "./ChatPrivacyDialog";
 import BackfillBanner from "../../components/BackfillBanner/BackfillBanner";
+import {
+  MemoryOffState,
+  MemoryUpgradingCard,
+} from "../../components/MemoryStatusNotice/MemoryPageState";
+import { useMemoryStatus } from "../../state/memoryStatus";
 import styles from "./ChatPage.module.css";
 
 // 最后打开的会话,存在界面状态里:跳页回来、甚至 webview 销毁重建(macOS 关窗
@@ -41,6 +47,7 @@ function writeLastActive(id: number | null) {
  */
 export default function ChatPage() {
   const { t } = useTranslation();
+  const memory = useMemoryStatus();
   const { settings, update } = useSettings();
   // AI 能看到哪些数据;不存,进页面回到默认分类。换了只影响后面的提问
   const profiles = useAiProfiles("chat");
@@ -151,36 +158,48 @@ export default function ChatPage() {
         <h1 className={styles.title}>{t("chat.title")}</h1>
       </header>
 
-      {noToolsModel && (
-        <p className={styles.localHint}>{t("chat.localModelNoTools", { model: noToolsModel })}</p>
+      {/* Conversations are kept in the screen memory database: while it is upgrading or off,
+          the page says so in place of the two columns */}
+      {memory?.state === "upgrading" ? (
+        <MemoryUpgradingCard body={t("components.memoryStatus.upgradingChat")} />
+      ) : memory?.state === "off" ? (
+        <MemoryOffState icon={MessageSquareOff} title={t("chat.offTitle")} />
+      ) : (
+        <>
+          {noToolsModel && (
+            <p className={styles.localHint}>
+              {t("chat.localModelNoTools", { model: noToolsModel })}
+            </p>
+          )}
+
+          {pendingStats && <BackfillBanner stats={pendingStats} onRefresh={refreshPendingStats} />}
+
+          <div className={styles.columns}>
+            <div className={styles.side}>
+              <ConversationList
+                conversations={conversations}
+                activeId={activeId}
+                onSelect={setActiveId}
+                onNew={() => setActiveId(null)}
+                onChanged={refreshConversations}
+                onDeletedActive={() => setActiveId(null)}
+              />
+            </div>
+            <div className={styles.main}>
+              <ChatView
+                conversationId={activeId}
+                onConversationCreated={(id) => {
+                  setActiveId(id);
+                  refreshConversations();
+                }}
+                onConversationTouched={refreshConversations}
+                ensurePrivacyAck={ensurePrivacyAck}
+                profiles={profiles}
+              />
+            </div>
+          </div>
+        </>
       )}
-
-      {pendingStats && <BackfillBanner stats={pendingStats} onRefresh={refreshPendingStats} />}
-
-      <div className={styles.columns}>
-        <div className={styles.side}>
-          <ConversationList
-            conversations={conversations}
-            activeId={activeId}
-            onSelect={setActiveId}
-            onNew={() => setActiveId(null)}
-            onChanged={refreshConversations}
-            onDeletedActive={() => setActiveId(null)}
-          />
-        </div>
-        <div className={styles.main}>
-          <ChatView
-            conversationId={activeId}
-            onConversationCreated={(id) => {
-              setActiveId(id);
-              refreshConversations();
-            }}
-            onConversationTouched={refreshConversations}
-            ensurePrivacyAck={ensurePrivacyAck}
-            profiles={profiles}
-          />
-        </div>
-      </div>
 
       <ChatPrivacyDialog
         open={privacyOpen}
