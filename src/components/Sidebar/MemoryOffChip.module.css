@@ -9,8 +9,8 @@
   align-items: center;
   gap: calc(var(--space-2) * var(--density));
   width: 100%;
-  height: calc(28px * var(--density));
-  padding: 0 calc(var(--space-2) * var(--density));
+  min-height: calc(28px * var(--density));
+  padding: calc(5px * var(--density)) calc(var(--space-2) * var(--density));
   border: 1px solid color-mix(in oklab, var(--status-error) 28%, transparent);
   border-radius: var(--radius-sm);
   background: var(--status-error-soft);
@@ -33,10 +33,12 @@
   flex-shrink: 0;
 }
 
+/* The sidebar is as wide as its longest link, which can be shorter than this text: wrap it, so
+   the whole text shows in every language */
 .text {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 :global([data-layout="flat"]) .chip {
