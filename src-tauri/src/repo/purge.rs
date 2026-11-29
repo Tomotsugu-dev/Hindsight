@@ -207,6 +207,8 @@ pub async fn truncate_at(
 /// 本机的、从 `at` 起开始的文字段。
 const SESSIONS_FROM: &str = "origin_device IS NULL AND julianday(started_ts) >= julianday(?1)";
 /// 本机的、跨过 `at` 的文字段。
+// TODO: 这里用 `>`，删截图用 `>=`。`ended_ts` 正好等于 `at` 的会话不算跨过 `at`：
+// 截图删了，它在那一刻的文字却没切掉
 const SESSIONS_ACROSS: &str = "origin_device IS NULL
     AND julianday(started_ts) < julianday(?1) AND julianday(ended_ts) > julianday(?1)";
 

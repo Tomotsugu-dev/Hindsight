@@ -516,6 +516,8 @@ async fn digest_one(mem: &MemoryDb, pipe: &mut Pipeline, frame: &PendingFrame) -
         Ok(r) => r?,
     };
 
+    // TODO: 折叠和 mark_done 是两次调用。删除落在两次之间时，`frames.session_id` 还没写，
+    // 按截图找不到这个会话：截图删了，会话的文字却留着
     let session_id = pipe.folder.fold_frame(mem, frame, &lines).await?;
     frames::mark_done(mem, frame.path.clone(), session_id).await?;
     Ok(true)

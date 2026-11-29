@@ -170,6 +170,8 @@ async fn append_lines(
         )
         .db()?;
         let joined = fresh.join("\n");
+        // TODO: 这里直接覆盖 `ended_ts`，touch_session 也是。失败的截图重试时会把它改回更早的时间，
+        // 挂机截断就认为这个会话没跨过截断时刻，不切它后面截图的文字
         tx.execute(
             "UPDATE text_sessions SET
                 text = CASE WHEN text = '' THEN ?2 ELSE text || char(10) || ?2 END,
