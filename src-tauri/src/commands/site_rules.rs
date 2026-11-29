@@ -6,7 +6,8 @@ use chrono::Local;
 use tauri::State;
 
 use crate::capture::CaptureService;
-use crate::commands::screen_memory::{require, MemoryState};
+use crate::commands::screen_memory::require;
+use crate::memory::MemoryHandle;
 use crate::privacy::{purge_private_after_change, purge_with_sync_paused};
 use crate::repo::categories::PRIVATE_CATEGORY_ID;
 use crate::repo::purge::PurgeTarget;
@@ -28,7 +29,7 @@ pub async fn list_sites(pool: State<'_, DbPool>) -> Result<Vec<SiteRow>, String>
 #[tauri::command]
 pub async fn set_site_rule(
     pool: State<'_, DbPool>,
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     svc: State<'_, Arc<CaptureService>>,
     engine: State<'_, Arc<SyncEngine>>,
     host: String,
@@ -38,7 +39,7 @@ pub async fn set_site_rule(
         .await
         .map_err(String::from)?;
     if category_id == PRIVATE_CATEGORY_ID {
-        purge_private_after_change(&pool, mem.0.as_ref(), &svc, &engine).await?;
+        purge_private_after_change(&pool, mem.get(), &svc, &engine).await?;
     }
     Ok(())
 }
@@ -49,7 +50,7 @@ pub async fn set_site_rule(
 #[tauri::command]
 pub async fn remove_site_rule(
     pool: State<'_, DbPool>,
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     svc: State<'_, Arc<CaptureService>>,
     engine: State<'_, Arc<SyncEngine>>,
     host: String,
@@ -57,7 +58,7 @@ pub async fn remove_site_rule(
     site_rules::remove(&pool, &host)
         .await
         .map_err(String::from)?;
-    purge_private_after_change(&pool, mem.0.as_ref(), &svc, &engine).await
+    purge_private_after_change(&pool, mem.get(), &svc, &engine).await
 }
 
 /// Deletes all data for `host` and any subdomains that follow its rule, both locally and in
@@ -70,7 +71,7 @@ pub async fn remove_site_rule(
 #[tauri::command]
 pub async fn purge_site_data(
     pool: State<'_, DbPool>,
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     svc: State<'_, Arc<CaptureService>>,
     engine: State<'_, Arc<SyncEngine>>,
     host: String,

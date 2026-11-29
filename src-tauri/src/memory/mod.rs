@@ -28,6 +28,23 @@ use status::{Failure, MemoryStatus, StatusCell, Step};
 #[derive(Clone)]
 pub struct MemoryDb(pub Connection);
 
+/// What the other modules get for the memory database: capture, resident OCR, sync and the
+/// commands keep this handle, and call [`Self::get`] when they use it.
+#[derive(Clone, Default)]
+pub struct MemoryHandle(Option<MemoryDb>);
+
+impl MemoryHandle {
+    /// `db` is `None` when the database did not open at start.
+    pub fn new(db: Option<MemoryDb>) -> Self {
+        Self(db)
+    }
+
+    /// Returns the memory database, or `None` if it did not open.
+    pub fn get(&self) -> Option<&MemoryDb> {
+        self.0.as_ref()
+    }
+}
+
 /// 记忆库文件路径:与主库同目录,按账号隔离(`hindsight-memory.<uid>.sqlite`)。
 pub fn memory_db_path() -> Result<PathBuf> {
     let dir = crate::storage::db_path_dir()?;

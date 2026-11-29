@@ -29,6 +29,7 @@ use super::io;
 use super::Inner;
 use crate::capture::ignore::IgnoreRule;
 use crate::error::{Error, Result};
+use crate::memory::MemoryDb;
 use crate::repo::purge::{purge, PurgeReport, PurgeTarget};
 use crate::storage::{DbPool, SqliteResultExt};
 use crate::sync::cloud::{rewind_cursor, FailureKind};
@@ -91,8 +92,9 @@ pub(super) async fn flush_pull(inner: &Arc<Inner>) -> Result<()> {
     let cfg = crate::repo::settings::load(&inner.pool)
         .await
         .unwrap_or_default();
+    let mem = inner.mem.get();
     let mut streams: Vec<(Dataset, String)> = Vec::new();
-    for dataset in super::enabled_datasets(&cfg, inner.mem.is_some()) {
+    for dataset in super::enabled_datasets(&cfg, mem.is_some()) {
         let name = inner.cloud().pull_cursor_name(dataset);
         streams.push((dataset, io::read_cursor(&inner.pool, &name).await?));
     }
@@ -111,7 +113,16 @@ pub(super) async fn flush_pull(inner: &Arc<Inner>) -> Result<()> {
     let mut merged: Vec<FileKind> = Vec::new();
     for (dataset, cursor) in &streams {
         merged.extend(
-            pull_stream(inner, *dataset, cursor, &files, self_id, &cfg.ignore_rules).await?,
+            pull_stream(
+                inner,
+                mem,
+                *dataset,
+                cursor,
+                &files,
+                self_id,
+                &cfg.ignore_rules,
+            )
+            .await?,
         );
     }
     if !merged.is_empty() {
@@ -124,21 +135,20 @@ pub(super) async fn flush_pull(inner: &Arc<Inner>) -> Result<()> {
         )
     });
     if rules_merged {
-        purge_private(inner, self_id).await?;
+        purge_private(inner, mem, self_id).await?;
     }
     Ok(())
 }
 
 /// Deletes the data that is now in the `private` category. Merged app groups and website rules
 /// may have made an app or a website private.
-async fn purge_private(inner: &Arc<Inner>, self_id: &str) -> Result<()> {
+async fn purge_private(inner: &Arc<Inner>, mem: Option<&MemoryDb>, self_id: &str) -> Result<()> {
     // Not the defaults when settings cannot be read, as above: the default screenshot folder is
     // empty, so deleting screenshots would delete in the wrong place.
     let root = crate::repo::settings::load(&inner.pool)
         .await?
         .screenshot_path;
     let target = PurgeTarget::Private;
-    let mem = inner.mem.as_ref();
     let report = purge(&inner.pool, mem, Path::new(&root), self_id, &target).await?;
     if report != PurgeReport::default() {
         log::info!(
@@ -155,6 +165,7 @@ async fn purge_private(inner: &Arc<Inner>, self_id: &str) -> Result<()> {
 /// written by another device. Returns the kinds of the files it merged.
 async fn pull_stream(
     inner: &Arc<Inner>,
+    mem: Option<&MemoryDb>,
     dataset: Dataset,
     cursor: &str,
     files: &[crate::sync::cloud::FileMeta],
@@ -237,9 +248,9 @@ async fn pull_stream(
             FileKind::AppGroups => app_groups::merge(&inner.pool, &body).await,
             FileKind::AppGroupMembers => app_group_members::merge(&inner.pool, &body).await,
             FileKind::AiSummaries => ai_summaries::merge(&inner.pool, &body).await,
-            FileKind::Chat => chat::merge(inner.mem.as_ref().expect("gated"), &body).await,
+            FileKind::Chat => chat::merge(mem.expect("gated"), &body).await,
             FileKind::Memory(local_date) => {
-                let mem = inner.mem.as_ref().expect("gated");
+                let mem = mem.expect("gated");
                 let day = local_date.to_string();
                 memory::merge(&inner.pool, mem, &device_id, &day, &body).await
             }

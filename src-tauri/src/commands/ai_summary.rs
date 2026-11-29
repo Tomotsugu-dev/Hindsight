@@ -10,13 +10,13 @@ use std::sync::Arc;
 use chrono::{Datelike, Duration, NaiveDate};
 use tauri::{AppHandle, Emitter, State};
 
-use super::screen_memory::MemoryState;
 use crate::ai::engine::EngineSupervisor;
 use crate::ai::features::report::{
     precheck_week, DaySummaryRunner, SummaryProgress, WeekPrecheckResp, WeekSummaryRunner,
     DAILY_SOURCE, SUMMARY_PROGRESS_EVENT, WEEKLY_SOURCE,
 };
 use crate::ai::policy::ProfileChoice;
+use crate::memory::MemoryHandle;
 use crate::repo::ai_summaries::{self, SegmentSummaryRow};
 use crate::repo::reports::DeviceFilter;
 use crate::storage::DbPool;
@@ -64,7 +64,7 @@ pub async fn generate_day_summary(
     supervisor: State<'_, Arc<EngineSupervisor>>,
     cancel: State<'_, SummaryCancel>,
     run_lock: State<'_, RunLock>,
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     date: String,
     force_refresh: bool,
     device_id: Option<String>,
@@ -82,7 +82,7 @@ pub async fn generate_day_summary(
     cancel.0.store(false, Ordering::Relaxed);
     // 一条龙第一棒:未识别的截图先全部 OCR(尽力而为,零积压零开销;
     // 进度经同一事件流推给前端)。之后才进 LLM 阶段。
-    crate::ai::ocr_catchup::run(&pool, mem.0.as_ref(), &app, DAILY_SOURCE, &date, &cancel.0).await;
+    crate::ai::ocr_catchup::run(&pool, mem.get(), &app, DAILY_SOURCE, &date, &cancel.0).await;
     let runner = DaySummaryRunner::new(
         (*pool).clone(),
         Arc::clone(&supervisor),
@@ -219,7 +219,7 @@ pub async fn generate_week_summary(
     supervisor: State<'_, Arc<EngineSupervisor>>,
     cancel: State<'_, SummaryCancel>,
     run_lock: State<'_, RunLock>,
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     week_start: String,
     force_refresh: bool,
     allow_missing_days: bool,
@@ -237,7 +237,7 @@ pub async fn generate_week_summary(
     // 与日报同款:先清 OCR 积压(周报事件用 weekly source + 周一日期)
     crate::ai::ocr_catchup::run(
         &pool,
-        mem.0.as_ref(),
+        mem.get(),
         &app,
         WEEKLY_SOURCE,
         &monday_str,

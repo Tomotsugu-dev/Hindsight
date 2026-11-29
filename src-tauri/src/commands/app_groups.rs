@@ -5,7 +5,7 @@ use std::sync::Arc;
 use tauri::State;
 
 use crate::capture::CaptureService;
-use crate::commands::screen_memory::MemoryState;
+use crate::memory::MemoryHandle;
 use crate::privacy::purge_private_after_change;
 use crate::repo::app_groups::{self, AppGroup};
 use crate::repo::categories::PRIVATE_CATEGORY_ID;
@@ -29,12 +29,11 @@ pub async fn list_app_groups(pool: State<'_, DbPool>) -> Result<Vec<AppGroup>, S
 pub async fn purge_app_group_data(
     pool: State<'_, DbPool>,
     svc: State<'_, Arc<CaptureService>>,
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     group_id: String,
 ) -> Result<(), String> {
     let memdb = mem
-        .0
-        .as_ref()
+        .get()
         .ok_or_else(|| "屏幕记忆库不可用(启动时打开失败,详见日志)".to_string())?;
     let cfg = settings::load(&pool).await.map_err(String::from)?;
     let root = std::path::PathBuf::from(&cfg.screenshot_path);
@@ -57,7 +56,7 @@ pub async fn purge_app_group_data(
 #[tauri::command]
 pub async fn merge_app_group(
     pool: State<'_, DbPool>,
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     svc: State<'_, Arc<CaptureService>>,
     engine: State<'_, Arc<SyncEngine>>,
     process_name: String,
@@ -66,7 +65,7 @@ pub async fn merge_app_group(
     app_groups::merge(&pool, &process_name, &target_group_id)
         .await
         .map_err(String::from)?;
-    purge_private_after_change(&pool, mem.0.as_ref(), &svc, &engine).await
+    purge_private_after_change(&pool, mem.get(), &svc, &engine).await
 }
 
 /// 把某 process_name 从所在组拆出来变成单成员独立组。
@@ -99,7 +98,7 @@ pub async fn rename_app_group(
 #[tauri::command]
 pub async fn assign_app_group_category(
     pool: State<'_, DbPool>,
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     svc: State<'_, Arc<CaptureService>>,
     engine: State<'_, Arc<SyncEngine>>,
     group_id: String,
@@ -118,7 +117,7 @@ pub async fn assign_app_group_category(
         .await
         .map_err(String::from)?;
     if to_private {
-        purge_private_after_change(&pool, mem.0.as_ref(), &svc, &engine).await?;
+        purge_private_after_change(&pool, mem.get(), &svc, &engine).await?;
     }
     Ok(())
 }

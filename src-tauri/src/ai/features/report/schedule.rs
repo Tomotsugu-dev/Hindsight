@@ -191,10 +191,10 @@ async fn try_run_daily(app: &AppHandle, date: NaiveDate, force_refresh: bool) ->
     log::info!("自动总结:生成 {date} 日报");
     let cancel = app.state::<SummaryCancel>();
     cancel.0.store(false, Ordering::Relaxed);
-    let mem = app.state::<crate::commands::screen_memory::MemoryState>();
+    let mem = app.state::<crate::memory::MemoryHandle>();
     crate::ai::ocr_catchup::run(
         &app.state::<DbPool>(),
-        mem.0.as_ref(),
+        mem.get(),
         app,
         DAILY_SOURCE,
         &date.format("%Y-%m-%d").to_string(),
@@ -229,10 +229,10 @@ async fn try_run_weekly(app: &AppHandle, monday: NaiveDate, allow_missing: bool)
     log::info!("自动总结:生成 {monday} 起始周的周报(缺日容忍={allow_missing})");
     let cancel = app.state::<SummaryCancel>();
     cancel.0.store(false, Ordering::Relaxed);
-    let mem = app.state::<crate::commands::screen_memory::MemoryState>();
+    let mem = app.state::<crate::memory::MemoryHandle>();
     crate::ai::ocr_catchup::run(
         &app.state::<DbPool>(),
-        mem.0.as_ref(),
+        mem.get(),
         app,
         WEEKLY_SOURCE,
         &monday.format("%Y-%m-%d").to_string(),

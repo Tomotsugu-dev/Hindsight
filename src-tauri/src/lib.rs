@@ -236,6 +236,7 @@ pub fn run() {
                         None
                     }
                 };
+                let memdb = memory::MemoryHandle::new(memdb);
                 handle.manage(memory_status);
                 // The queue of focus changes, see plugins::events::focus. Capture runs every 5 seconds,
                 // so the queue is full only if nothing is taken from it for 5 minutes
@@ -250,7 +251,7 @@ pub fn run() {
                     .await;
                 handle.manage(resident);
                 let memdb_for_sync = memdb.clone();
-                handle.manage(commands::screen_memory::MemoryState(memdb));
+                handle.manage(memdb);
                 spawn_cleanup_task(pool.clone());
                 bootstrap::spawn_backfill_tasks(pool.clone());
                 let sync_engine = bootstrap::init_sync_engine(pool.clone(), memdb_for_sync).await;

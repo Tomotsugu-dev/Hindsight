@@ -241,7 +241,7 @@ fn newer_database_message(lang: &str, app_version: Option<&str>) -> String {
 /// 不在这里 start —— 调用方根据 settings.capture_enabled 决定是否启动。
 pub async fn init_capture_service(
     pool: DbPool,
-    memory: Option<crate::memory::MemoryDb>,
+    memory: crate::memory::MemoryHandle,
     cfg: &Settings,
     focus_tx: tokio::sync::mpsc::Sender<FocusChange>,
 ) -> Arc<CaptureService> {
@@ -284,11 +284,8 @@ pub async fn init_capture_service(
 /// Step 4: starts the sync engine. The engine checks sign-in itself and skips
 /// every round while signed out, so it starts unconditionally and begins
 /// pushing once the user signs in. `mem` is the memory database, for the
-/// optional chat and screen-memory uploads; `None` if it failed to open.
-pub async fn init_sync_engine(
-    pool: DbPool,
-    mem: Option<crate::memory::MemoryDb>,
-) -> Arc<SyncEngine> {
+/// optional chat and screen-memory uploads.
+pub async fn init_sync_engine(pool: DbPool, mem: crate::memory::MemoryHandle) -> Arc<SyncEngine> {
     let sync_engine = Arc::new(SyncEngine::new(pool, mem).await);
     sync_engine.start().await;
     sync_engine

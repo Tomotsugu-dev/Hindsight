@@ -10,7 +10,7 @@ use crate::capture::focus::{self, FocusSource, FocusWaker, WindowInfo};
 use crate::capture::idle::{self, IdleSource};
 use crate::capture::{browser_url, ignore, screenshot};
 use crate::error::Result;
-use crate::memory::{frames as memory_frames, MemoryDb};
+use crate::memory::{frames as memory_frames, MemoryDb, MemoryHandle};
 use crate::repo::settings::TimeRange;
 use crate::repo::{activities, app_groups, categories, process_paths, purge};
 use crate::storage::DbPool;
@@ -170,7 +170,7 @@ struct Inner {
     idle: Arc<dyn IdleSource>,
     /// 屏幕记忆库(L2 帧登记)。None = 记忆库打开失败,采集照常、只是不登记——
     /// 帧登记失败永远不该阻塞采集本身。
-    memory: Option<MemoryDb>,
+    memory: MemoryHandle,
     interval_secs: Mutex<u32>,
     handle: Mutex<Option<JoinHandle<()>>>,
     last_capture_at: Mutex<Option<String>>,
@@ -225,7 +225,7 @@ impl CaptureService {
     /// settings. Each focus change, and each time the user goes away, is sent to `focus_tx`.
     pub fn new(
         pool: DbPool,
-        memory: Option<MemoryDb>,
+        memory: MemoryHandle,
         interval_secs: u32,
         focus_tx: mpsc::Sender<FocusChange>,
     ) -> Self {
@@ -242,7 +242,7 @@ impl CaptureService {
     /// 同 [`Self::new`]，只是焦点和挂机信号的来源由调用方给。测试用它换上假的来源。
     fn with_sources(
         pool: DbPool,
-        memory: Option<MemoryDb>,
+        memory: MemoryHandle,
         interval_secs: u32,
         focus_tx: mpsc::Sender<FocusChange>,
         focus: Arc<dyn FocusSource>,
@@ -746,7 +746,7 @@ async fn tick(inner: &Inner) -> Result<()> {
         // the memory database, and OCR could find the screenshots it has not recognized yet in
         // the main database.
         if let Some(path) = shot.as_ref() {
-            register_frame(inner.memory.as_ref(), path, now, &info);
+            register_frame(inner.memory.get(), path, now, &info);
         }
         // 忽略规则：命中的行照常入库（截图/OCR 不受影响），仅打 excluded 标记，
         // 统计/报表/AI 总结一律跳过。叶子锁（同 keepawake），持 current 时可取。
@@ -954,7 +954,7 @@ async fn drop_since_last_input(inner: &Inner, idle_now: u64) {
         log::warn!("seal_session 失败 (空闲满上限, id={}): {e}", prev.id);
     }
     let root = std::path::PathBuf::from(&inner.screenshot.lock().await.dir);
-    let mem = inner.memory.as_ref();
+    let mem = inner.memory.get();
     let dropped = async {
         let self_id = crate::device::self_id()?;
         purge::truncate_at(&inner.pool, mem, &root, self_id, last_input).await
@@ -1375,8 +1375,14 @@ mod tests {
         let pool = crate::repo::test_util::fresh_test_pool().await;
         let focus = Arc::new(NoWindow::default());
         let (tx, _rx) = mpsc::channel(8);
-        let service =
-            CaptureService::with_sources(pool.clone(), None, 30, tx, focus.clone(), Arc::new(idle));
+        let service = CaptureService::with_sources(
+            pool.clone(),
+            MemoryHandle::default(),
+            30,
+            tx,
+            focus.clone(),
+            Arc::new(idle),
+        );
         service.set_idle_threshold(idle_threshold).await;
         let info = WindowInfo {
             app_name: "Code".into(),
@@ -1575,8 +1581,14 @@ mod tests {
             keepawake: false,
         };
         let (tx, rx) = mpsc::channel(8);
-        let service =
-            CaptureService::with_sources(pool.clone(), None, 30, tx, focus.clone(), Arc::new(idle));
+        let service = CaptureService::with_sources(
+            pool.clone(),
+            MemoryHandle::default(),
+            30,
+            tx,
+            focus.clone(),
+            Arc::new(idle),
+        );
         (service, focus, rx)
     }
 

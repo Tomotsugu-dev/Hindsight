@@ -8,16 +8,11 @@ use tauri::State;
 use crate::memory::search::{find_sessions, first_line_containing, screenshot_of_line};
 use crate::memory::snippet::snippet;
 use crate::memory::status::{MemoryStatus, StatusCell};
-use crate::memory::{digest, MemoryDb};
+use crate::memory::{digest, MemoryDb, MemoryHandle};
 use crate::storage::{DbPool, DbResult, SqliteResultExt};
 
-/// 记忆库句柄的 managed state。None = 启动时打开失败(帧登记同样停用),
-/// 命令层对 None 返回明确错误而不是 panic。
-pub struct MemoryState(pub Option<MemoryDb>);
-
-pub(crate) fn require(mem: &MemoryState) -> Result<&MemoryDb, String> {
-    mem.0
-        .as_ref()
+pub(crate) fn require(mem: &MemoryHandle) -> Result<&MemoryDb, String> {
+    mem.get()
         .ok_or_else(|| "屏幕记忆库不可用(启动时打开失败,详见日志)".to_string())
 }
 
@@ -33,7 +28,7 @@ pub fn memory_status(status: State<'_, StatusCell>) -> MemoryStatus {
 #[tauri::command]
 pub async fn memory_backfill(
     pool: State<'_, DbPool>,
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
 ) -> Result<u64, String> {
     let db = require(&mem)?;
     digest::backfill_from_activities(&pool, db)
@@ -45,7 +40,7 @@ pub async fn memory_backfill(
 /// 首次调用会自动下载 OCR 模型(约 21MB)。
 #[tauri::command]
 pub async fn memory_digest_now(
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     pool: State<'_, DbPool>,
 ) -> Result<digest::DigestReport, String> {
     let db = require(&mem)?;
@@ -130,7 +125,7 @@ fn truncate_chars(s: &str, max: usize) -> String {
 /// 每个词出现在段的文字或窗口标题里都算,见 [`find_sessions`]。
 #[tauri::command]
 pub async fn memory_search(
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     query: String,
     limit: Option<u32>,
     offset: Option<u32>,
@@ -213,7 +208,7 @@ fn search_page(
 /// lightbox 降级为文字视图时用——"图没了字还在"的兑现。
 #[tauri::command]
 pub async fn memory_session_text(
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     session_id: i64,
 ) -> Result<String, String> {
     let db = require(&mem)?;
@@ -239,7 +234,7 @@ pub async fn memory_session_text(
 /// path 必须是 frames 表登记过的帧——拒绝对任意文件跑 OCR。
 #[tauri::command]
 pub async fn memory_locate(
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     path: String,
     words: Vec<String>,
 ) -> Result<Vec<[f32; 4]>, String> {
@@ -297,7 +292,7 @@ pub async fn memory_locate(
 #[tauri::command]
 pub async fn memory_pending_stats(
     pool: State<'_, DbPool>,
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
 ) -> Result<PendingStats, String> {
     let db = require(&mem)?;
 

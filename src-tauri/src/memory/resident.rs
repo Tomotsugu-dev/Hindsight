@@ -16,7 +16,7 @@ use std::sync::Arc;
 use tokio::task::JoinHandle;
 
 use super::digest;
-use super::MemoryDb;
+use super::{MemoryDb, MemoryHandle};
 
 /// 常驻循环检查登记簿的间隔。60s:比采集间隔(30s)略缓,一个 tick 通常
 /// 消化 1-2 帧,准实时且开销平滑。
@@ -113,9 +113,9 @@ impl ResidentOcr {
     }
 
     /// 按设置同步启停(启动期与设置保存时调用)。
-    pub async fn sync(&self, enabled: bool, mem: Option<MemoryDb>, pool: crate::storage::DbPool) {
-        match (enabled, mem) {
-            (true, Some(db)) => self.start(db, pool).await,
+    pub async fn sync(&self, enabled: bool, mem: MemoryHandle, pool: crate::storage::DbPool) {
+        match (enabled, mem.get()) {
+            (true, Some(db)) => self.start(db.clone(), pool).await,
             _ => self.stop().await,
         }
     }

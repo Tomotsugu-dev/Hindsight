@@ -41,7 +41,7 @@ async fn make_device(self_id: &str, drive: Arc<InMemoryDriveStore>) -> TestDevic
     let mem = crate::memory::MemoryDb::open_in_memory().await.unwrap();
     let engine = Arc::new(SyncEngine::with_backend(
         pool.clone(),
-        Some(mem.clone()),
+        crate::memory::MemoryHandle::new(Some(mem.clone())),
         CloudBackend::from(DriveClient::with_fake_drive(drive, pool.clone())),
         self_id.to_string(),
     ));
@@ -1089,7 +1089,12 @@ async fn private_app_data_is_deleted_on_every_device() {
         .await
         .unwrap();
     let (tx, _rx) = tokio::sync::mpsc::channel(8);
-    let capture = crate::capture::CaptureService::new(a.pool.clone(), None, 30, tx);
+    let capture = crate::capture::CaptureService::new(
+        a.pool.clone(),
+        crate::memory::MemoryHandle::default(),
+        30,
+        tx,
+    );
     crate::privacy::purge_private_after_change(&a.pool, Some(&a.mem), &capture, &a.engine)
         .await
         .unwrap();
@@ -1951,7 +1956,7 @@ async fn make_webdav_device(self_id: &str, dav: Arc<FakeDav>) -> TestDevice {
     let client = WebDavClient::with_fake_server(dav, pool.clone(), self_id.to_string());
     let engine = Arc::new(SyncEngine::with_backend(
         pool.clone(),
-        Some(mem.clone()),
+        crate::memory::MemoryHandle::new(Some(mem.clone())),
         CloudBackend::from(client),
         self_id.to_string(),
     ));
@@ -2697,7 +2702,7 @@ async fn site_rules_first_pull_retries_and_preserves_progress_after_restart() {
 
     let restarted = SyncEngine::with_backend(
         b.pool.clone(),
-        Some(b.mem.clone()),
+        crate::memory::MemoryHandle::new(Some(b.mem.clone())),
         CloudBackend::from(DriveClient::with_fake_drive(drive.clone(), b.pool.clone())),
         "device-b".into(),
     );
@@ -3167,7 +3172,7 @@ async fn sync_paused_survives_a_restart() {
     // 在同一个数据库上重新建引擎，相当于重启
     let restarted = SyncEngine::with_backend(
         a.pool.clone(),
-        Some(a.mem.clone()),
+        crate::memory::MemoryHandle::new(Some(a.mem.clone())),
         CloudBackend::from(DriveClient::with_fake_drive(drive, a.pool.clone())),
         a.self_id.clone(),
     );
