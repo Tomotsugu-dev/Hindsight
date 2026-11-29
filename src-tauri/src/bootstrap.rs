@@ -196,7 +196,6 @@ fn show_error(text: &str) {
 /// On Linux, rfd hands the dialog to another thread and waits until it is shown. But this thread
 /// holds the GTK main loop now, so that thread cannot run it and waits too. Each waits for the
 /// other, and the app hangs. So GTK shows the dialog on this thread.
-// TODO: not tested on Linux yet. Check that the dialog shows, and that the app quits after OK.
 #[cfg(target_os = "linux")]
 fn show_error(text: &str) {
     use gtk::prelude::*;
