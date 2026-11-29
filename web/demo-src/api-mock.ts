@@ -35,6 +35,7 @@ import type {
   IgnoreRule,
   IgnoreRulesResult,
   MemoryPendingStats,
+  MemoryStatus,
   MemorySearchResp,
   ModelEntry,
   ModelPick,
@@ -1229,6 +1230,7 @@ export const api = {
     total: 0,
     digestRunning: false,
   }),
+  memoryStatus: async (): Promise<MemoryStatus> => ({ state: "ready" }),
   memoryBackfill: async (): Promise<number> => 0,
   memoryDigestNow: async (): Promise<DigestReport> => ({
     processed: 0,
