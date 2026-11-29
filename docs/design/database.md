@@ -331,7 +331,7 @@ The screenshot ledger: one row per screenshot file on disk. The capture side reg
 
 | Field | Type | Constraints | Description |
 |---|---|---|---|
-| id | INTEGER | Primary key | What `session_frames.frame_id` points to. Explicit, because `VACUUM` can renumber the hidden rowid |
+| id | INTEGER | Primary key, autoincrement | What `session_frames.frame_id` points to. Explicit, because `VACUUM` can renumber the hidden rowid. `AUTOINCREMENT`, so a run left pointing to a deleted screenshot never points to a new one |
 | path | TEXT | UNIQUE | Full screenshot path, the same value as `activities.screenshot_path`. Nullable so that a later change can clear it when the image file expires; never NULL today |
 | ts | TEXT | NOT NULL | Capture time, RFC3339 in the local time zone. Its first 10 characters are the local date, `YYYY-MM-DD` |
 | app_id | TEXT | | Process name of the foreground app at capture time. Nullable in the schema, never NULL in practice |

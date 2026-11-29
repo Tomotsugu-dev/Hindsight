@@ -165,4 +165,44 @@ mod tests {
         // 达到重试上限 → 不再被取出
         assert!(take_pending(&db, 10).await.unwrap().is_empty());
     }
+
+    /// 删掉最新的截图以后，新截图拿到新的 id。还指着旧 id 的段找不到截图，不会指到新截图上。
+    #[tokio::test]
+    async fn a_deleted_frame_id_is_not_reused() {
+        let db = MemoryDb::open_in_memory().await.unwrap();
+        for (path, ts) in [
+            ("a.jpg", "2026-07-05T10:00:00+09:00"),
+            ("b.jpg", "2026-07-05T10:00:30+09:00"),
+        ] {
+            register(&db, path.into(), ts.into(), None, None)
+                .await
+                .unwrap();
+        }
+        // 会话 1 的第 0 行来自 b。删掉 b，这一段还指着 b 的 id
+        db.0.call(|conn| {
+            conn.execute_batch(
+                "INSERT INTO session_frames(session_id, first_line_no, frame_id)
+                     SELECT 1, 0, id FROM frames WHERE path = 'b.jpg';
+                 DELETE FROM frames WHERE path = 'b.jpg';",
+            )
+            .db()
+        })
+        .await
+        .unwrap();
+        register(
+            &db,
+            "c.jpg".into(),
+            "2026-07-05T10:01:00+09:00".into(),
+            None,
+            None,
+        )
+        .await
+        .unwrap();
+
+        let shot =
+            db.0.call(|conn| crate::memory::search::screenshot_of_line(conn, 1, 0))
+                .await
+                .unwrap();
+        assert_eq!(shot, None, "旧的段不该指到新截图 c 上");
+    }
 }

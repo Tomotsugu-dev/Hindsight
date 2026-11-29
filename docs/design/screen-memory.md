@@ -235,7 +235,7 @@ PreventUserIdleDisplaySleep / Windows CallNtPowerInformation 的 ES_DISPLAY_REQU
 ```sql
 -- 每个保留帧一条(通过 L1 的帧)
 CREATE TABLE frames (
-    id          INTEGER PRIMARY KEY, -- session_frames 用它指向截图
+    id          INTEGER PRIMARY KEY AUTOINCREMENT, -- session_frames 用它指向截图
     path        TEXT UNIQUE,        -- 截图路径(与主库对齐)
     ts          TEXT NOT NULL,      -- 拍摄时刻;前 10 个字符就是本地日期
     app_id      TEXT, title TEXT,   -- L0 快照

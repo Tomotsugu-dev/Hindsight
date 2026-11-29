@@ -129,9 +129,11 @@ pub fn memory_db_path() -> Result<PathBuf> {
 /// `id` is an explicit primary key: `VACUUM` can renumber the hidden row ids, and then
 /// `session_frames` would point to the wrong screenshots (ADR-0021). The index on
 /// `(ocr_state, ts)` lets OCR quickly find the screenshots that are not recognized yet.
+// TODO: AUTOINCREMENT 只是兜底。有几种删除会在 session_frames 里漏下指向已删截图的段，id 不复用，
+// 它们才不会指到新截图上。以后删截图时要一并处理指向它的段（外键或统一的删除入口）
 const FRAMES_TABLE: &str = "
     CREATE TABLE IF NOT EXISTS frames (
-        id          INTEGER PRIMARY KEY,
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
         path        TEXT UNIQUE,                 -- screenshot path
         ts          TEXT NOT NULL,               -- time taken (RFC 3339, local time zone; the first 10 characters are the local date)
         app_id      TEXT,
