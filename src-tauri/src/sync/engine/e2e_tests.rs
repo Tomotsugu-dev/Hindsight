@@ -41,7 +41,7 @@ async fn make_device(self_id: &str, drive: Arc<InMemoryDriveStore>) -> TestDevic
     let mem = crate::memory::MemoryDb::open_in_memory().await.unwrap();
     let engine = Arc::new(SyncEngine::with_backend(
         pool.clone(),
-        Some(mem.clone()),
+        crate::memory::MemoryHandle::new(Some(mem.clone()), Default::default()),
         CloudBackend::from(DriveClient::with_fake_drive(drive, pool.clone())),
         self_id.to_string(),
     ));
@@ -507,12 +507,11 @@ async fn clear_data_clears_memory_db() {
         .0
         .call(|conn| {
             conn.execute_batch(
-                "INSERT INTO frames(path, ts, local_date, app_id, title, ocr_state)
-                 VALUES ('2026-07-05/a.jpg', '2026-07-05T10:00:00+09:00', '2026-07-05', 'code', '标题甲', 1);
+                "INSERT INTO frames(id, path, ts, app_id, title, ocr_state)
+                 VALUES (1, '2026-07-05/a.jpg', '2026-07-05T10:00:00+09:00', 'code', '标题甲', 1);
                  INSERT INTO text_sessions(id, local_date, started_ts, ended_ts, app_id, title, text)
                  VALUES (1, '2026-07-05', 't0', 't1', 'code', '标题甲', '秘密订单编号八八四二');
-                 INSERT INTO session_lines(session_id, line_no, text, first_path, first_ts)
-                 VALUES (1, 0, '秘密订单编号八八四二', '2026-07-05/a.jpg', '2026-07-05T10:00:00+09:00');",
+                 INSERT INTO session_frames(session_id, first_line_no, frame_id) VALUES (1, 0, 1);",
             )
             .db()?;
             Ok(())
@@ -539,7 +538,7 @@ async fn clear_data_clears_memory_db() {
             for table in [
                 "frames",
                 "text_sessions",
-                "session_lines",
+                "session_frames",
                 "chat_conversations",
                 "chat_messages",
             ] {
@@ -1049,6 +1048,78 @@ async fn memory_outbox_rows_are_dropped_when_sync_is_off() {
     );
 }
 
+/// 屏幕记忆同步开着、记忆库用不了：memory 行留在 outbox 里，也不挡住后面的活动。
+/// 记忆库好了以后，memory 行照样推上去，删掉的会话从云端文件里消失。
+#[tokio::test]
+async fn memory_outbox_rows_wait_while_the_memory_db_is_off() {
+    let drive = Arc::new(InMemoryDriveStore::default());
+    let mut a = make_device("device-a", Arc::clone(&drive)).await;
+    enable_optional_sync(&a).await;
+    insert_two_memory_sessions(&a).await;
+    a.engine.sync_now().await.unwrap();
+
+    // 删掉 g1，那天的文件要重传。再加 200 天，memory 行比一轮读的行数多，活动排在它们后面
+    a.mem
+        .0
+        .call(|conn| {
+            conn.execute("DELETE FROM text_sessions WHERE guid = 'g1'", [])
+                .db()
+        })
+        .await
+        .unwrap();
+    enqueue_memory_day(&a, "2026-07-05").await;
+    let first = chrono::NaiveDate::from_ymd_opt(2025, 1, 1).unwrap();
+    for n in 0..200 {
+        enqueue_memory_day(&a, &(first + Duration::days(n)).to_string()).await;
+    }
+    let captured = Local::now();
+    insert_sealed(&a, "Code", captured, 30).await;
+
+    // 下次启动，记忆库用不了
+    a.engine = Arc::new(SyncEngine::with_backend(
+        a.pool.clone(),
+        crate::memory::MemoryHandle::off_for_test().await,
+        CloudBackend::from(DriveClient::with_fake_drive(
+            Arc::clone(&drive),
+            a.pool.clone(),
+        )),
+        "device-a".into(),
+    ));
+    a.engine.sync_now().await.unwrap();
+    assert_eq!(outbox_count(&a.pool).await, 201, "memory 行应该都留着");
+    let activities = format!(
+        "device.device-a.activities.{}.ndjson",
+        captured.format("%Y-%m-%d")
+    );
+    let files = drive.list_appdata_files("").await.unwrap();
+    assert!(
+        files.iter().any(|f| f.name == activities),
+        "活动应该照样推上去"
+    );
+
+    // 再下次启动，记忆库好了
+    a.engine = Arc::new(SyncEngine::with_backend(
+        a.pool.clone(),
+        crate::memory::MemoryHandle::new(Some(a.mem.clone()), Default::default()),
+        CloudBackend::from(DriveClient::with_fake_drive(
+            Arc::clone(&drive),
+            a.pool.clone(),
+        )),
+        "device-a".into(),
+    ));
+    a.engine.sync_now().await.unwrap();
+    assert_eq!(outbox_count(&a.pool).await, 0);
+    let file = drive
+        .list_appdata_files("")
+        .await
+        .unwrap()
+        .into_iter()
+        .find(|f| f.name == "device.device-a.memory.2026-07-05.ndjson")
+        .expect("那天的记忆文件应在云端");
+    let body = String::from_utf8(drive.download(&file.id).await.unwrap()).unwrap();
+    assert!(!body.contains("g1"), "删掉的会话应从云端文件消失: {body}");
+}
+
 /// 别的设备把应用设成隐私：这边合并到分组以后，删掉这个应用的数据。本机自己记的、从那边拉来的都删。
 #[tokio::test]
 async fn pull_purges_private_data_after_merging_groups() {
@@ -1073,6 +1144,79 @@ async fn pull_purges_private_data_after_merging_groups() {
     assert_eq!(count_for_device(&b, "device-b").await, 1, "只剩 B 的 Code");
 }
 
+/// B 的记忆库迁移失败、已经关掉：A 把应用设成隐私，B 拉下来以后照样删掉这个应用的数据。
+#[tokio::test]
+async fn pull_deletes_private_data_when_the_memory_db_is_off() {
+    let drive = Arc::new(InMemoryDriveStore::default());
+    let a = make_device("device-a", Arc::clone(&drive)).await;
+    let mut b = make_device("device-b", Arc::clone(&drive)).await;
+    b.engine = Arc::new(SyncEngine::with_backend(
+        b.pool.clone(),
+        crate::memory::MemoryHandle::off_for_test().await,
+        CloudBackend::from(DriveClient::with_fake_drive(
+            Arc::clone(&drive),
+            b.pool.clone(),
+        )),
+        "device-b".into(),
+    ));
+    let captured = Local::now();
+    insert_sealed(&a, "Tor", captured, 30).await;
+    insert_sealed(&b, "Tor", captured, 30).await;
+    insert_sealed(&b, "Code", captured, 30).await;
+    a.engine.sync_now().await.unwrap();
+    b.engine.sync_now().await.unwrap();
+    assert_eq!(count_for_device(&b, "device-a").await, 1);
+
+    crate::repo::categories::assign_app(&a.pool, "Tor", "private")
+        .await
+        .unwrap();
+    a.engine.sync_now().await.unwrap();
+    b.engine.sync_now().await.unwrap();
+
+    assert_eq!(count_for_device(&b, "device-a").await, 0, "从 A 拉来的 Tor");
+    assert_eq!(count_for_device(&b, "device-b").await, 1, "只剩 B 的 Code");
+}
+
+/// B 的记忆库正在迁移：这一轮拉到 A 设的隐私规则，删除排在迁移后面；迁移失败了，照样删掉这个应用的数据。
+#[tokio::test]
+async fn pull_deletes_private_data_when_the_migration_fails_during_the_round() {
+    let drive = Arc::new(InMemoryDriveStore::default());
+    let a = make_device("device-a", Arc::clone(&drive)).await;
+    let mut b = make_device("device-b", Arc::clone(&drive)).await;
+    let captured = Local::now();
+    insert_sealed(&a, "Tor", captured, 30).await;
+    insert_sealed(&b, "Tor", captured, 30).await;
+    insert_sealed(&b, "Code", captured, 30).await;
+    a.engine.sync_now().await.unwrap();
+    b.engine.sync_now().await.unwrap();
+    assert_eq!(count_for_device(&b, "device-a").await, 1);
+
+    // B 重新启动，这次记忆库要迁移
+    let (mem, fail_migration) = crate::memory::MemoryHandle::upgrading_for_test().await;
+    b.engine = Arc::new(SyncEngine::with_backend(
+        b.pool.clone(),
+        mem,
+        CloudBackend::from(DriveClient::with_fake_drive(
+            Arc::clone(&drive),
+            b.pool.clone(),
+        )),
+        "device-b".into(),
+    ));
+    crate::repo::categories::assign_app(&a.pool, "Tor", "private")
+        .await
+        .unwrap();
+    a.engine.sync_now().await.unwrap();
+
+    let mut round = std::pin::pin!(b.engine.sync_now());
+    let waited = tokio::time::timeout(std::time::Duration::from_millis(500), &mut round).await;
+    assert!(waited.is_err(), "删除应该排在迁移后面");
+    fail_migration.send(()).unwrap();
+    round.await.unwrap();
+
+    assert_eq!(count_for_device(&b, "device-a").await, 0, "从 A 拉来的 Tor");
+    assert_eq!(count_for_device(&b, "device-b").await, 1, "只剩 B 的 Code");
+}
+
 /// A 把应用设成隐私：A 删掉自己的数据并重传那天的文件，B 拉下来以后也删掉。两台设备上都没有了。
 #[tokio::test]
 async fn private_app_data_is_deleted_on_every_device() {
@@ -1090,7 +1234,12 @@ async fn private_app_data_is_deleted_on_every_device() {
         .await
         .unwrap();
     let (tx, _rx) = tokio::sync::mpsc::channel(8);
-    let capture = crate::capture::CaptureService::new(a.pool.clone(), None, 30, tx);
+    let capture = crate::capture::CaptureService::new(
+        a.pool.clone(),
+        crate::memory::MemoryHandle::default(),
+        30,
+        tx,
+    );
     crate::privacy::purge_private_after_change(&a.pool, Some(&a.mem), &capture, &a.engine)
         .await
         .unwrap();
@@ -1952,7 +2101,7 @@ async fn make_webdav_device(self_id: &str, dav: Arc<FakeDav>) -> TestDevice {
     let client = WebDavClient::with_fake_server(dav, pool.clone(), self_id.to_string());
     let engine = Arc::new(SyncEngine::with_backend(
         pool.clone(),
-        Some(mem.clone()),
+        crate::memory::MemoryHandle::new(Some(mem.clone()), Default::default()),
         CloudBackend::from(client),
         self_id.to_string(),
     ));
@@ -2698,7 +2847,7 @@ async fn site_rules_first_pull_retries_and_preserves_progress_after_restart() {
 
     let restarted = SyncEngine::with_backend(
         b.pool.clone(),
-        Some(b.mem.clone()),
+        crate::memory::MemoryHandle::new(Some(b.mem.clone()), Default::default()),
         CloudBackend::from(DriveClient::with_fake_drive(drive.clone(), b.pool.clone())),
         "device-b".into(),
     );
@@ -3168,7 +3317,7 @@ async fn sync_paused_survives_a_restart() {
     // 在同一个数据库上重新建引擎，相当于重启
     let restarted = SyncEngine::with_backend(
         a.pool.clone(),
-        Some(a.mem.clone()),
+        crate::memory::MemoryHandle::new(Some(a.mem.clone()), Default::default()),
         CloudBackend::from(DriveClient::with_fake_drive(drive, a.pool.clone())),
         a.self_id.clone(),
     );

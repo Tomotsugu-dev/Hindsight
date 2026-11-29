@@ -79,7 +79,7 @@ pub async fn get_storage_info(pool: State<'_, DbPool>) -> Result<StorageInfo, St
 #[tauri::command]
 pub async fn purge_local_data(
     pool: State<'_, DbPool>,
-    mem: State<'_, crate::commands::screen_memory::MemoryState>,
+    mem: State<'_, crate::memory::MemoryHandle>,
     svc: State<'_, Arc<CaptureService>>,
     engine: State<'_, Arc<SyncEngine>>,
 ) -> Result<(), String> {
@@ -92,7 +92,8 @@ pub async fn purge_local_data(
     //    the DELETE and before the pointer reset, leaving a row that is never
     //    sealed.
     let _sync_guard = engine.pause_flushes().await;
-    svc.run_with_session_cleared(|| async { purge_local_data_impl(&pool, mem.0.as_ref()).await })
+    let mem = mem.settled().await;
+    svc.run_with_session_cleared(|| async { purge_local_data_impl(&pool, mem).await })
         .await
 }
 
@@ -156,7 +157,7 @@ pub(crate) async fn purge_local_data_impl(
             .call(|conn| {
                 let tx = conn.transaction().db()?;
                 tx.execute_batch(
-                    "DELETE FROM session_lines;
+                    "DELETE FROM session_frames;
                      DELETE FROM text_sessions;
                      DELETE FROM frames;
                      DELETE FROM chat_messages;
@@ -260,12 +261,12 @@ pub(crate) async fn purge_screenshots_impl(pool: &DbPool) -> Result<(), String> 
 #[tauri::command]
 pub async fn purge_cloud_data(
     pool: State<'_, DbPool>,
-    mem: State<'_, crate::commands::screen_memory::MemoryState>,
+    mem: State<'_, crate::memory::MemoryHandle>,
     engine: State<'_, Arc<SyncEngine>>,
     svc: State<'_, Arc<CaptureService>>,
     keep_local: bool,
 ) -> Result<u64, String> {
-    purge_cloud_data_impl(&pool, &engine, Some(&svc), mem.0.as_ref(), keep_local).await
+    purge_cloud_data_impl(&pool, &engine, Some(&svc), mem.settled().await, keep_local).await
 }
 
 /// 抽出来的实际实现，给测试直接调用（绕开 Tauri State<> 包装）。测试没有采集服务，`svc` 传 `None`。
@@ -338,13 +339,13 @@ pub(crate) async fn purge_cloud_data_impl(
 pub async fn forget_remote_device(
     pool: State<'_, DbPool>,
     engine: State<'_, Arc<SyncEngine>>,
-    mem: State<'_, crate::commands::screen_memory::MemoryState>,
+    mem: State<'_, crate::memory::MemoryHandle>,
     device_id: String,
 ) -> Result<u64, String> {
     let deleted = forget_remote_device_impl(&pool, &engine, &device_id).await?;
     // 记忆库:清掉从该设备同步来的屏幕记忆会话(FTS 触发器自动跟删)。
     // best-effort:记忆库不可用只记日志,不影响主流程结果。
-    if let Some(db) = &mem.0 {
+    if let Some(db) = mem.get() {
         let target = device_id.trim().to_string();
         let res =
             db.0.call(move |conn| {
@@ -806,7 +807,7 @@ mod tests {
     fn make_engine(pool: &DbPool, self_id: &str, drive: Arc<InMemoryDriveStore>) -> SyncEngine {
         SyncEngine::with_backend(
             pool.clone(),
-            None,
+            crate::memory::MemoryHandle::default(),
             CloudBackend::from(DriveClient::with_fake_drive(drive, pool.clone())),
             self_id.to_string(),
         )
@@ -971,7 +972,7 @@ mod tests {
         let client = WebDavClient::with_fake_server(dav.clone(), pool.clone(), "self-dev".into());
         let engine = SyncEngine::with_backend(
             pool.clone(),
-            None,
+            crate::memory::MemoryHandle::default(),
             CloudBackend::from(client),
             "self-dev".into(),
         );

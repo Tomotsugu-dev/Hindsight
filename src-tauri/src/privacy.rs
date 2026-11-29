@@ -63,6 +63,7 @@ mod tests {
     use std::sync::Arc;
 
     use super::*;
+    use crate::memory::MemoryHandle;
     use crate::repo::categories::{self, is_private, PRIVATE_CATEGORY_ID};
     use crate::repo::test_util::{fresh_test_pool, TEST_SELF_ID};
     use crate::storage::SqliteResultExt;
@@ -74,12 +75,13 @@ mod tests {
         let drive = DriveClient::with_fake_drive(Arc::new(InMemoryDriveStore::new()), pool.clone());
         let engine = SyncEngine::with_backend(
             pool.clone(),
-            None,
+            MemoryHandle::default(),
             CloudBackend::from(drive),
             TEST_SELF_ID.into(),
         );
         let (tx, _rx) = tokio::sync::mpsc::channel(8);
-        (engine, CaptureService::new(pool.clone(), None, 30, tx))
+        let capture = CaptureService::new(pool.clone(), MemoryHandle::default(), 30, tx);
+        (engine, capture)
     }
 
     /// 插一行活动：哪个应用、哪个网站、哪张截图。

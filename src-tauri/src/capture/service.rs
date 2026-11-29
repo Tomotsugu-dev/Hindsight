@@ -10,7 +10,7 @@ use crate::capture::focus::{self, FocusSource, FocusWaker, WindowInfo};
 use crate::capture::idle::{self, IdleSource};
 use crate::capture::{browser_url, ignore, screenshot};
 use crate::error::Result;
-use crate::memory::{frames as memory_frames, MemoryDb};
+use crate::memory::{frames as memory_frames, MemoryDb, MemoryHandle};
 use crate::repo::settings::TimeRange;
 use crate::repo::{activities, app_groups, categories, process_paths, purge};
 use crate::storage::DbPool;
@@ -168,9 +168,9 @@ struct Inner {
     waker: FocusWaker,
     /// 读挂机判定用的信号，见 [`idle::detect`]。不加锁：实现自己负责内部状态。
     idle: Arc<dyn IdleSource>,
-    /// 屏幕记忆库(L2 帧登记)。None = 记忆库打开失败,采集照常、只是不登记——
-    /// 帧登记失败永远不该阻塞采集本身。
-    memory: Option<MemoryDb>,
+    /// Each tick registers its screenshot in this memory database. When `get` returns `None`, the
+    /// tick skips the registration and does the rest as usual.
+    memory: MemoryHandle,
     interval_secs: Mutex<u32>,
     handle: Mutex<Option<JoinHandle<()>>>,
     last_capture_at: Mutex<Option<String>>,
@@ -225,7 +225,7 @@ impl CaptureService {
     /// settings. Each focus change, and each time the user goes away, is sent to `focus_tx`.
     pub fn new(
         pool: DbPool,
-        memory: Option<MemoryDb>,
+        memory: MemoryHandle,
         interval_secs: u32,
         focus_tx: mpsc::Sender<FocusChange>,
     ) -> Self {
@@ -242,7 +242,7 @@ impl CaptureService {
     /// 同 [`Self::new`]，只是焦点和挂机信号的来源由调用方给。测试用它换上假的来源。
     fn with_sources(
         pool: DbPool,
-        memory: Option<MemoryDb>,
+        memory: MemoryHandle,
         interval_secs: u32,
         focus_tx: mpsc::Sender<FocusChange>,
         focus: Arc<dyn FocusSource>,
@@ -738,21 +738,15 @@ async fn tick(inner: &Inner) -> Result<()> {
                 None => None,
             }
         };
-        // L2 帧登记:落盘成功的帧登进屏幕记忆库,消化 worker 按此消费。
-        // 失败只告警——记忆库问题永远不阻塞采集。
-        if let (Some(mem), Some(path)) = (inner.memory.as_ref(), shot.as_ref()) {
-            if let Err(e) = memory_frames::register(
-                mem,
-                path.clone(),
-                now.to_rfc3339(),
-                now.format("%Y-%m-%d").to_string(),
-                Some(info.app_name.clone()),
-                Some(info.title.clone()),
-            )
-            .await
-            {
-                log::warn!("帧登记失败 ({path}): {e}");
-            }
+        // Register the screenshot in the memory database. OCR reads the screenshots to recognize
+        // from there.
+        // TODO: the path, time, app and title that are registered are also in the activity row
+        // that `insert_new` writes below, and `backfill_from_activities` builds the same records
+        // again from activity rows. The same facts are kept twice. Capture could stop writing to
+        // the memory database, and OCR could find the screenshots it has not recognized yet in
+        // the main database.
+        if let Some(path) = shot.as_ref() {
+            register_frame(inner.memory.get(), path, now, &info);
         }
         // 忽略规则：命中的行照常入库（截图/OCR 不受影响），仅打 excluded 标记，
         // 统计/报表/AI 总结一律跳过。叶子锁（同 keepawake），持 current 时可取。
@@ -949,24 +943,25 @@ fn roll_decision(
     }
 }
 
-/// 结束当前会话，从最后一次输入起记下的活动、截图和屏幕文字都删掉。
+/// Ends the current session, and deletes the activities, screenshots and screen text recorded
+/// after the last input.
 async fn drop_since_last_input(inner: &Inner, idle_now: u64) {
     let Some(prev) = inner.current.lock().await.take() else {
         return;
     };
     let last_input = Local::now() - Duration::seconds(idle_now as i64);
-    log::info!("键鼠空闲 {idle_now}s，最后一次输入以后的记录不算");
+    log::info!("no input for {idle_now}s, dropping the records since the last input");
     if let Err(e) = activities::seal_session(&inner.pool, prev.id, last_input).await {
-        log::warn!("seal_session 失败 (空闲满上限, id={}): {e}", prev.id);
+        log::warn!("could not end session {} at the idle limit: {e}", prev.id);
     }
     let root = std::path::PathBuf::from(&inner.screenshot.lock().await.dir);
-    let mem = inner.memory.as_ref();
+    let mem = inner.memory.settled().await;
     let dropped = async {
         let self_id = crate::device::self_id()?;
         purge::truncate_at(&inner.pool, mem, &root, self_id, last_input).await
     };
     if let Err(e) = dropped.await {
-        log::warn!("删最后一次输入以后的记录失败: {e}");
+        log::warn!("could not delete the records since the last input: {e}");
     }
     inner.focus_tx.lock().await.away(last_input);
 }
@@ -1087,6 +1082,27 @@ async fn take_screenshot(inner: &Inner, expected_pid: u32) -> Option<String> {
             None
         }
     }
+}
+
+/// Registers a screenshot in the memory database in a background task, without waiting for it to
+/// finish. If the registration fails, it only logs a warning.
+///
+/// The memory database connection runs one task at a time, and the migration and `VACUUM` at
+/// start can keep it busy for a long time. If capture waited, no app switch would be recorded
+/// during that time.
+fn register_frame(memory: Option<&MemoryDb>, path: &str, at: DateTime<Local>, info: &WindowInfo) {
+    let Some(mem) = memory else {
+        return;
+    };
+    let (mem, path, ts) = (mem.clone(), path.to_string(), at.to_rfc3339());
+    let (app, title) = (info.app_name.clone(), info.title.clone());
+    tokio::spawn(async move {
+        if let Err(e) =
+            memory_frames::register(&mem, path.clone(), ts, Some(app), Some(title)).await
+        {
+            log::warn!("帧登记失败 ({path}): {e}");
+        }
+    });
 }
 
 #[cfg(test)]
@@ -1360,8 +1376,14 @@ mod tests {
         let pool = crate::repo::test_util::fresh_test_pool().await;
         let focus = Arc::new(NoWindow::default());
         let (tx, _rx) = mpsc::channel(8);
-        let service =
-            CaptureService::with_sources(pool.clone(), None, 30, tx, focus.clone(), Arc::new(idle));
+        let service = CaptureService::with_sources(
+            pool.clone(),
+            MemoryHandle::default(),
+            30,
+            tx,
+            focus.clone(),
+            Arc::new(idle),
+        );
         service.set_idle_threshold(idle_threshold).await;
         let info = WindowInfo {
             app_name: "Code".into(),
@@ -1560,8 +1582,14 @@ mod tests {
             keepawake: false,
         };
         let (tx, rx) = mpsc::channel(8);
-        let service =
-            CaptureService::with_sources(pool.clone(), None, 30, tx, focus.clone(), Arc::new(idle));
+        let service = CaptureService::with_sources(
+            pool.clone(),
+            MemoryHandle::default(),
+            30,
+            tx,
+            focus.clone(),
+            Arc::new(idle),
+        );
         (service, focus, rx)
     }
 
@@ -1846,5 +1874,57 @@ mod tests {
         tick(&service.inner).await.unwrap();
 
         assert_eq!(recorded(&pool).await.len(), 1);
+    }
+
+    /// 记忆库正忙（比如启动时在迁移）：登记截图不等它，马上返回；记忆库空下来以后，截图照样登记进去。
+    #[tokio::test]
+    async fn registering_a_frame_does_not_wait_for_a_busy_memory_db() {
+        use crate::storage::SqliteResultExt;
+        let mem = MemoryDb::open_in_memory().await.unwrap();
+
+        // 占住记忆库的连接，直到测试放开它
+        let (started_tx, started_rx) = tokio::sync::oneshot::channel();
+        let (release_tx, release_rx) = std::sync::mpsc::channel::<()>();
+        let conn = mem.0.clone();
+        let busy = tokio::spawn(async move {
+            conn.call(move |_| {
+                let _ = started_tx.send(());
+                let _ = release_rx.recv();
+                Ok(())
+            })
+            .await
+        });
+        started_rx.await.unwrap();
+
+        let info = WindowInfo {
+            app_name: "Code".into(),
+            title: "main.rs".into(),
+            app_path: None,
+            pid: 1,
+        };
+        let returned = tokio::time::timeout(std::time::Duration::from_secs(1), async {
+            register_frame(Some(&mem), "/shots/a.jpg", Local::now(), &info)
+        })
+        .await;
+        release_tx.send(()).unwrap();
+        busy.await.unwrap().unwrap();
+        assert!(returned.is_ok(), "记忆库忙的时候，登记要马上返回");
+
+        let mut frames = 0;
+        for _ in 0..100 {
+            frames = mem
+                .0
+                .call(|c| {
+                    c.query_row("SELECT COUNT(*) FROM frames", [], |r| r.get::<_, i64>(0))
+                        .db()
+                })
+                .await
+                .unwrap();
+            if frames == 1 {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+        }
+        assert_eq!(frames, 1, "记忆库空下来以后，截图登记进去了");
     }
 }

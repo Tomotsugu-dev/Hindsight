@@ -76,20 +76,28 @@ async fn push_round(inner: &Arc<Inner>) -> Result<usize> {
     }
 
     let cfg = crate::repo::settings::load(&inner.pool).await?;
-    // 可选上云数据集(AI 总结/聊天历史/屏幕记忆):水位线检测,
-    // 放在 outbox 早退之前保证每轮 push tick 都有机会跑到。
-    if let Err(e) = push_optional(inner, &cfg).await {
-        log::warn!("push 可选数据集失败: {e}");
+    // Take the memory database once for this round. It can be turned off during the round, so a
+    // second `get` could disagree with the datasets chosen here
+    let mem = inner.mem.get();
+    // The optional datasets (AI summaries, chat history and screen memory) are pushed when their
+    // fingerprints change. This runs before the early return on an empty outbox, so every push
+    // round reaches it.
+    if let Err(e) = push_optional(inner, &cfg, mem).await {
+        log::warn!("push of the optional datasets failed: {e}");
     }
 
-    let rows = io::read_due_outbox(&inner.pool, PUSH_BATCH_SIZE).await?;
+    // When screen memory sync is on but the memory database cannot be used, keep the memory rows in
+    // the outbox until the database works again. Do not read them now: they would fill the batch and
+    // hold back the other rows
+    let keep_memory = cfg.sync_screen_memory && mem.is_none();
+    let rows = io::read_due_outbox(&inner.pool, PUSH_BATCH_SIZE, keep_memory).await?;
     if rows.is_empty() {
         return Ok(0);
     }
 
     // 把 outbox 行分组到"脏文件"
     let (mut groups, mut dropped_ids) = group_outbox(&rows);
-    let enabled = super::enabled_datasets(&cfg, inner.mem.is_some());
+    let enabled = super::enabled_datasets(&cfg, mem.is_some());
     groups.retain(|kind, ids| {
         let on = enabled.contains(&kind.dataset());
         if !on {
@@ -124,7 +132,7 @@ async fn push_round(inner: &Arc<Inner>) -> Result<usize> {
             kind: kind.clone(),
         }
         .to_file_name();
-        let content = match build_content(&inner.pool, inner.mem.as_ref(), self_id, &kind).await {
+        let content = match build_content(&inner.pool, mem, self_id, &kind).await {
             Ok(c) => c,
             Err(e) => {
                 log::warn!("生成 {} 内容失败: {e}", name);
@@ -315,19 +323,19 @@ where
 /// 开关语义:settings 三挡分别门控各自数据集的**推与拉**。拉取时每一类有自己的
 /// 游标(`pull.ai_summaries` / `pull.chat` / `pull.memory`,见 ADR-0006):开关关着
 /// 那一类不拉、游标不动,打开后从停下的地方接着拉,历史文件自然补上。
-async fn push_optional(inner: &Arc<Inner>, cfg: &Settings) -> Result<()> {
+async fn push_optional(inner: &Arc<Inner>, cfg: &Settings, mem: Option<&MemoryDb>) -> Result<()> {
     let self_id = inner.self_id.as_str();
     if self_id.is_empty() {
         return Ok(());
     }
 
-    for dataset in super::enabled_datasets(cfg, inner.mem.is_some()) {
+    for dataset in super::enabled_datasets(cfg, mem.is_some()) {
         let res = match dataset {
             // The outbox drives these; push_round uploads them.
             Dataset::Core | Dataset::SiteRules | Dataset::SuperCategories => continue,
             Dataset::AiSummaries => push_ai_summaries(inner).await,
-            Dataset::Chat => push_chat(inner, inner.mem.as_ref().expect("gated")).await,
-            Dataset::Memory => push_memory(inner, inner.mem.as_ref().expect("gated")).await,
+            Dataset::Chat => push_chat(inner, mem.expect("gated")).await,
+            Dataset::Memory => push_memory(inner, mem.expect("gated")).await,
         };
         if let Err(e) = res {
             log::warn!("push {} 失败: {e}", dataset.name());

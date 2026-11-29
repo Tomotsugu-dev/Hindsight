@@ -4,6 +4,7 @@ use rand::Rng;
 use rusqlite::OptionalExtension;
 
 use crate::error::Result;
+use crate::repo::outbox::OutboxEntity;
 use crate::storage::{utc_now_rfc3339, DbPool, SqliteResultExt};
 
 /// A row that has failed this many times counts as failed on the Devices page.
@@ -19,9 +20,16 @@ pub(super) struct OutboxRow {
     pub(super) payload: String,
 }
 
-pub(super) async fn read_due_outbox(pool: &DbPool, limit: usize) -> Result<Vec<OutboxRow>> {
+/// Reads up to `limit` outbox rows whose retry time has passed, oldest first. If `without_memory`
+/// is true, it leaves out the screen memory rows.
+pub(super) async fn read_due_outbox(
+    pool: &DbPool,
+    limit: usize,
+    without_memory: bool,
+) -> Result<Vec<OutboxRow>> {
     let limit = limit as i64;
     let now_rfc = utc_now_rfc3339();
+    let memory = OutboxEntity::Memory.as_str();
     let rows = pool
         .0
         .call(move |conn| {
@@ -29,19 +37,22 @@ pub(super) async fn read_due_outbox(pool: &DbPool, limit: usize) -> Result<Vec<O
                 .prepare(
                     "SELECT id, entity, payload
                      FROM sync_outbox
-                     WHERE next_retry_at <= ?1
+                     WHERE next_retry_at <= ?1 AND NOT (?3 AND entity = ?4)
                      ORDER BY id ASC
                      LIMIT ?2",
                 )
                 .db()?;
             let rows = stmt
-                .query_map(rusqlite::params![now_rfc, limit], |r| {
-                    Ok(OutboxRow {
-                        id: r.get(0)?,
-                        entity: r.get(1)?,
-                        payload: r.get(2)?,
-                    })
-                })
+                .query_map(
+                    rusqlite::params![now_rfc, limit, without_memory, memory],
+                    |r| {
+                        Ok(OutboxRow {
+                            id: r.get(0)?,
+                            entity: r.get(1)?,
+                            payload: r.get(2)?,
+                        })
+                    },
+                )
                 .db()?
                 .collect::<rusqlite::Result<Vec<_>>>()
                 .db()?;
@@ -231,7 +242,7 @@ mod tests {
         assert_eq!(count_outbox(&pool).await.unwrap(), 0);
 
         // 没到点不选；到点了照样选中
-        assert!(read_due_outbox(&pool, 100).await.unwrap().is_empty());
+        assert!(read_due_outbox(&pool, 100, false).await.unwrap().is_empty());
         pool.0
             .call(move |conn| {
                 conn.execute(
@@ -244,7 +255,7 @@ mod tests {
             })
             .await
             .unwrap();
-        let due = read_due_outbox(&pool, 100).await.unwrap();
+        let due = read_due_outbox(&pool, 100, false).await.unwrap();
         assert_eq!(due.iter().map(|r| r.id).collect::<Vec<_>>(), vec![id]);
 
         // 再失败 4 次，一共 12 次：下一次重试在一小时后，外加不到 30 秒的抖动
@@ -340,11 +351,11 @@ mod tests {
             bump_outbox_retry(&pool, &[counted], "x").await.unwrap();
         }
         bump_outbox_retry(&pool, &[backing_off], "x").await.unwrap();
-        assert_eq!(read_due_outbox(&pool, 100).await.unwrap().len(), 1);
+        assert_eq!(read_due_outbox(&pool, 100, false).await.unwrap().len(), 1);
 
         retry_now(&pool).await.unwrap();
 
-        let mut due: Vec<i64> = read_due_outbox(&pool, 100)
+        let mut due: Vec<i64> = read_due_outbox(&pool, 100, false)
             .await
             .unwrap()
             .iter()

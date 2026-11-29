@@ -18,8 +18,7 @@ use chrono::Local;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_notification::NotificationExt;
 
-use super::digest;
-use crate::commands::screen_memory::MemoryState;
+use super::{digest, MemoryHandle};
 use crate::repo::settings;
 use crate::storage::{DbPool, SqliteResultExt};
 
@@ -45,8 +44,8 @@ async fn check_once(app: &AppHandle) -> crate::error::Result<()> {
     let pool = app.state::<DbPool>();
     let cfg = settings::load(&pool).await?;
 
-    let mem_state = app.state::<MemoryState>();
-    let Some(mem) = mem_state.0.as_ref() else {
+    let mem_state = app.state::<MemoryHandle>();
+    let Some(mem) = mem_state.get() else {
         return Ok(()); // 屏幕记忆库不可用:静默沉睡
     };
 

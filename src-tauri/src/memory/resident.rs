@@ -16,7 +16,7 @@ use std::sync::Arc;
 use tokio::task::JoinHandle;
 
 use super::digest;
-use super::MemoryDb;
+use super::MemoryHandle;
 
 /// 常驻循环检查登记簿的间隔。60s:比采集间隔(30s)略缓,一个 tick 通常
 /// 消化 1-2 帧,准实时且开销平滑。
@@ -34,9 +34,10 @@ struct Running {
 }
 
 impl ResidentOcr {
-    /// 启动常驻循环。已在跑则 no-op。引擎在首个 tick 里懒加载,
-    /// 加载失败(模型下载失败/运行时缺失)只告警并在下个 tick 重试。
-    pub async fn start(&self, mem: MemoryDb, pool: crate::storage::DbPool) {
+    /// Starts the resident loop, or does nothing if it already runs. The engine loads in the
+    /// first tick. If it fails to load (the model download failed, or the runtime is missing), it
+    /// logs a warning and tries again in the next tick.
+    pub async fn start(&self, mem: MemoryHandle, pool: crate::storage::DbPool) {
         let mut guard = self.inner.lock().await;
         if guard.is_some() {
             return;
@@ -46,55 +47,64 @@ impl ResidentOcr {
         let handle = tokio::spawn(async move {
             let mut pipe = None;
             let mut was_on_ac = true;
-            log::info!("OCR 常驻模式启动");
+            log::info!("resident OCR started");
             loop {
                 for _ in 0..TICK_SECS {
                     if stop_for_task.load(Ordering::Relaxed) {
-                        log::info!("OCR 常驻模式停止,引擎释放");
+                        log::info!("resident OCR stopped, engine freed");
                         return;
                     }
                     tokio::time::sleep(std::time::Duration::from_secs(1)).await;
                 }
-                // 电源纪律:电池供电时本 tick 不消化,释放引擎省 ~400MB;
-                // 只在状态翻转时打日志,避免每分钟刷屏。
+                // The memory database is off (the migration failed): free the engine, recognize
+                // nothing
+                let Some(db) = mem.get() else {
+                    pipe = None;
+                    continue;
+                };
+                // On battery power, recognize nothing in this tick and free the engine (about
+                // 400 MB). Log only when the power source changes, not every minute
                 if !crate::platform::on_ac_power() {
                     if was_on_ac {
-                        log::info!("电池供电,常驻 OCR 暂停(插电后自动恢复)");
+                        log::info!("on battery power, resident OCR paused until plugged in");
                         was_on_ac = false;
                     }
                     pipe = None;
                     continue;
                 }
                 if !was_on_ac {
-                    log::info!("接通电源,常驻 OCR 恢复");
+                    log::info!("plugged in, resident OCR resumed");
                     was_on_ac = true;
                 }
                 if digest::is_running() {
-                    // 别的批(手动/定时)正在跑:本轮让路。此刻建管线会经由
-                    // set_fast 把活批的 worker 杀掉重建——反正 drain 也会被拒
+                    // Another batch (manual or scheduled) is running: skip this tick. Building the
+                    // pipeline now would kill and restart that batch's worker through set_fast,
+                    // and drain would be refused anyway
                     continue;
                 }
                 if pipe.is_none() {
                     let sources = match crate::repo::settings::load(&pool).await {
                         Ok(settings) => settings.download_sources,
                         Err(err) => {
-                            log::warn!("常驻 OCR 读取下载设置失败: {err}");
+                            log::warn!("resident OCR could not read the download settings: {err}");
                             continue;
                         }
                     };
                     match digest::Pipeline::new(&sources).await {
                         Ok(p) => pipe = Some(p),
                         Err(err) => {
-                            log::warn!("常驻 OCR 引擎加载失败,下个周期重试: {err}");
+                            log::warn!(
+                                "resident OCR engine failed to load, trying again next tick: {err}"
+                            );
                             continue;
                         }
                     }
                 }
-                let p = pipe.as_mut().expect("上面刚保证过已加载");
-                match digest::drain(&mem, p, &stop_for_task).await {
+                let p = pipe.as_mut().expect("loaded just above");
+                match digest::drain(db, p, &stop_for_task).await {
                     Ok(_) => {}
-                    // "已在运行" = 手动消化正在跑,让路即可
-                    Err(e) => log::debug!("常驻消化本轮跳过: {e}"),
+                    // A manual batch is already running: skip this tick
+                    Err(e) => log::debug!("resident OCR skipped this tick: {e}"),
                 }
             }
         });
@@ -112,11 +122,13 @@ impl ResidentOcr {
         }
     }
 
-    /// 按设置同步启停(启动期与设置保存时调用)。
-    pub async fn sync(&self, enabled: bool, mem: Option<MemoryDb>, pool: crate::storage::DbPool) {
-        match (enabled, mem) {
-            (true, Some(db)) => self.start(db, pool).await,
-            _ => self.stop().await,
+    /// Starts or stops the resident loop to match the resident OCR setting. It starts the loop
+    /// when `enabled` is true and `mem` gives a database. Otherwise it stops the loop.
+    pub async fn sync(&self, enabled: bool, mem: MemoryHandle, pool: crate::storage::DbPool) {
+        if enabled && mem.get().is_some() {
+            self.start(mem, pool).await
+        } else {
+            self.stop().await
         }
     }
 }

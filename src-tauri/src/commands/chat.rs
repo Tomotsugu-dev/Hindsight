@@ -14,7 +14,6 @@ use std::sync::{Arc, Mutex};
 use serde::Serialize;
 use tauri::{Emitter, State};
 
-use super::screen_memory::MemoryState;
 use crate::ai::config::{ModelRef, Task, CLOUD_UNAVAILABLE_ERROR, NO_MODEL_ERROR};
 use crate::ai::engine::EngineSupervisor;
 use crate::ai::features::chat::engine::{self, ChatAnswer};
@@ -22,7 +21,7 @@ use crate::ai::features::chat::llm::ChatLlm;
 use crate::ai::features::chat::store::{self, ConversationMeta, StoredMessage};
 use crate::ai::policy::ProfileChoice;
 use crate::ai::tools::Tools;
-use crate::memory::MemoryDb;
+use crate::memory::{MemoryDb, MemoryHandle};
 use crate::repo::settings;
 use crate::storage::DbPool;
 
@@ -107,10 +106,9 @@ pub struct ChatAskResult {
     pub answer: ChatAnswer,
 }
 
-fn require(mem: &MemoryState) -> Result<&MemoryDb, String> {
-    mem.0
-        .as_ref()
-        .ok_or_else(|| "屏幕记忆库不可用(启动时打开失败,详见日志)".to_string())
+fn require(mem: &MemoryHandle) -> Result<&MemoryDb, String> {
+    mem.get()
+        .ok_or_else(|| "屏幕记忆库不可用(打开或升级失败,详见日志)".to_string())
 }
 
 /// 一次问答。`conversation_id` 为 None = 首条消息,隐式建会话(标题=首问截断)。
@@ -122,7 +120,7 @@ pub async fn chat_ask(
     app: tauri::AppHandle,
     pool: State<'_, DbPool>,
     supervisor: State<'_, Arc<EngineSupervisor>>,
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     inflight: State<'_, ChatInflight>,
     question: String,
     conversation_id: Option<i64>,
@@ -186,7 +184,7 @@ pub async fn chat_regenerate(
     app: tauri::AppHandle,
     pool: State<'_, DbPool>,
     supervisor: State<'_, Arc<EngineSupervisor>>,
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     inflight: State<'_, ChatInflight>,
     conversation_id: i64,
     locale: Option<String>,
@@ -420,7 +418,7 @@ pub fn chat_cancel(inflight: State<'_, ChatInflight>, ask_id: String) -> bool {
 /// 会话列表(最近更新在前)。
 #[tauri::command]
 pub async fn chat_list_conversations(
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
 ) -> Result<Vec<ConversationMeta>, String> {
     let db = require(&mem)?;
     store::list_conversations(db).await.map_err(String::from)
@@ -429,7 +427,7 @@ pub async fn chat_list_conversations(
 /// 某会话的全部消息(时间正序)。
 #[tauri::command]
 pub async fn chat_get_messages(
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     conversation_id: i64,
 ) -> Result<Vec<StoredMessage>, String> {
     let db = require(&mem)?;
@@ -441,7 +439,7 @@ pub async fn chat_get_messages(
 /// 重命名会话(空标题拒绝)。
 #[tauri::command]
 pub async fn chat_rename_conversation(
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     conversation_id: i64,
     title: String,
 ) -> Result<(), String> {
@@ -454,7 +452,7 @@ pub async fn chat_rename_conversation(
 /// 删除会话及其全部消息。
 #[tauri::command]
 pub async fn chat_delete_conversation(
-    mem: State<'_, MemoryState>,
+    mem: State<'_, MemoryHandle>,
     conversation_id: i64,
 ) -> Result<(), String> {
     let db = require(&mem)?;
