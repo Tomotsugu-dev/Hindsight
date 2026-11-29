@@ -1,9 +1,7 @@
-/* 页面级布局；卡片头部 / 滑动 / Legend / EmptyHint 已抽到
-   components/PeriodCard, PeriodLegend, EmptyHint。 */
+/* Page layout; shared card headers, navigation and legends live in their components. */
 
 .page {
   padding: calc(32px * var(--density)) calc(32px * var(--density)) calc(48px * var(--density));
-  max-width: 800px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -90,7 +88,6 @@
 }
 
 :global([data-layout="flat"]) .page {
-  max-width: 1040px;
   gap: calc(28px * var(--density));
 }
 

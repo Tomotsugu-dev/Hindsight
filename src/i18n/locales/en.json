@@ -84,6 +84,8 @@
     }
   },
   "windowControls": {
+    "maximize": "Maximize",
+    "restore": "Restore",
     "minimize": "Minimize",
     "close": "Close"
   },

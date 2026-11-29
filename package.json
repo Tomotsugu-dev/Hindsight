@@ -18,6 +18,7 @@
     "format": "prettier --write src",
     "format:check": "prettier --check src",
     "test": "vitest run",
+    "test:window-browser": "tsc --noEmit -p scripts/tests/fixtures && node --test scripts/tests/window-layout.test.mjs",
     "test:categories-browser": "node --test scripts/tests/category-app-picker.test.mjs",
     "test:tabs-browser": "node --test scripts/tests/tab-nav-pill.test.mjs",
     "test:weekly-duration-browser": "node --test scripts/tests/weekly-duration.test.mjs",

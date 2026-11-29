@@ -1,60 +1,59 @@
-//! 让主窗口适应 Windows 的「文本大小」和屏幕工作区。
+//! Fit the main window to Windows text scaling and the monitor work area.
 //!
-//! 界面按固定的页面尺寸设计（tauri.conf.json 里主窗口的 960 宽、640～820 高），窗口也按这个
-//! 逻辑尺寸创建。Windows 上有两种情况会让页面拿不到这个尺寸：
+//! The main window starts at its configured size, with a minimum page size of 960 by 640
+//! CSS pixels. It can then grow or maximize. Two Windows settings can reduce the available
+//! page space:
 //!
-//! - 「设置 → 辅助功能 → 文本大小」调大时，WebView2 按「显示缩放 × 文本大小」放大内容，而
-//!   窗口只按显示缩放算大小。文本大小 160% 时窗口不变、内容大 1.6 倍，页面只剩 600 宽，
-//!   各处控件被挤压、裁切。
-//! - 显示缩放很高的小屏幕（如 1080p 开 175%）放不下 960×640 的窗口，超出的部分落在屏幕外。
+//! - Accessibility text scaling enlarges WebView2 content in addition to display scaling,
+//!   while the window follows display scaling alone. At 160% text size, a 960px window
+//!   leaves only 600 CSS pixels for the page.
+//! - A small monitor at high display scaling may not fit the minimum window size.
 //!
-//! 这里在窗口创建后把它调成「页面仍是设计尺寸」：窗口跟着内容的放大倍数变大；屏幕放不下时，
-//! 再把 WebView 缩小到刚好放下。只在创建时算一次，运行中改了文本大小要重启应用才生效。
+//! At startup, grow the initial window with the content scale and reduce WebView zoom if
+//! necessary to fit the work area. This runs only once; changing text size requires a restart.
 //!
-//! 岛那样自己按显示缩放算位置和大小的窗口不跟着变大，改用 `ignore_text_scale`。
+//! Windows such as the island that position themselves using display scaling use
+//! `ignore_text_scale` instead.
 
-/// 主窗口的设计尺寸（页面的 CSS 像素），来自 tauri.conf.json。
+/// Main-window dimensions in CSS pixels, read from tauri.conf.json.
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Design {
     width: f64,
     height: f64,
     min_height: f64,
-    max_height: f64,
 }
 
-/// 算出来的窗口尺寸（物理像素）和 WebView 缩放。
+/// Fitted window dimensions in physical pixels and the WebView zoom factor.
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Fit {
-    /// WebView 缩放：屏幕放得下时是 1，放不下时小于 1
+    /// One if the page fits the work area, otherwise less than one.
     zoom: f64,
     width: f64,
     height: f64,
     min_height: f64,
-    max_height: f64,
 }
 
-/// 按内容的放大倍数和屏幕工作区算窗口尺寸。
+/// Compute initial window dimensions from the content scale and monitor work area.
 ///
-/// - `raster`：缩放为 1 时，WebView2 的一个 CSS 像素占多少物理像素（显示缩放 × 文本大小）
-/// - `work_area`：窗口所在屏幕的工作区，物理像素的（宽, 高）
+/// - `raster`: physical pixels per CSS pixel at WebView zoom 1 (display scale times text scale).
+/// - `work_area`: monitor work-area width and height in physical pixels.
 ///
-/// 结果保证：页面宽度等于设计宽度，页面高度不小于设计的最小高度，窗口的宽和最小高度都不超出
-/// 工作区。
+/// Preserve the design page width and minimum height while keeping the initial window
+/// within the work area. These dimensions do not impose a maximum on later resizing.
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 fn fit(design: Design, raster: f64, work_area: (f64, f64)) -> Fit {
     let zoom = (work_area.0 / (design.width * raster))
         .min(work_area.1 / (design.min_height * raster))
         .min(1.0);
-    // 一个 CSS 像素最终占多少物理像素
+    // Physical pixels per CSS pixel after applying the fitted zoom.
     let px = raster * zoom;
     Fit {
         zoom,
         width: design.width * px,
         height: (design.height * px).min(work_area.1),
         min_height: design.min_height * px,
-        max_height: design.max_height * px,
     }
 }
 
@@ -83,8 +82,8 @@ fn rasterization_scale(window: &tauri::WebviewWindow) -> Option<f64> {
     }
 }
 
-/// 主窗口创建后调用（显示之前）：按 WebView2 实际的放大倍数和屏幕工作区调整窗口尺寸、
-/// 尺寸上下限和 WebView 缩放，窗口超出工作区时挪回来。
+/// Before showing the main window, fit its initial size, minimum size and zoom to the
+/// work area. Do not set a maximum size: later resizing and maximization must remain free.
 #[cfg(target_os = "windows")]
 pub fn fit_main_window(window: &tauri::WebviewWindow) {
     use tauri::{LogicalSize, Manager, PhysicalPosition};
@@ -101,11 +100,10 @@ pub fn fit_main_window(window: &tauri::WebviewWindow) {
                 width: c.width,
                 height: c.height,
                 min_height: c.min_height?,
-                max_height: c.max_height?,
             })
         })
     else {
-        log::warn!("主窗口配置里没有高度上下限，跳过窗口适配");
+        log::warn!("Main window has no configured minimum height; skipping window fitting");
         return;
     };
 
@@ -128,15 +126,14 @@ pub fn fit_main_window(window: &tauri::WebviewWindow) {
         (area.size.width as f64, area.size.height as f64),
     );
 
-    // 尺寸按逻辑像素设：窗口换到显示缩放不同的屏幕时，tao 会按逻辑尺寸重算，页面尺寸不变
+    // Logical sizes let tao preserve the page dimensions when moving between display scales.
     let logical = |h: f64| LogicalSize::new(f.width / scale, h / scale);
     let _ = window.set_min_size(Some(logical(f.min_height)));
-    let _ = window.set_max_size(Some(logical(f.max_height)));
     let _ = window.set_size(logical(f.height));
     let _ = window.set_zoom(f.zoom);
 
-    // 窗口变大后可能伸出工作区：把页面区域挪到刚好放下的位置。窗口外沿比页面区域多一圈
-    // 看不见的缩放边框，所以按页面区域算，再换算回窗口位置
+    // Keep the page inside the work area after growing the window. Account for the invisible
+    // resize border by fitting the inner position, then translating back to the outer position.
     let fit_in = |pos: i32, start: i32, len: u32, size: f64| {
         pos.min(start + len as i32 - size.ceil() as i32).max(start)
     };
@@ -174,12 +171,11 @@ pub fn ignore_text_scale(window: &tauri::WebviewWindow) {
 mod tests {
     use super::{fit, Design};
 
-    /// tauri.conf.json 里主窗口的尺寸
+    /// Main-window dimensions from tauri.conf.json.
     const MAIN: Design = Design {
         width: 960.0,
         height: 720.0,
         min_height: 640.0,
-        max_height: 820.0,
     };
 
     /// 页面的 CSS 尺寸：（宽, 默认高, 最小高）
@@ -197,13 +193,13 @@ mod tests {
         (a - b).abs() < 1e-6
     }
 
-    // 2560×1440，显示缩放 125%，文本大小 100%：窗口和现在一样
+    // 2560x1440 at 125% display scaling and 100% text size preserves the configured size.
     #[test]
     fn window_keeps_its_size_without_text_scaling() {
         let f = fit(MAIN, 1.25, (2560.0, 1380.0));
         assert_eq!(f.zoom, 1.0);
         assert!(close(f.width, 1200.0) && close(f.height, 900.0));
-        assert!(close(f.min_height, 800.0) && close(f.max_height, 1025.0));
+        assert!(close(f.min_height, 800.0));
     }
 
     // 同一块屏幕，文本大小 125%：窗口变成 1500×1125，页面仍是 960×720

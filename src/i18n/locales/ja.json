@@ -84,6 +84,8 @@
     }
   },
   "windowControls": {
+    "maximize": "最大化",
+    "restore": "元に戻す",
     "minimize": "最小化",
     "close": "閉じる"
   },

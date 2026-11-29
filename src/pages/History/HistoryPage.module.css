@@ -1,7 +1,6 @@
-/* 外壳同 AI 总结页：标题行（右边 tab）+ 内容 */
+/* Page shell: heading with tabs, followed by the selected view. */
 .page {
   padding: calc(32px * var(--density)) calc(32px * var(--density)) calc(48px * var(--density));
-  max-width: 800px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -304,7 +303,6 @@
 }
 
 :global([data-layout="flat"]) .page {
-  max-width: 1040px;
   gap: calc(28px * var(--density));
 }
 

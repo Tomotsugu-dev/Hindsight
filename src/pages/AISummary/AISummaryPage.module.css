@@ -1,8 +1,7 @@
-/* AI 总结页外壳样式：tab 条已抽到 components/TabNav，仅保留页面级布局。 */
+/* Page shell; the tab bar is provided by TabNav. */
 
 .page {
   padding: calc(32px * var(--density)) calc(32px * var(--density)) calc(48px * var(--density));
-  max-width: 720px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;

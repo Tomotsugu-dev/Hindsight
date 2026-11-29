@@ -1,9 +1,7 @@
-/* AI 设置页外壳样式：tab 已抽到 components/TabNav；
-   各 tab 内容用 AISettings.module.css 中的 .content 等共享 class。 */
+/* Page shell; tabs use TabNav and share their content styles in AISettings.module.css. */
 
 .page {
   padding: calc(32px * var(--density)) calc(32px * var(--density)) calc(48px * var(--density));
-  max-width: 720px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
