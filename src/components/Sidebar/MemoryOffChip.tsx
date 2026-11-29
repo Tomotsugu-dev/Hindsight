@@ -1,10 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { TriangleAlert } from "lucide-react";
-import {
-  setMemoryNoticeCollapsed,
-  useMemoryNoticeCollapsed,
-  useMemoryStatus,
-} from "../../state/memoryStatus";
+import { useMemoryNoticeCollapsed, useMemoryStatus } from "../../state/memoryStatus";
+import { showMemoryNotice } from "../MemoryStatusNotice/showNotice";
 import styles from "./MemoryOffChip.module.css";
 
 /**
@@ -17,21 +14,13 @@ export function MemoryOffChip() {
   const collapsed = useMemoryNoticeCollapsed();
   if (status?.state !== "off" || !collapsed) return null;
 
-  const expand = () => {
-    setMemoryNoticeCollapsed(false);
-    // The notice is at the top of the content, which may be scrolled down
-    document
-      .querySelector<HTMLElement>('[data-part="content"]')
-      ?.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   const label = t("components.memoryStatus.chipAria");
   return (
     <div className={styles.wrap}>
       <button
         type="button"
         className={styles.chip}
-        onClick={expand}
+        onClick={showMemoryNotice}
         aria-label={label}
         title={label}
       >

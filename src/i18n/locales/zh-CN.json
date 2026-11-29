@@ -103,6 +103,9 @@
     "zoomIn": "放大",
     "zoomOut": "缩小",
     "zoomReset": "重置缩放",
+    "upgradingPlaceholder": "升级完成后就能搜索",
+    "offPlaceholder": "屏幕记忆恢复后才能搜索",
+    "offTitle": "屏幕文字搜索暂时不能用",
     "textFallbackNotice": "截图已按保留策略清理,以下为当时识别的屏幕文字"
   },
   "settings": {
@@ -608,7 +611,13 @@
       "copy": "复制",
       "copied": "已复制",
       "chip": "屏幕记忆已停用",
-      "chipAria": "屏幕记忆已停用，查看原因"
+      "chipAria": "屏幕记忆已停用，查看原因",
+      "upgradingTitle": "正在升级屏幕记忆",
+      "upgradingSearch": "这个版本换了屏幕文字的存储方式。升级完成后就能搜索，通常只要几秒钟，你不用做任何事。",
+      "upgradingChat": "这个版本换了屏幕文字的存储方式。升级完成后就能使用对话，通常只要几秒钟，你不用做任何事。",
+      "upgradingNote": "升级在后台进行，采集和其它统计不受影响。",
+      "offHint": "原因和解决办法见页面上方的提示。",
+      "showNotice": "查看原因和解决办法"
     },
     "devicePicker": {
       "all": "所有设备",
@@ -1957,6 +1966,7 @@
       "local": "本地 · {{model}}",
       "none": "未选择模型"
     },
+    "offTitle": "对话暂时不能用",
     "localModelNoTools": "当前模型 {{model}} 不支持工具调用，回答可能不可靠，建议更换。",
     "backfill": {
       "pending": "有 {{count}} 张截图尚未进入文字索引，对话可能查不到它们。",

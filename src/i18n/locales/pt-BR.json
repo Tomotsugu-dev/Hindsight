@@ -103,6 +103,9 @@
     "zoomIn": "Ampliar",
     "zoomOut": "Reduzir",
     "zoomReset": "Redefinir zoom",
+    "upgradingPlaceholder": "A busca funcionará quando a atualização terminar",
+    "offPlaceholder": "A busca funcionará quando a memória de tela voltar",
+    "offTitle": "A busca de texto na tela não funciona por enquanto",
     "textFallbackNotice": "A captura foi removida pela política de retenção; abaixo está o texto reconhecido na época"
   },
   "settings": {
@@ -608,7 +611,13 @@
       "copy": "Copiar",
       "copied": "Copiado",
       "chip": "Memória de tela desativada",
-      "chipAria": "A memória de tela está desativada. Ver por quê"
+      "chipAria": "A memória de tela está desativada. Ver por quê",
+      "upgradingTitle": "Atualizando a memória de tela",
+      "upgradingSearch": "Esta versão guarda o texto da tela de outra forma. A busca funcionará quando a atualização terminar. Costuma levar alguns segundos, e você não precisa fazer nada.",
+      "upgradingChat": "Esta versão guarda o texto da tela de outra forma. O chat funcionará quando a atualização terminar. Costuma levar alguns segundos, e você não precisa fazer nada.",
+      "upgradingNote": "A atualização acontece em segundo plano. O registro e as outras estatísticas não são afetados.",
+      "offHint": "O aviso no topo da página explica o motivo e o que fazer.",
+      "showNotice": "Ver o motivo e o que fazer"
     },
     "devicePicker": {
       "all": "Todos os dispositivos",
@@ -1962,6 +1971,7 @@
       "local": "Local · {{model}}",
       "none": "Nenhum modelo selecionado"
     },
+    "offTitle": "O chat não funciona por enquanto",
     "localModelNoTools": "O modelo atual {{model}} não declara suporte a ferramentas; as respostas podem ser imprecisas.",
     "backfill": {
       "pending": "{{count}} capturas de tela ainda não estão no índice de texto; o chat pode não encontrá-las.",

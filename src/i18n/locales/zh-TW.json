@@ -103,6 +103,9 @@
     "zoomIn": "放大",
     "zoomOut": "縮小",
     "zoomReset": "重設縮放",
+    "upgradingPlaceholder": "升級完成後就能搜尋",
+    "offPlaceholder": "螢幕記憶恢復後才能搜尋",
+    "offTitle": "螢幕文字搜尋暫時不能用",
     "textFallbackNotice": "截圖已按保留策略清理,以下為當時辨識的螢幕文字"
   },
   "settings": {
@@ -608,7 +611,13 @@
       "copy": "複製",
       "copied": "已複製",
       "chip": "螢幕記憶已停用",
-      "chipAria": "螢幕記憶已停用，查看原因"
+      "chipAria": "螢幕記憶已停用，查看原因",
+      "upgradingTitle": "正在升級螢幕記憶",
+      "upgradingSearch": "這個版本換了螢幕文字的儲存方式。升級完成後就能搜尋，通常只要幾秒鐘，你不用做任何事。",
+      "upgradingChat": "這個版本換了螢幕文字的儲存方式。升級完成後就能使用對話，通常只要幾秒鐘，你不用做任何事。",
+      "upgradingNote": "升級在背景進行，採集和其它統計不受影響。",
+      "offHint": "原因和解決辦法見頁面上方的提示。",
+      "showNotice": "查看原因和解決辦法"
     },
     "devicePicker": {
       "all": "所有裝置",
@@ -1957,6 +1966,7 @@
       "local": "本機 · {{model}}",
       "none": "未選擇模型"
     },
+    "offTitle": "對話暫時不能用",
     "localModelNoTools": "目前模型 {{model}} 不支援工具調用，回答可能不可靠，建議更換。",
     "backfill": {
       "pending": "有 {{count}} 張截圖尚未進入文字索引，對話可能查不到它們。",

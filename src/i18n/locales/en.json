@@ -103,6 +103,9 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "zoomReset": "Reset zoom",
+    "upgradingPlaceholder": "Search works when the upgrade is done",
+    "offPlaceholder": "Search works when screen memory is back",
+    "offTitle": "Screen text search does not work for now",
     "textFallbackNotice": "The screenshot was cleaned up per the retention policy; below is the screen text recognized at the time"
   },
   "settings": {
@@ -608,7 +611,13 @@
       "copy": "Copy",
       "copied": "Copied",
       "chip": "Screen memory off",
-      "chipAria": "Screen memory is off. Show why"
+      "chipAria": "Screen memory is off. Show why",
+      "upgradingTitle": "Upgrading screen memory",
+      "upgradingSearch": "This version stores screen text in a new way. Search works when the upgrade is done. It usually takes a few seconds, and you do not need to do anything.",
+      "upgradingChat": "This version stores screen text in a new way. Chat works when the upgrade is done. It usually takes a few seconds, and you do not need to do anything.",
+      "upgradingNote": "The upgrade runs in the background. Recording and other stats are not affected.",
+      "offHint": "The notice at the top of the page says why and what to do.",
+      "showNotice": "Show why and what to do"
     },
     "devicePicker": {
       "all": "All devices",
@@ -1962,6 +1971,7 @@
       "local": "Local · {{model}}",
       "none": "No model selected"
     },
+    "offTitle": "Chat does not work for now",
     "localModelNoTools": "The current model {{model}} does not declare tool-calling support; answers may be unreliable.",
     "backfill": {
       "pending": "{{count}} screenshots are not yet in the text index; chat may miss them.",

@@ -1,0 +1,141 @@
+/* What the search and chat pages show in place of their content while screen memory is upgrading
+   or off. */
+
+.card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(14px * var(--density));
+  padding: calc(16px * var(--density)) calc(18px * var(--density)) calc(18px * var(--density));
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+}
+
+.badge {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background: var(--status-info-soft);
+  color: var(--status-info-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spin {
+  animation: memorySpin 0.9s linear infinite;
+}
+
+@keyframes memorySpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  margin: 0;
+  font-size: calc(var(--font-size-body) * var(--font-scale));
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-strong);
+}
+
+.body {
+  margin: 0;
+  font-size: calc(var(--font-size-body-sm) * var(--font-scale));
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* A bar that keeps moving: the upgrade has no progress to show, only that it is running */
+.track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--status-info) 12%, transparent);
+}
+
+.bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 35%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, transparent, var(--status-info), transparent);
+  animation: memorySlide 1.6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+@keyframes memorySlide {
+  from {
+    left: -35%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+.note {
+  margin: calc(10px * var(--density)) 0 0;
+  font-size: calc(var(--font-size-caption) * var(--font-scale));
+  line-height: 1.6;
+  color: var(--text-faint);
+}
+
+.off {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(8px * var(--density));
+  padding-top: calc(36px * var(--density));
+  text-align: center;
+}
+
+.offIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--fill-default);
+  color: var(--text-faint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.offTitle {
+  margin: 0;
+  font-size: calc(var(--font-size-body) * var(--font-scale));
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-regular);
+}
+
+.offHint {
+  margin: 0;
+  font-size: calc(var(--font-size-body-sm) * var(--font-scale));
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin,
+  .bar {
+    animation: none;
+  }
+
+  .bar {
+    left: 0;
+    width: 100%;
+    opacity: 0.4;
+  }
+}

@@ -72,3 +72,24 @@ it("has the text for every failure in every language", () => {
     }
   }
 });
+
+// 搜索页和对话页在升级中、停用时的文案，六种语言都要有
+it("has the page text for upgrading and off in every language", () => {
+  const keys = [
+    "components.memoryStatus.upgradingTitle",
+    "components.memoryStatus.upgradingSearch",
+    "components.memoryStatus.upgradingChat",
+    "components.memoryStatus.upgradingNote",
+    "components.memoryStatus.offHint",
+    "components.memoryStatus.showNotice",
+    "search.upgradingPlaceholder",
+    "search.offPlaceholder",
+    "search.offTitle",
+    "chat.offTitle",
+  ];
+  for (const lng of Object.keys(LOCALES)) {
+    for (const key of keys) {
+      expect(i18n.exists(key, { lng }), `${lng} ${key}`).toBe(true);
+    }
+  }
+});
