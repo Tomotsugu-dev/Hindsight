@@ -1,9 +1,12 @@
+import type { LucideIcon } from "lucide-react";
 import styles from "./Donut.module.css";
 
 export interface DonutSegment {
   id: string;
   color: string;
   value: number;
+  /** Drawn at the start of the segment when the segment is long enough to hold it */
+  icon?: LucideIcon;
 }
 
 interface Props {
@@ -41,6 +44,9 @@ interface Props {
 // ============================================================================
 
 const PAD_ANGLE = 0.03; // 段与段之间的弧度间隔（~1.7°）
+
+/** Length (px) a segment must still show past its icon, or it reads as a dot */
+const ICON_MARGIN = 6;
 
 function polar(cx: number, cy: number, r: number, angle: number) {
   return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
@@ -163,6 +169,11 @@ export function Donut({
   const interactive = !!onClick || !!onHover;
   // 圆角半径 = 环厚一半（完全药片头），具体段会被自动夹紧
   const CORNER_RADIUS = thickness / 2;
+  // The icon sits in the round head at the start of its segment, as in the rings view. The
+  // limit is a length on the ring, so a larger donut fits icons on shorter segments
+  const iconSize = Math.round(thickness * 0.6);
+  const iconMinSpan = (thickness + ICON_MARGIN) / midR;
+  const headAngle = Math.asin(CORNER_RADIUS / midR);
 
   // 累计角度：从 12 点起顺时针；SVG 数学角 = 顺时针角 - π/2
   // startAngleOffset > 0 时整圈起点顺时针偏移（drill 视图保持父视图相对位置）
@@ -207,16 +218,31 @@ export function Donut({
         const d = buildArcPath(cx, cy, innerR, oR, a0, a1, CORNER_RADIUS);
         if (!d) return null;
 
+        const Icon = seg.icon && a1 - a0 >= iconMinSpan ? seg.icon : null;
+        const at = polar(cx, cy, midR, a0 + headAngle);
+
+        // Hover and dimming are on the group, so the icon dims with its segment and moving
+        // onto the icon does not leave the segment
         return (
-          <path
+          <g
             key={seg.id}
             className={`${styles.segment} ${dim ? styles.segmentDim : ""} ${interactive ? styles.segmentInteractive : ""}`}
-            d={d}
-            fill={seg.color}
             onMouseEnter={() => onHover?.(seg.id)}
             onMouseLeave={() => onHover?.(null)}
             onClick={() => onClick?.(seg.id)}
-          />
+          >
+            <path d={d} fill={seg.color} />
+            {Icon && (
+              <Icon
+                x={at.x - iconSize / 2}
+                y={at.y - iconSize / 2}
+                size={iconSize}
+                color="#fff"
+                strokeWidth={2.4}
+                aria-hidden
+              />
+            )}
+          </g>
         );
       })}
 
