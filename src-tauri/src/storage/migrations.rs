@@ -1536,8 +1536,8 @@ mod tests {
         (pool, updated_at)
     }
 
-    /// WCAG 2 的相对亮度。`hex` 是 `#rrggbb`。
-    fn luminance(hex: &str) -> f64 {
+    /// 线性 RGB，每个分量 0 到 1。`hex` 是 `#rrggbb`。
+    fn linear_rgb(hex: &str) -> [f64; 3] {
         let channel = |i: usize| {
             let v = f64::from(u8::from_str_radix(&hex[i..i + 2], 16).unwrap()) / 255.0;
             if v <= 0.04045 {
@@ -1546,7 +1546,13 @@ mod tests {
                 ((v + 0.055) / 1.055).powf(2.4)
             }
         };
-        0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5)
+        [channel(1), channel(3), channel(5)]
+    }
+
+    /// WCAG 2 的相对亮度。`hex` 是 `#rrggbb`。
+    fn luminance(hex: &str) -> f64 {
+        let [r, g, b] = linear_rgb(hex);
+        0.2126 * r + 0.7152 * g + 0.0722 * b
     }
 
     /// WCAG 2 的对比度，1 到 21，两个颜色谁前谁后都一样。
@@ -1574,6 +1580,92 @@ mod tests {
             for card in ["#ffffff", "#fbfbfd", "#16161a", "#1d1d23"] {
                 let ratio = contrast(color, card);
                 assert!(ratio >= 3.0, "{id} {color} on {card}: {ratio:.2}");
+            }
+        }
+    }
+
+    /// 正常视力和三种色盲：Machado、Oliveira、Fernandes 2009 年的矩阵，严重度 1.0，
+    /// 乘在线性 RGB 上。正常视力不变换。
+    const VISIONS: [(&str, Option<[[f64; 3]; 3]>); 4] = [
+        ("正常", None),
+        (
+            "红色盲",
+            Some([
+                [0.152286, 1.052583, -0.204868],
+                [0.114503, 0.786281, 0.099216],
+                [-0.003882, -0.048116, 1.051998],
+            ]),
+        ),
+        (
+            "绿色盲",
+            Some([
+                [0.367322, 0.860646, -0.227968],
+                [0.280085, 0.672501, 0.047413],
+                [-0.01182, 0.04294, 0.968881],
+            ]),
+        ),
+        (
+            "蓝色盲",
+            Some([
+                [1.255528, -0.076749, -0.178779],
+                [-0.078411, 0.930809, 0.147602],
+                [0.004733, 0.691367, 0.3039],
+            ]),
+        ),
+    ];
+
+    /// `hex` 在 `vision` 这种视觉下的 OKLab 坐标。
+    fn oklab(hex: &str, vision: Option<[[f64; 3]; 3]>) -> [f64; 3] {
+        let rgb = linear_rgb(hex);
+        let [r, g, b] = match vision {
+            None => rgb,
+            Some(m) => {
+                m.map(|row| (row[0] * rgb[0] + row[1] * rgb[1] + row[2] * rgb[2]).clamp(0.0, 1.0))
+            }
+        };
+        let l = (0.412_221_470_8 * r + 0.536_332_536_3 * g + 0.051_445_992_9 * b).cbrt();
+        let m = (0.211_903_498_2 * r + 0.680_699_545_1 * g + 0.107_396_956_6 * b).cbrt();
+        let s = (0.088_302_461_9 * r + 0.281_718_837_6 * g + 0.629_978_700_5 * b).cbrt();
+        [
+            0.210_454_255_3 * l + 0.793_617_785 * m - 0.004_072_046_8 * s,
+            1.977_998_495_1 * l - 2.428_592_205 * m + 0.450_593_709_9 * s,
+            0.025_904_037_1 * l + 0.782_771_766_2 * m - 0.808_675_766 * s,
+        ]
+    }
+
+    /// v50：全新安装后，在正常视力和三种色盲的模拟下，每两个分类、每两个大类的颜色在 OKLab
+    /// 里的距离都至少 0.05。0.02 左右是刚能看出差别；v50 以前的颜色，绿色盲下编程和浏览只差
+    /// 0.003。图表一次只按分类或只按大类上色，所以两组分开比。hidden 不出现在图表和图例里，不比。
+    #[tokio::test]
+    async fn default_colors_stay_apart_for_color_blindness() {
+        let pool = DbPool::open_in_memory().await.unwrap();
+        run(&pool).await.unwrap();
+        for table in [
+            "categories WHERE deleted_at IS NULL AND id != 'hidden'",
+            "super_categories WHERE deleted_at IS NULL",
+        ] {
+            let rows = text(
+                &pool,
+                &format!("SELECT group_concat(id || ' ' || color, ',') FROM {table}"),
+            )
+            .await;
+            let colors: Vec<(&str, &str)> = rows
+                .split(',')
+                .map(|row| row.split_once(' ').unwrap())
+                .collect();
+            for (name, vision) in VISIONS {
+                for (i, (a, color_a)) in colors.iter().enumerate() {
+                    for (b, color_b) in &colors[i + 1..] {
+                        let (p, q) = (oklab(color_a, vision), oklab(color_b, vision));
+                        let d = p
+                            .iter()
+                            .zip(q)
+                            .map(|(x, y)| (x - y).powi(2))
+                            .sum::<f64>()
+                            .sqrt();
+                        assert!(d >= 0.05, "{name}: {a} {color_a} / {b} {color_b}: {d:.3}");
+                    }
+                }
             }
         }
     }
