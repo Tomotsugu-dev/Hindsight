@@ -22,6 +22,7 @@
     "test:categories-browser": "node --test scripts/tests/category-app-picker.test.mjs",
     "test:tabs-browser": "node --test scripts/tests/tab-nav-pill.test.mjs",
     "test:weekly-duration-browser": "node --test scripts/tests/weekly-duration.test.mjs",
+    "test:pie-center-browser": "node --test scripts/tests/pie-center-text.test.mjs",
     "test:watch": "vitest",
     "preview": "vite preview",
     "build:demo": "vite build --config web/vite.config.ts",
