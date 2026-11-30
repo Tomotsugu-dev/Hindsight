@@ -7,6 +7,7 @@ import { resolveCategoryIcon } from "../../config/categoryIcons";
 import { useCategories } from "../../state/categories";
 import { useDurationFormatter } from "../../utils/duration";
 import { useWheelSteps } from "../../hooks/useWheelSteps";
+import { UNGROUPED_COLOR } from "../../lib/segments";
 import {
   fitSegments,
   offsetToShow,
@@ -45,8 +46,8 @@ interface Props {
   viewTransitionName?: string;
 }
 
-/** 「其他 N 个」那一圈的颜色：暖中性灰，跟「未归入大类」同色 */
-const OTHERS_COLOR = "#a8a29e";
+/** 「其他 N 个」那一圈的颜色：跟「未归入大类」同色 */
+const OTHERS_COLOR = UNGROUPED_COLOR;
 /** 外框细线的粗细：平时、所属大类亮起时 */
 const FRAME = 4;
 const FRAME_BOLD = 6;
