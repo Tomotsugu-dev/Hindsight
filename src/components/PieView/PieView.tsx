@@ -159,6 +159,7 @@ export function PieView({
                 id: s.id,
                 color: s.color,
                 value: s.minutes,
+                icon: resolveCategoryIcon(s.icon),
               }))}
               total={total}
               activeId={activeId}
