@@ -122,12 +122,12 @@ mod tests {
             serde_json::json!({
                 "id": "code",
                 "name": "编程",
-                "color": "#a78bfa",
+                "color": "#8b46d2",
                 "icon": "Code",
                 "superCategory": {
                     "id": "work",
                     "name": "工作",
-                    "color": "#8b5cf6",
+                    "color": "#9347c1",
                     "icon": "Briefcase",
                 },
             })
@@ -166,7 +166,7 @@ mod tests {
             serde_json::json!({
                 "id": "work",
                 "name": "工作",
-                "color": "#8b5cf6",
+                "color": "#9347c1",
                 "icon": "Briefcase",
             })
         );
