@@ -71,7 +71,7 @@ A theme starts from the colors of the Default theme. With `"mode": "dark"`, it s
 | Tooltips and dialogs | `--surface-tooltip`, `--text-on-tooltip`, `--surface-backdrop` (dims the page behind a dialog) |
 | Selected item in the sidebar | `--pill-bg`, `--pill-blur` (a `backdrop-filter` value), `--pill-shadow`, `--text-on-pill` |
 | Hover | `--hover-bg` |
-| Text | `--text-strong`, `--text-regular`, `--text-muted`, `--text-faint` |
+| Text | `--text-strong`, `--text-regular`, `--text-muted`, `--text-faint` (the same as `--text-muted` if the theme does not set it) |
 | Status | `--status-ok`, `--status-pending`, `--status-idle`, `--status-error`, `--status-info`, `--status-ok-soft`, `--status-error-soft`, `--status-pending-soft`, `--status-info-soft`, `--status-ok-strong`, `--status-error-strong`, `--status-pending-strong`, `--status-info-strong` (text on the soft backgrounds) |
 | Borders | `--border-subtle`, `--border-default`, `--border-strong`, `--border-dashed` (empty slots and add buttons), `--hairline-hi` (the thin light line on the top edge of cards and buttons) |
 | Gray fills | `--fill-subtle`, `--fill-default`, `--fill-strong` (tracks, inputs and gray buttons) |
@@ -91,6 +91,7 @@ A theme starts from the colors of the Default theme. With `"mode": "dark"`, it s
 - `--font-scale` and `--density` are numbers, and `1` is the default. Text sizes are multiplied by `--font-scale`, and spacing and control heights by `--density`. `1.1` makes the text 10% larger. `0.9` makes the layout tighter.
 - Give text sizes and control heights in px, for example `"--font-size-body": "14px"`. `--font-scale` and `--density` still apply to them.
 - Set `--color-accent-soft` together with `--color-accent`. The light accent background does not change by itself.
+- Keep every text color at least 4.5:1 against the backgrounds it is on, so that people with low vision can read it. A test checks this for the built-in themes, but not for your theme.
 - A value can have at most 300 characters. It cannot be only spaces, and it cannot have `;`, `{`, `}` or control characters.
 - A variable that is not on this list has no effect. The theme still works, and its card in Settings lists the variables that had no effect.
 

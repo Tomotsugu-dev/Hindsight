@@ -18,7 +18,8 @@
   /* Accent background under white text, such as primary buttons. Dark mode makes it darker,
      because its accent is light. */
   --accent-fill: var(--color-accent);
-  --accent-fill-hover: color-mix(in oklab, var(--accent-fill) 88%, white);
+  /* Darker, because white text on a lighter accent is below 4.5:1 */
+  --accent-fill-hover: color-mix(in oklab, var(--accent-fill) 88%, black);
   /* Text and icons on --accent-fill and on the status colors */
   --text-on-accent: #ffffff;
 
@@ -52,7 +53,11 @@
   --text-strong: #1d1c25;
   --text-regular: #2e2c3a;
   --text-muted: #6b6680;
-  --text-faint: #9a96aa;
+  /* Text people must read, so it meets 4.5:1 like muted text. Muted text is already near that
+     limit, so the two are the same color. */
+  --text-faint: var(--text-muted);
+  /* Text of disabled controls and decorations. It does not need 4.5:1. */
+  --text-disabled: #9a96aa;
   --text-on-pill: #1d1c25;
 
   /* —— Status colors （字色） —— */
@@ -67,9 +72,9 @@
   --status-pending-soft: rgba(245, 158, 11, 0.12);
   /* Status colors for text, such as on the soft backgrounds: darker than the base colors here,
      lighter in dark mode, so the text stands out from the page in both */
-  --status-ok-strong: #16a34a;
-  --status-error-strong: #dc2626;
-  --status-pending-strong: #b45309;
+  --status-ok-strong: #027833;
+  --status-error-strong: #cf0f19;
+  --status-pending-strong: #aa4c01;
   /* Information: neither good nor bad, such as a note or a step in progress */
   --status-info: #3b82f6;
   --status-info-strong: #1d4ed8;
@@ -302,9 +307,9 @@
   --hover-bg: #eeedf2;
   --text-strong: #272631;
   --text-regular: #393844;
-  --text-muted: #71707e;
-  --text-faint: #7b7989;
-  --text-on-pill: #7560c8;
+  --text-muted: #696876;
+  --text-disabled: #7b7989;
+  --text-on-pill: #6f59c1;
 
   --border-subtle: #f0eff4;
   --border-default: #eae9ef;
@@ -318,6 +323,8 @@
   --color-accent: #8b7bf0;
   --color-accent-soft: rgba(139, 123, 240, 0.18);
   --accent-fill: color-mix(in oklab, var(--color-accent) 78%, black);
+  /* The dark accent fill is dark already, so hover makes it lighter */
+  --accent-fill-hover: color-mix(in oklab, var(--accent-fill) 88%, white);
 
   /* 侧栏低调深色渐变（顶部略亮），不喧宾夺主 */
   --sidebar-gradient: linear-gradient(180deg, #1b1b21 0%, #141418 100%);
@@ -376,7 +383,7 @@
   --text-strong: #dadae1;
   --text-regular: #c6c6d0;
   --text-muted: #9b9ba6;
-  --text-faint: #6c6c78;
+  --text-disabled: #6c6c78;
   --text-on-pill: #f2f2f5;
 
   /* 状态 chip 背景在深色下需要更高透明度才够可见 */
