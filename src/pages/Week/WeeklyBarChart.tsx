@@ -14,6 +14,8 @@ interface WeeklyBarChartProps {
   onIndexClick?: (index: number) => void;
   /** Colors the bars by category or by super category. */
   level?: BarLevel;
+  /** The legend entry under the mouse: its parts keep their color and the other parts fade. */
+  highlightedId?: string | null;
 }
 
 // 周几标签的资源 key（按周一到周日顺序）
@@ -32,6 +34,7 @@ export function WeeklyBarChart({
   selectedIndex = null,
   onIndexClick,
   level = "cats",
+  highlightedId = null,
 }: WeeklyBarChartProps) {
   const { t } = useTranslation();
   const { categories } = useCategories();
@@ -98,6 +101,9 @@ export function WeeklyBarChart({
                         background: part.color,
                       }}
                       title={part.title}
+                      data-faded={
+                        (highlightedId !== null && part.id !== highlightedId) || undefined
+                      }
                     />
                   ))}
                 </div>

@@ -110,6 +110,17 @@
   box-shadow: inset 0 1px 0 var(--segment-seam);
 }
 
+/* The mouse is on a legend entry of another category. */
+.segment[data-faded="true"] {
+  opacity: 0.2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .segment {
+    transition: opacity 120ms ease;
+  }
+}
+
 .xAxis {
   position: relative;
   margin-left: calc(40px * var(--font-scale));

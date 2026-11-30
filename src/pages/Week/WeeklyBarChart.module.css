@@ -106,6 +106,17 @@
   box-shadow: inset 1px 0 0 var(--segment-seam);
 }
 
+/* The mouse is on a legend entry of another category. */
+.segment[data-faded="true"] {
+  opacity: 0.2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .segment {
+    transition: opacity 120ms ease;
+  }
+}
+
 /* Keep localized durations on one line while scaling the column with the text. */
 .total {
   flex-shrink: 0;
