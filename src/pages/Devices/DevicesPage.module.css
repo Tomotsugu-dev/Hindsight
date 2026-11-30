@@ -227,7 +227,7 @@
 }
 
 .syncDotPaused {
-  background: var(--text-faint);
+  background: var(--text-disabled);
   box-shadow: none;
 }
 
@@ -781,7 +781,7 @@
 }
 
 .dotSep {
-  color: var(--text-faint);
+  color: var(--text-disabled);
 }
 
 .deviceActions {
