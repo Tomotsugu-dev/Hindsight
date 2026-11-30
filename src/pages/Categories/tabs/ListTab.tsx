@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { Button } from "../../../components/Button/Button";
 import { useCategories } from "../../../state/categories";
 import { useSuperCategories } from "../../../state/superCategories";
-import { CATEGORY_PALETTE, ICON_NAMES } from "../../../config/categoryIcons";
+import { CATEGORY_COLORS, ICON_NAMES } from "../../../config/categoryIcons";
 import { SuperCategoriesTable } from "../SuperCategoriesTable";
 import styles from "../Categories.module.css";
 
@@ -14,9 +14,9 @@ const SUPER_ICONS = ["Folder", "Briefcase", "Gamepad2", "BookOpen", "Coffee"];
 function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
-/** 给「新分类」按钮挑个不撞色板首位的颜色（避免连续新建同色） */
+/** A random color for a new category or super-category, never a gray. */
 function pickCategoryColor() {
-  return pickRandom(CATEGORY_PALETTE.slice(0, CATEGORY_PALETTE.length - 2)); // 排除最后两个灰色
+  return pickRandom(CATEGORY_COLORS);
 }
 
 /**
