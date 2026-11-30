@@ -16,7 +16,7 @@ export function barMinutes(segments: CategoryTime[]): number {
 /** Id of the Ungrouped bucket, which holds categories that are in no super category. */
 export const UNGROUPED_ID = "__orphan__";
 /** Color of the Ungrouped bucket: a warm gray. */
-export const UNGROUPED_COLOR = "#a8a29e";
+export const UNGROUPED_COLOR = "#857f79";
 
 /** Returns the id of the super category that a category is in, or {@link UNGROUPED_ID}.
  *

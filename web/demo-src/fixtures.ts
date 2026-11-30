@@ -38,7 +38,7 @@ export const mockCategories: Category[] = [
   {
     id: "code",
     name: "编程",
-    color: "#a78bfa",
+    color: "#8b46d2",
     icon: "Code",
     builtin: false,
     apps: ["Code.exe", "cursor.exe", "WindowsTerminal.exe", "RustRover.exe"],
@@ -47,7 +47,7 @@ export const mockCategories: Category[] = [
   {
     id: "office",
     name: "办公",
-    color: "#0ea5e9",
+    color: "#8e68d2",
     icon: "Briefcase",
     builtin: false,
     apps: ["Obsidian.exe", "Notion.exe"],
@@ -56,7 +56,7 @@ export const mockCategories: Category[] = [
   {
     id: "workchat",
     name: "工作沟通",
-    color: "#14b8a6",
+    color: "#ba77c7",
     icon: "MessageCircle",
     builtin: false,
     apps: ["Teams.exe"],
@@ -65,7 +65,7 @@ export const mockCategories: Category[] = [
   {
     id: "browse",
     name: "浏览",
-    color: "#60a5fa",
+    color: "#4d7dfa",
     icon: "Globe",
     builtin: false,
     apps: ["chrome.exe", "firefox.exe", "msedge.exe"],
@@ -74,7 +74,7 @@ export const mockCategories: Category[] = [
   {
     id: "talk",
     name: "社交",
-    color: "#34d399",
+    color: "#2fa534",
     icon: "MessageCircle",
     builtin: false,
     apps: ["Telegram.exe", "Discord.exe", "WeChat.exe"],
@@ -83,7 +83,7 @@ export const mockCategories: Category[] = [
   {
     id: "video",
     name: "影音",
-    color: "#a855f7",
+    color: "#b3609f",
     icon: "Film",
     builtin: false,
     apps: ["Spotify.exe"],
@@ -92,7 +92,7 @@ export const mockCategories: Category[] = [
   {
     id: "game",
     name: "游戏",
-    color: "#fb7185",
+    color: "#b135a7",
     icon: "Gamepad2",
     builtin: false,
     apps: ["Steam.exe"],
@@ -101,7 +101,7 @@ export const mockCategories: Category[] = [
   {
     id: "other",
     name: "其他",
-    color: "#94a3b8",
+    color: "#918f88",
     icon: "MoreHorizontal",
     builtin: false,
     apps: ["explorer.exe", "SystemSettings.exe"],
@@ -111,10 +111,10 @@ export const mockCategories: Category[] = [
 
 // 跟 Rust migration v29 / v31 / v32 / v33 seed 出来的默认大类一致
 export const mockSuperCategories: SuperCategory[] = [
-  { id: "work", name: "工作", color: "#8b5cf6", icon: "Briefcase", sortOrder: 0 },
-  { id: "play", name: "娱乐", color: "#ec4899", icon: "Sparkles", sortOrder: 1 },
-  { id: "social", name: "社交", color: "#34d399", icon: "MessageCircle", sortOrder: 2 },
-  { id: "browse", name: "浏览", color: "#60a5fa", icon: "Globe", sortOrder: 3 },
+  { id: "work", name: "工作", color: "#9347c1", icon: "Briefcase", sortOrder: 0 },
+  { id: "play", name: "娱乐", color: "#d45abb", icon: "Sparkles", sortOrder: 1 },
+  { id: "social", name: "社交", color: "#2fa534", icon: "MessageCircle", sortOrder: 2 },
+  { id: "browse", name: "浏览", color: "#4d7dfa", icon: "Globe", sortOrder: 3 },
 ];
 
 // ────────────────────────────────────────────

@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { AppUsage, Category, SuperCategory } from "../api/hindsight";
-import { UNGROUPED_ID, barMinutes, legendItems, rankByLevel, segmentsBySuper } from "./segments";
+import { contrastRatio, relativeLuminance } from "./iconContrast";
+import {
+  UNGROUPED_COLOR,
+  UNGROUPED_ID,
+  barMinutes,
+  legendItems,
+  rankByLevel,
+  segmentsBySuper,
+} from "./segments";
 
 describe("barMinutes", () => {
   // 三个分类各 40 秒：先加秒数再取整是 2 分钟；各段先取整再相加会变成 3 分钟，
@@ -189,5 +197,22 @@ describe("rankByLevel", () => {
   it("大类档：同一个应用在一个大类的几个小类里都有时间，只列一次，按合计时长排", () => {
     const ranks = rankByLevel("supers", SOURCES, APPS, CATS, SUPERS);
     expect(ranks.get("work")?.iconProcesses).toEqual(["vscode.exe", "chrome.exe"]);
+  });
+});
+
+describe("UNGROUPED_COLOR", () => {
+  const luminance = (hex: string) =>
+    relativeLuminance(
+      parseInt(hex.slice(1, 3), 16),
+      parseInt(hex.slice(3, 5), 16),
+      parseInt(hex.slice(5, 7), 16),
+    );
+
+  // 跟默认分类颜色同一个标准：白色图标画在它上面，也要看得清。
+  // #fbfbfd、#1d1d23 是浅色、深色主题下图表卡片的底色
+  it("对四种卡片底色 #ffffff、#fbfbfd、#16161a、#1d1d23 都至少 3:1", () => {
+    for (const card of ["#ffffff", "#fbfbfd", "#16161a", "#1d1d23"]) {
+      expect(contrastRatio(luminance(UNGROUPED_COLOR), luminance(card))).toBeGreaterThanOrEqual(3);
+    }
   });
 });

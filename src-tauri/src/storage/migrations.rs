@@ -1092,6 +1092,29 @@ const UI_STATE_TABLE_SQL: &str = r#"
     );
 "#;
 
+/// v50: Replaces the default colors of the built-in categories and super-categories. Each new
+/// color has a contrast of at least 3:1 on every card color, in the light and dark themes.
+///
+/// Colors that the user changed stay. `updated_at` does not change, and nothing goes to the
+/// outbox: the migration on each device changes its own colors.
+const DEFAULT_COLORS_SQL: &str = r#"
+    UPDATE super_categories SET color = '#9347c1' WHERE id = 'work'   AND color = '#8b5cf6';
+    UPDATE super_categories SET color = '#d45abb' WHERE id = 'play'   AND color = '#ec4899';
+    UPDATE super_categories SET color = '#2fa534' WHERE id = 'social' AND color = '#34d399';
+    UPDATE super_categories SET color = '#4d7dfa' WHERE id = 'browse' AND color = '#60a5fa';
+
+    UPDATE categories SET color = '#8b46d2' WHERE id = 'code'     AND color = '#a78bfa';
+    UPDATE categories SET color = '#8e68d2' WHERE id = 'office'   AND color = '#0ea5e9';
+    UPDATE categories SET color = '#ba77c7' WHERE id = 'workchat' AND color = '#14b8a6';
+    UPDATE categories SET color = '#b135a7' WHERE id = 'game'     AND color = '#fb7185';
+    UPDATE categories SET color = '#b3609f' WHERE id = 'video'    AND color = '#a855f7';
+    UPDATE categories SET color = '#2fa534' WHERE id = 'talk'     AND color = '#34d399';
+    UPDATE categories SET color = '#4d7dfa' WHERE id = 'browse'   AND color = '#60a5fa';
+    UPDATE categories SET color = '#ba4c02' WHERE id = 'design'   AND color = '#fbbf24';
+    UPDATE categories SET color = '#918f88' WHERE id = 'other'    AND color = '#94a3b8';
+    UPDATE categories SET color = '#5f6c74' WHERE id = 'private'  AND color = '#475569';
+"#;
+
 /// The main database layout version that this code knows: see
 /// [`crate::storage::downgrade_guard`]. The main database has had no layout change that older
 /// versions cannot read, so it is 0.
@@ -1102,7 +1125,7 @@ pub const LAYOUT_VERSION: i64 = 0;
 pub async fn run(pool: &DbPool) -> Result<()> {
     // v1..v10 是 MIGRATIONS 静态数组，v11+ 平台/运行时拼装放 extras。
     // 顺序就是版本顺序（idx + static_count + 1 = version）。
-    let extras: [&'static str; 39] = [
+    let extras: [&'static str; 40] = [
         CROSS_OS_CLEANUP_SQL,                  // v11
         V12_PLACEHOLDER,                       // v12（occupied，no-op）
         BACKFILL_OUTBOX_SQL,                   // v13
@@ -1142,6 +1165,7 @@ pub async fn run(pool: &DbPool) -> Result<()> {
         PRIVATE_CATEGORY_SQL,                  // v47
         CATEGORY_ICONS_SQL,                    // v48
         UI_STATE_TABLE_SQL,                    // v49
+        DEFAULT_COLORS_SQL,                    // v50
     ];
     pool.0
         .call(move |conn| {
@@ -1444,6 +1468,143 @@ mod tests {
         );
     }
 
+    /// v50 以前的默认颜色：表、id、颜色。
+    const OLD_COLORS: &[(&str, &str, &str)] = &[
+        ("super_categories", "work", "#8b5cf6"),
+        ("super_categories", "play", "#ec4899"),
+        ("super_categories", "social", "#34d399"),
+        ("super_categories", "browse", "#60a5fa"),
+        ("categories", "code", "#a78bfa"),
+        ("categories", "office", "#0ea5e9"),
+        ("categories", "workchat", "#14b8a6"),
+        ("categories", "game", "#fb7185"),
+        ("categories", "video", "#a855f7"),
+        ("categories", "talk", "#34d399"),
+        ("categories", "browse", "#60a5fa"),
+        ("categories", "design", "#fbbf24"),
+        ("categories", "other", "#94a3b8"),
+        ("categories", "private", "#475569"),
+    ];
+
+    /// v50 的默认颜色，顺序跟 OLD_COLORS 一样。
+    const NEW_COLORS: &[(&str, &str, &str)] = &[
+        ("super_categories", "work", "#9347c1"),
+        ("super_categories", "play", "#d45abb"),
+        ("super_categories", "social", "#2fa534"),
+        ("super_categories", "browse", "#4d7dfa"),
+        ("categories", "code", "#8b46d2"),
+        ("categories", "office", "#8e68d2"),
+        ("categories", "workchat", "#ba77c7"),
+        ("categories", "game", "#b135a7"),
+        ("categories", "video", "#b3609f"),
+        ("categories", "talk", "#2fa534"),
+        ("categories", "browse", "#4d7dfa"),
+        ("categories", "design", "#ba4c02"),
+        ("categories", "other", "#918f88"),
+        ("categories", "private", "#5f6c74"),
+    ];
+
+    /// 两张表每一行的 `updated_at`，按表和 id 排好拼成一串。
+    const ALL_UPDATED_AT: &str = "SELECT group_concat(u, ' | ') FROM (
+        SELECT 'c:' || id || '=' || updated_at AS u FROM categories
+        UNION ALL SELECT 's:' || id || '=' || updated_at FROM super_categories
+        ORDER BY u)";
+
+    async fn color_of(pool: &DbPool, table: &str, id: &str) -> String {
+        text(
+            pool,
+            &format!("SELECT color FROM {table} WHERE id = '{id}'"),
+        )
+        .await
+    }
+
+    /// 全新安装以后，把库退回 v49、默认分类还是旧颜色的样子，再把 `changed` 里的行改成
+    /// 用户自己选的颜色，然后升级一次。也返回升级前每一行的 `updated_at`。
+    async fn upgraded_from_v49(changed: &[(&str, &str, &str)]) -> (DbPool, String) {
+        let pool = DbPool::open_in_memory().await.unwrap();
+        run(&pool).await.unwrap();
+        let mut sql = String::new();
+        for (table, id, color) in OLD_COLORS.iter().chain(changed) {
+            sql.push_str(&format!(
+                "UPDATE {table} SET color = '{color}' WHERE id = '{id}';\n"
+            ));
+        }
+        sql.push_str("DELETE FROM schema_version WHERE version > 49;");
+        exec(&pool, &sql).await;
+        let updated_at = text(&pool, ALL_UPDATED_AT).await;
+        run(&pool).await.unwrap();
+        (pool, updated_at)
+    }
+
+    /// WCAG 2 的相对亮度。`hex` 是 `#rrggbb`。
+    fn luminance(hex: &str) -> f64 {
+        let channel = |i: usize| {
+            let v = f64::from(u8::from_str_radix(&hex[i..i + 2], 16).unwrap()) / 255.0;
+            if v <= 0.04045 {
+                v / 12.92
+            } else {
+                ((v + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5)
+    }
+
+    /// WCAG 2 的对比度，1 到 21，两个颜色谁前谁后都一样。
+    fn contrast(a: &str, b: &str) -> f64 {
+        let (a, b) = (luminance(a), luminance(b));
+        (a.max(b) + 0.05) / (a.min(b) + 0.05)
+    }
+
+    /// v50：全新安装后，每个分类和大类的颜色对四种卡片底色都至少 3:1：浅色卡片 #ffffff、
+    /// 浅色图表卡片 #fbfbfd、深色卡片 #16161a、深色图表卡片 #1d1d23。分类的白色图标画在
+    /// 这个颜色上，对比度跟对 #ffffff 的一样，所以也一起满足。
+    #[tokio::test]
+    async fn default_colors_pass_three_to_one_on_every_card() {
+        let pool = DbPool::open_in_memory().await.unwrap();
+        run(&pool).await.unwrap();
+        let rows = text(
+            &pool,
+            "SELECT group_concat(id || ' ' || color, ',') FROM (
+                SELECT id, color FROM categories WHERE deleted_at IS NULL
+                UNION ALL SELECT id, color FROM super_categories WHERE deleted_at IS NULL)",
+        )
+        .await;
+        for row in rows.split(',') {
+            let (id, color) = row.split_once(' ').unwrap();
+            for card in ["#ffffff", "#fbfbfd", "#16161a", "#1d1d23"] {
+                let ratio = contrast(color, card);
+                assert!(ratio >= 3.0, "{id} {color} on {card}: {ratio:.2}");
+            }
+        }
+    }
+
+    /// v50：还是旧默认颜色的分类和大类换成新颜色；全新安装也一样；updated_at 不变。
+    #[tokio::test]
+    async fn default_colors_change() {
+        let fresh = DbPool::open_in_memory().await.unwrap();
+        run(&fresh).await.unwrap();
+        let (upgraded, updated_at) = upgraded_from_v49(&[]).await;
+        for pool in [&fresh, &upgraded] {
+            for (table, id, color) in NEW_COLORS {
+                assert_eq!(color_of(pool, table, id).await, *color, "{table} {id}");
+            }
+        }
+        assert_eq!(text(&upgraded, ALL_UPDATED_AT).await, updated_at);
+    }
+
+    /// v50：用户自己选过的颜色不动；同一个库里没改过的照样换。
+    #[tokio::test]
+    async fn changed_colors_stay() {
+        let (pool, _) = upgraded_from_v49(&[
+            ("categories", "code", "#123456"),
+            ("super_categories", "work", "#654321"),
+        ])
+        .await;
+        assert_eq!(color_of(&pool, "categories", "code").await, "#123456");
+        assert_eq!(color_of(&pool, "super_categories", "work").await, "#654321");
+        assert_eq!(color_of(&pool, "categories", "office").await, "#8e68d2");
+    }
+
     /// 空库全量跑:35 个版本齐、关键表齐、ALTER 链条的关键列在、种子数据就位。
     /// 任何一条迁移悄悄失效(表名打错/顺序错),这里第一时间红。
     #[tokio::test]
@@ -1453,7 +1614,7 @@ mod tests {
 
         assert_eq!(
             count(&pool, "SELECT COUNT(*) FROM schema_version").await,
-            49
+            50
         );
 
         let tables = table_names(&pool).await;
@@ -1827,7 +1988,7 @@ mod tests {
         run(&pool).await.unwrap();
         assert_eq!(
             count(&pool, "SELECT COUNT(*) FROM schema_version").await,
-            49
+            50
         );
         assert_eq!(
             count(&pool, "SELECT COUNT(*) FROM categories WHERE id = 'code'").await,
@@ -1896,7 +2057,7 @@ mod tests {
 
         assert_eq!(
             count(&pool, "SELECT COUNT(*) FROM schema_version").await,
-            49
+            50
         );
         // 正常数据完好,且被 v26 回填了 remote_id
         assert_eq!(
