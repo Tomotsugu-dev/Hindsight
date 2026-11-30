@@ -12,7 +12,9 @@
   padding: calc(4px * var(--density)) 0;
 }
 
-/* 默认（参与分析）：实色彩色，白字。视觉上"它在工作中" */
+/* Seen by the AI: a light tint of the category color (--chip-color) with dark text. The tint is
+   mixed with the card color, so the text is easy to read for any category color, in light and
+   dark mode. White text on the category color itself can be below 4.5:1. */
 .chip {
   position: relative;
   display: inline-flex;
@@ -20,12 +22,13 @@
   gap: calc(6px * var(--density));
   height: calc(28px * var(--density));
   padding: 0 calc(12px * var(--density));
-  border: 1px solid transparent;
+  border: 1px solid color-mix(in oklab, var(--chip-color) 45%, transparent);
   border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--chip-color) 16%, var(--surface-card));
   font-size: calc(var(--font-size-body-sm) * var(--font-scale));
   font-weight: var(--font-weight-medium);
   letter-spacing: -0.005em;
-  color: var(--text-on-color);
+  color: var(--text-strong);
   cursor: pointer;
   box-shadow: 0 1px 3px rgba(var(--shadow-rgb), calc(0.08 * var(--shadow-strength)));
   transition:
@@ -35,8 +38,13 @@
     box-shadow 200ms ease-out;
 }
 
+.chip > svg {
+  color: var(--chip-color);
+}
+
 .chip:hover {
   transform: translateY(-1px);
+  background: color-mix(in oklab, var(--chip-color) 24%, var(--surface-card));
   box-shadow: 0 3px 8px rgba(var(--shadow-rgb), calc(0.12 * var(--shadow-strength)));
 }
 
@@ -49,18 +57,21 @@
   pointer-events: none;
 }
 
-/* 已排除（不分析）：灰色空心 + 图标换 EyeOff + 名字划线
-   "AI 看不到这个分类"——三个信号叠加但都很轻，不堆装饰 */
+/* Not seen by the AI: gray outline, the EyeOff icon and a line through the name */
 .excluded {
-  background: transparent !important;
-  border-color: color-mix(in oklab, var(--text-muted) 30%, transparent) !important;
+  background: transparent;
+  border-color: color-mix(in oklab, var(--text-muted) 30%, transparent);
   color: var(--text-muted);
   box-shadow: none;
 }
 
+.excluded > svg {
+  color: inherit;
+}
+
 .excluded:hover {
-  background: var(--fill-subtle) !important;
-  border-color: color-mix(in oklab, var(--text-muted) 50%, transparent) !important;
+  background: var(--fill-subtle);
+  border-color: color-mix(in oklab, var(--text-muted) 50%, transparent);
   color: var(--text-strong);
 }
 
