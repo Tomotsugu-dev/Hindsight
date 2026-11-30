@@ -23,6 +23,8 @@ interface HourlyChartProps {
   onHourClick?: (hour: number) => void;
   /** Colors the bars by category or by super category. */
   level?: BarLevel;
+  /** The legend entry under the mouse: its parts keep their color and the other parts fade. */
+  highlightedId?: string | null;
 }
 
 /** X 轴标签 */
@@ -38,6 +40,7 @@ export function HourlyChart({
   selectedHour = null,
   onHourClick,
   level = "cats",
+  highlightedId = null,
 }: HourlyChartProps) {
   const { t } = useTranslation();
   const toParts = useBarParts(level);
@@ -100,6 +103,7 @@ export function HourlyChart({
                 t={t}
                 selected={selectedHour === slot.hour}
                 dimmed={selectedHour !== null && selectedHour !== slot.hour}
+                highlightedId={highlightedId}
                 onClick={onHourClick}
               />
             ))}
@@ -126,6 +130,7 @@ function HourBar({
   t,
   selected,
   dimmed,
+  highlightedId,
   onClick,
 }: {
   slot: HourSlot;
@@ -134,6 +139,7 @@ function HourBar({
   t: (key: string, options?: Record<string, unknown>) => string;
   selected: boolean;
   dimmed: boolean;
+  highlightedId: string | null;
   onClick?: (hour: number) => void;
 }) {
   const total = barMinutes(slot.segments);
@@ -171,6 +177,8 @@ function HourBar({
                 height: `${(part.secs / totalSecs) * 100}%`,
                 background: part.color,
               }}
+              title={part.title}
+              data-faded={(highlightedId !== null && part.id !== highlightedId) || undefined}
             />
           ))}
       </div>

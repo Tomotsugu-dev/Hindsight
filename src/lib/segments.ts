@@ -102,6 +102,12 @@ export function rankByLevel(
   return ranks;
 }
 
+/** The tooltip of one part of a bar: the category name and the time, or only the time when the
+ *  name is empty. */
+export function partTitle(name: string, duration: string): string {
+  return name ? `${name} · ${duration}` : duration;
+}
+
 /** One entry in the legend under a bar chart. */
 export interface LegendItem {
   id: string;

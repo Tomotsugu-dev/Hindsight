@@ -134,6 +134,8 @@ export default function MonthPage() {
   const [selectedApp, setSelectedApp] = useState<AppDetailTarget | null>(null);
   // 鼠标停在哪个应用上（占比视图下圆环和统计卡片突出它）
   const [hoverAppId, setHoverAppId] = useState<string | null>(null);
+  // The legend entry under the mouse: the bars fade every other category
+  const [legendHighlight, setLegendHighlight] = useState<string | null>(null);
   useEffect(() => {
     setSelectedIndex(null);
     setSelectedApp(null);
@@ -285,7 +287,11 @@ export default function MonthPage() {
         }
         footer={
           view === "bars" ? (
-            <PeriodLegend level={barLevel} onLevelChange={(l) => setBarLevel("month", l)} />
+            <PeriodLegend
+              level={barLevel}
+              onLevelChange={(l) => setBarLevel("month", l)}
+              onHighlight={setLegendHighlight}
+            />
           ) : null
         }
         slides={
@@ -304,6 +310,7 @@ export default function MonthPage() {
                   selectedIndex={selectedIndex}
                   onIndexClick={handleDayClick}
                   level={barLevel}
+                  highlightedId={legendHighlight}
                 />,
                 <DailyBarChart
                   key="next"

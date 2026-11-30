@@ -14,6 +14,8 @@ interface WeeklyBarChartProps {
   onIndexClick?: (index: number) => void;
   /** Colors the bars by category or by super category. */
   level?: BarLevel;
+  /** The legend entry under the mouse: its parts keep their color and the other parts fade. */
+  highlightedId?: string | null;
 }
 
 // 周几标签的资源 key（按周一到周日顺序）
@@ -32,6 +34,7 @@ export function WeeklyBarChart({
   selectedIndex = null,
   onIndexClick,
   level = "cats",
+  highlightedId = null,
 }: WeeklyBarChartProps) {
   const { t } = useTranslation();
   const { categories } = useCategories();
@@ -89,20 +92,20 @@ export function WeeklyBarChart({
             <div className={styles.track}>
               {total > 0 && (
                 <div className={styles.bar} style={{ width: `${widthPct}%` }}>
-                  {toParts(sortSegments(day.segments)).map((part) => {
-                    const minutes = fmtTotal(Math.round(part.secs / 60));
-                    return (
-                      <div
-                        key={part.id}
-                        className={styles.segment}
-                        style={{
-                          width: `${(part.secs / totalSecs) * 100}%`,
-                          background: part.color,
-                        }}
-                        title={part.name ? `${part.name} ·${minutes}` : minutes}
-                      />
-                    );
-                  })}
+                  {toParts(sortSegments(day.segments)).map((part) => (
+                    <div
+                      key={part.id}
+                      className={styles.segment}
+                      style={{
+                        width: `${(part.secs / totalSecs) * 100}%`,
+                        background: part.color,
+                      }}
+                      title={part.title}
+                      data-faded={
+                        (highlightedId !== null && part.id !== highlightedId) || undefined
+                      }
+                    />
+                  ))}
                 </div>
               )}
             </div>

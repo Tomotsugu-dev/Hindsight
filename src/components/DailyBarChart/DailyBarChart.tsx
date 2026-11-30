@@ -17,6 +17,8 @@ interface DailyBarChartProps {
   onIndexClick?: (index: number) => void;
   /** Colors the bars by category or by super category. */
   level?: BarLevel;
+  /** The legend entry under the mouse: its parts keep their color and the other parts fade. */
+  highlightedId?: string | null;
 }
 
 /** 把 max 向上对齐到合理的整时刻度 */
@@ -35,6 +37,7 @@ export function DailyBarChart({
   selectedIndex = null,
   onIndexClick,
   level = "cats",
+  highlightedId = null,
 }: DailyBarChartProps) {
   const { t } = useTranslation();
   const toParts = useBarParts(level);
@@ -115,6 +118,10 @@ export function DailyBarChart({
                             height: `${(part.secs / totalSecs) * 100}%`,
                             background: part.color,
                           }}
+                          title={part.title}
+                          data-faded={
+                            (highlightedId !== null && part.id !== highlightedId) || undefined
+                          }
                         />
                       ))}
                   </div>
