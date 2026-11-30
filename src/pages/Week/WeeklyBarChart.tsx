@@ -89,20 +89,17 @@ export function WeeklyBarChart({
             <div className={styles.track}>
               {total > 0 && (
                 <div className={styles.bar} style={{ width: `${widthPct}%` }}>
-                  {toParts(sortSegments(day.segments)).map((part) => {
-                    const minutes = fmtTotal(Math.round(part.secs / 60));
-                    return (
-                      <div
-                        key={part.id}
-                        className={styles.segment}
-                        style={{
-                          width: `${(part.secs / totalSecs) * 100}%`,
-                          background: part.color,
-                        }}
-                        title={part.name ? `${part.name} ·${minutes}` : minutes}
-                      />
-                    );
-                  })}
+                  {toParts(sortSegments(day.segments)).map((part) => (
+                    <div
+                      key={part.id}
+                      className={styles.segment}
+                      style={{
+                        width: `${(part.secs / totalSecs) * 100}%`,
+                        background: part.color,
+                      }}
+                      title={part.title}
+                    />
+                  ))}
                 </div>
               )}
             </div>

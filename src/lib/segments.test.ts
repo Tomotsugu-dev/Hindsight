@@ -6,6 +6,7 @@ import {
   UNGROUPED_ID,
   barMinutes,
   legendItems,
+  partTitle,
   rankByLevel,
   segmentsBySuper,
 } from "./segments";
@@ -197,6 +198,18 @@ describe("rankByLevel", () => {
   it("大类档：同一个应用在一个大类的几个小类里都有时间，只列一次，按合计时长排", () => {
     const ranks = rankByLevel("supers", SOURCES, APPS, CATS, SUPERS);
     expect(ranks.get("work")?.iconProcesses).toEqual(["vscode.exe", "chrome.exe"]);
+  });
+});
+
+// 鼠标停在柱子的一段上显示的提示，日、周、月三个图都用它
+describe("partTitle", () => {
+  it("分类名和时长之间是「 · 」，圆点两边都有空格", () => {
+    expect(partTitle("编程", "1 小时 12 分")).toBe("编程 · 1 小时 12 分");
+  });
+
+  // 分类刚删、列表还没刷新时找不到名字
+  it("没有分类名时只显示时长", () => {
+    expect(partTitle("", "5 分")).toBe("5 分");
   });
 });
 

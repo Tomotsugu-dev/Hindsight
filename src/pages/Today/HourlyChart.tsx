@@ -171,6 +171,7 @@ function HourBar({
                 height: `${(part.secs / totalSecs) * 100}%`,
                 background: part.color,
               }}
+              title={part.title}
             />
           ))}
       </div>
