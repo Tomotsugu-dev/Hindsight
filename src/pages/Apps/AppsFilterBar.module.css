@@ -34,7 +34,7 @@
   height: calc(var(--control-height-md) * var(--density));
   padding: 0 calc(10px * var(--density));
   background: transparent;
-  border: 1px solid color-mix(in oklab, var(--text-faint) 30%, transparent);
+  border: 1px solid color-mix(in oklab, var(--text-disabled) 30%, transparent);
   border-radius: var(--radius-sm);
   font-size: calc(var(--font-size-body) * var(--font-scale));
   color: var(--text-strong);
@@ -48,7 +48,7 @@
 
 .trigger:hover {
   background: var(--fill-subtle);
-  border-color: color-mix(in oklab, var(--text-faint) 50%, transparent);
+  border-color: color-mix(in oklab, var(--text-disabled) 50%, transparent);
 }
 
 .trigger:active {
@@ -132,7 +132,7 @@
   height: calc(var(--control-height-sm) * var(--density));
   padding: 0 calc(10px * var(--density));
   background: transparent;
-  border: 1px solid color-mix(in oklab, var(--text-faint) 30%, transparent);
+  border: 1px solid color-mix(in oklab, var(--text-disabled) 30%, transparent);
   border-radius: var(--radius-pill);
   font-size: calc(var(--font-size-body-sm) * var(--font-scale));
   font-weight: var(--font-weight-500);

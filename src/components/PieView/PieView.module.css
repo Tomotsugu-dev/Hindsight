@@ -168,7 +168,7 @@
 
 .numSep {
   font-size: calc(var(--font-size-caption) * var(--font-scale));
-  color: var(--text-faint);
+  color: var(--text-disabled);
   font-weight: var(--font-weight-500);
 }
 

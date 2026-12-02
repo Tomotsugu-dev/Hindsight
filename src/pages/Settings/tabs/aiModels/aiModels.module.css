@@ -509,7 +509,7 @@
 }
 
 .tagAdd:disabled {
-  color: var(--text-faint);
+  color: var(--text-disabled);
   cursor: not-allowed;
 }
 

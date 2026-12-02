@@ -78,7 +78,7 @@
 }
 
 .crumbSep {
-  color: var(--text-faint);
+  color: var(--text-disabled);
   flex-shrink: 0;
 }
 

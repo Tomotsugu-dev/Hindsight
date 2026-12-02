@@ -51,7 +51,7 @@
 }
 
 .sep {
-  color: var(--text-faint);
+  color: var(--text-disabled);
   font-size: calc(var(--font-size-body-sm) * var(--font-scale));
   user-select: none;
 }
@@ -149,7 +149,7 @@
 }
 
 .cell:disabled {
-  color: var(--text-faint);
+  color: var(--text-disabled);
   opacity: 0.45;
   cursor: not-allowed;
 }

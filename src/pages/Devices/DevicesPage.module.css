@@ -227,7 +227,7 @@
 }
 
 .syncDotPaused {
-  background: var(--text-faint);
+  background: var(--text-disabled);
   box-shadow: none;
 }
 
@@ -600,9 +600,10 @@
   user-select: none;
 }
 
-/* GCP 里那种"蓝色文字 + 号"风格的轻量按钮（无背景填充）。 */
+/* Looks like the blue text buttons of the Google Cloud console. It uses a theme blue,
+   because the console's #1a73e8 is too dark on a dark card. */
 .cueLink {
-  color: #1a73e8;
+  color: var(--status-info-strong);
   font-weight: var(--font-weight-600);
 }
 
@@ -781,7 +782,7 @@
 }
 
 .dotSep {
-  color: var(--text-faint);
+  color: var(--text-disabled);
 }
 
 .deviceActions {

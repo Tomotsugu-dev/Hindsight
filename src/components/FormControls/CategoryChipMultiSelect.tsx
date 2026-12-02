@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { EyeOff } from "lucide-react";
 import { resolveCategoryIcon } from "../../config/categoryIcons";
@@ -51,7 +52,7 @@ export function CategoryChipMultiSelect({ selectedIds, onChange }: Props) {
             <span
               key={c.id}
               className={`${styles.chip} ${styles.readOnly} ${seen ? "" : styles.excluded}`}
-              style={{ background: c.color, borderColor: c.color }}
+              style={{ "--chip-color": c.color } as CSSProperties}
             >
               <Icon size={13} strokeWidth={2} aria-hidden />
               <span className={styles.name}>{c.name}</span>
@@ -72,10 +73,7 @@ export function CategoryChipMultiSelect({ selectedIds, onChange }: Props) {
             key={c.id}
             type="button"
             className={`${styles.chip} ${seen ? "" : styles.excluded}`}
-            style={{
-              background: c.color,
-              borderColor: c.color,
-            }}
+            style={{ "--chip-color": c.color } as CSSProperties}
             onClick={() => toggle(c.id)}
             aria-pressed={seen}
             title={
