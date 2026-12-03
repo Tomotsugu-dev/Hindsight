@@ -46,8 +46,8 @@
 
 .button[data-tone="warning"] {
   --button-fg: var(--status-pending-strong);
-  --button-solid-bg: var(--status-pending);
-  --button-solid-bg-hover: color-mix(in oklab, var(--status-pending) 88%, black);
+  --button-solid-bg: var(--status-pending-fill);
+  --button-solid-bg-hover: color-mix(in oklab, var(--status-pending-fill) 88%, black);
   --button-on-solid: var(--text-on-accent);
   --button-soft-bg: var(--status-pending-soft);
   --button-soft-bg-hover: color-mix(in oklab, var(--status-pending) 18%, transparent);
