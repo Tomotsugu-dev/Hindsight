@@ -70,6 +70,8 @@
   --status-ok-soft: rgba(34, 197, 94, 0.12);
   --status-error-soft: rgba(239, 68, 68, 0.12);
   --status-pending-soft: rgba(245, 158, 11, 0.12);
+  /* Background of the solid amber button: darker than --status-pending, so white text is readable */
+  --status-pending-fill: #b45309;
   /* Status colors for text, such as on the soft backgrounds: darker than the base colors here,
      lighter in dark mode, so the text stands out from the page in both */
   --status-ok-strong: #027833;

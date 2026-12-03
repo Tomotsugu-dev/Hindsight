@@ -766,7 +766,8 @@
   height: calc(18px * var(--density));
   padding: 0 calc(7px * var(--density));
   background: color-mix(in oklab, var(--cat-color) 18%, transparent);
-  color: var(--cat-color);
+  /* The device color can be any color, so the text keeps the text color */
+  color: var(--text-strong);
   font-size: calc(var(--font-size-micro) * var(--font-scale));
   font-weight: var(--font-weight-600);
   border-radius: var(--radius-xs);

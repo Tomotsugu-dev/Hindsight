@@ -174,10 +174,17 @@ function failures(theme: AppTheme): string[] {
       name: `--pill-bg 叠在${s.name}`,
       rgba: over(color("--pill-bg"), s.rgba),
     })),
-    "--text-on-accent": ["--accent-fill", "--accent-fill-hover"].map((name) => ({
-      name,
-      rgba: color(name),
-    })),
+    "--text-on-accent": [
+      ...["--accent-fill", "--accent-fill-hover"].map((name) => ({ name, rgba: color(name) })),
+      // 橙色实心按钮：悬停时混 12% 的黑，跟 Button.module.css 一样
+      { name: "--status-pending-fill", rgba: color("--status-pending-fill") },
+      {
+        name: "--status-pending-fill 混 12% 黑（悬停）",
+        rgba: parseColor(
+          resolve("color-mix(in oklab, var(--status-pending-fill) 88%, black)", vars),
+        ),
+      },
+    ],
     "--text-on-tooltip": [
       { name: "--surface-tooltip 叠在卡片上", rgba: over(color("--surface-tooltip"), card) },
     ],
