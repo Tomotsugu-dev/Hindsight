@@ -4,8 +4,15 @@
 // 自动 HSL 渐变（早亮晚暗），而 AISummary 的 DailyTab
 // 写了 fallback = 固定 #cbd5e1 浅灰。同一个 seg 在两个页面颜色不同。
 // 抽成共用工具，两处都调它，保证设置和总结视觉一致。
+import { contrastRatio, relativeLuminance } from "../lib/iconContrast";
 
 type HSL = { h: number; s: number; l: number };
+
+/** sRGB channels, 0 to 255. */
+type Rgb = [number, number, number];
+
+/** Dark text on a segment. The other choice is white. */
+export const SEGMENT_DARK_TEXT = "#1d1c25";
 
 const COLOR_STOPS: Array<{ hour: number; hsl: HSL }> = [
   { hour: 0, hsl: { h: 228, s: 50, l: 70 } },
@@ -45,20 +52,32 @@ function hslStr({ h, s, l }: HSL): string {
   return `hsl(${h.toFixed(0)}, ${s.toFixed(0)}%, ${l.toFixed(0)}%)`;
 }
 
-/** L > 60 的 HSL 视作浅色（chip 文字应用深色） */
-function isLightHsl(hsl: HSL): boolean {
-  return hsl.l > 60;
+/** The channels of a segment color: `#rrggbb`, or `hsl(h, s%, l%)` as hslStr writes it. Null for anything else. */
+export function segmentRgb(color: string): Rgb | null {
+  const hex = /^#([0-9a-f]{6})$/i.exec(color);
+  if (hex) {
+    const n = parseInt(hex[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  const hsl = /^hsl\((\d+), (\d+)%, (\d+)%\)$/.exec(color);
+  if (!hsl) return null;
+  const [h, s, l] = [Number(hsl[1]), Number(hsl[2]) / 100, Number(hsl[3]) / 100];
+  const a = s * Math.min(l, 1 - l);
+  const channel = (n: number) => {
+    const k = (n + h / 30) % 12;
+    return Math.round((l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255);
+  };
+  return [channel(0), channel(8), channel(4)];
 }
 
-/** 用 perceived luminance 判 hex 颜色是否浅色 */
-export function isLightHex(hex: string): boolean {
-  const m = hex.match(/^#([0-9a-f]{6})$/i);
-  if (!m) return true;
-  const r = parseInt(m[1].slice(0, 2), 16);
-  const g = parseInt(m[1].slice(2, 4), 16);
-  const b = parseInt(m[1].slice(4, 6), 16);
-  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return lum > 0.6;
+const DARK_TEXT_LUMINANCE = relativeLuminance(0x1d, 0x1c, 0x25);
+
+/** Whether dark text has more contrast on the color than white text. Colors it cannot read count as light. */
+export function isLightColor(color: string): boolean {
+  const rgb = segmentRgb(color);
+  if (!rgb) return true;
+  const bg = relativeLuminance(...rgb);
+  return contrastRatio(DARK_TEXT_LUMINANCE, bg) >= contrastRatio(1, bg);
 }
 
 interface SegmentColorInput {
@@ -68,24 +87,18 @@ interface SegmentColorInput {
 }
 
 /**
- * 统一的段 chip 背景色解析。
- * - 用户配过具体 hex → 用那个，文字明暗按 luminance 判
- * - 没配 → 按段中点的色温自动渐变（早亮晚暗），文字明暗按 HSL.l 判
+ * Resolves the background of a segment chip: the color the user set, or else a color from the
+ * time of day at the middle of the segment.
  *
- * 返回的 background 可以直接塞 `style={{ background }}`，
- * isLight 用来选 chip 文字颜色（true → 深色字 #3a3f55，false → 白字）。
+ * `isLight` is true when the chip text should be SEGMENT_DARK_TEXT rather than white.
  */
 export function resolveSegmentChip(seg: SegmentColorInput): {
   background: string;
   isLight: boolean;
 } {
   const hasCustom = seg.color && seg.color.trim().length > 0;
-  if (hasCustom) {
-    return { background: seg.color, isLight: isLightHex(seg.color) };
-  }
-  const mid = (seg.startHour + seg.endHour) / 2;
-  const hsl = hourColor(mid);
-  return { background: hslStr(hsl), isLight: isLightHsl(hsl) };
+  const background = hasCustom ? seg.color : hslStr(hourColor((seg.startHour + seg.endHour) / 2));
+  return { background, isLight: isLightColor(background) };
 }
 
 /**

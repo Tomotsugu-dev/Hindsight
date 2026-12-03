@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { AiSegment } from "../../api/hindsight";
-import { resolveSegmentChip } from "../../utils/segmentColor";
+import { SEGMENT_DARK_TEXT, resolveSegmentChip } from "../../utils/segmentColor";
 import styles from "./SegmentList.module.css";
 
 interface Props {
@@ -254,7 +254,7 @@ export function SegmentList({ segments, onChange }: Props) {
                       left: pct(s.startHour),
                       width: pct(s.endHour - s.startHour),
                       background: bg,
-                      color: light ? "#3a3f55" : "#fff",
+                      color: light ? SEGMENT_DARK_TEXT : "#fff",
                       "--text-shadow": light ? "none" : "0 1px 2px rgba(0, 0, 0, 0.18)",
                     } as React.CSSProperties
                   }

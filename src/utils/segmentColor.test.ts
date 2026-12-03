@@ -1,28 +1,53 @@
 import { describe, it, expect } from "vitest";
-import { isLightHex, resolveSegmentChip, resolveSegmentDotColor } from "./segmentColor";
+import { contrastRatio, relativeLuminance } from "../lib/iconContrast";
+import {
+  SEGMENT_DARK_TEXT,
+  isLightColor,
+  resolveSegmentChip,
+  resolveSegmentDotColor,
+  segmentRgb,
+} from "./segmentColor";
 
-describe("isLightHex", () => {
+describe("isLightColor", () => {
   it("纯白判为浅色", () => {
-    expect(isLightHex("#ffffff")).toBe(true);
+    expect(isLightColor("#ffffff")).toBe(true);
   });
 
   it("纯黑判为深色", () => {
-    expect(isLightHex("#000000")).toBe(false);
+    expect(isLightColor("#000000")).toBe(false);
   });
 
   it("大小写不敏感", () => {
-    expect(isLightHex("#FFFFFF")).toBe(true);
+    expect(isLightColor("#FFFFFF")).toBe(true);
   });
 
   it("非法 hex（短格式 / 非颜色）回退为浅色 true", () => {
-    expect(isLightHex("#fff")).toBe(true);
-    expect(isLightHex("not-a-color")).toBe(true);
-    expect(isLightHex("")).toBe(true);
+    expect(isLightColor("#fff")).toBe(true);
+    expect(isLightColor("not-a-color")).toBe(true);
+    expect(isLightColor("")).toBe(true);
   });
 
-  it("按 perceived luminance 区分明暗：亮黄=浅，深蓝=深", () => {
-    expect(isLightHex("#ffe066")).toBe(true);
-    expect(isLightHex("#1d1c25")).toBe(false);
+  it("亮黄=浅，深蓝=深", () => {
+    expect(isLightColor("#ffe066")).toBe(true);
+    expect(isLightColor("#1d1c25")).toBe(false);
+  });
+
+  it("按对比度选：红色上深字（5.1:1）比白字（3.8:1）清楚，判为浅色", () => {
+    expect(isLightColor("#ef4444")).toBe(true);
+  });
+});
+
+describe("segmentRgb", () => {
+  it("认得 #rrggbb 和 hslStr 写出的 hsl()", () => {
+    expect(segmentRgb("#ff8800")).toEqual([255, 136, 0]);
+    expect(segmentRgb("hsl(0, 100%, 50%)")).toEqual([255, 0, 0]);
+    expect(segmentRgb("hsl(240, 100%, 50%)")).toEqual([0, 0, 255]);
+    expect(segmentRgb("hsl(0, 0%, 100%)")).toEqual([255, 255, 255]);
+  });
+
+  it("其他写法返回 null", () => {
+    expect(segmentRgb("rgb(1, 2, 3)")).toBeNull();
+    expect(segmentRgb("#fff")).toBeNull();
   });
 });
 
@@ -59,6 +84,18 @@ describe("resolveSegmentChip", () => {
     const a = resolveSegmentChip({ startHour: 14, endHour: 15, color: "" });
     const b = resolveSegmentChip({ startHour: 14, endHour: 15, color: "" });
     expect(a).toEqual(b);
+  });
+
+  it("自动配色下，每个时段段上的字都至少 4.5:1", () => {
+    const luminance = (color: string) => relativeLuminance(...segmentRgb(color)!);
+    const low: string[] = [];
+    for (let start = 0; start < 24; start += 0.5) {
+      const chip = resolveSegmentChip({ startHour: start, endHour: start + 0.5, color: "" });
+      const text = luminance(chip.isLight ? SEGMENT_DARK_TEXT : "#ffffff");
+      const ratio = contrastRatio(text, luminance(chip.background));
+      if (ratio < 4.5) low.push(`${start} 点 ${chip.background}：${ratio.toFixed(2)}`);
+    }
+    expect(low).toEqual([]);
   });
 });
 
