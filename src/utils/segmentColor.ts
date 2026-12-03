@@ -70,7 +70,7 @@ export function segmentRgb(color: string): Rgb | null {
   return [channel(0), channel(8), channel(4)];
 }
 
-const DARK_TEXT_LUMINANCE = relativeLuminance(0x1d, 0x1c, 0x25);
+const DARK_TEXT_LUMINANCE = relativeLuminance(...(segmentRgb(SEGMENT_DARK_TEXT) as Rgb));
 
 /** Whether dark text has more contrast on the color than white text. Colors it cannot read count as light. */
 export function isLightColor(color: string): boolean {
