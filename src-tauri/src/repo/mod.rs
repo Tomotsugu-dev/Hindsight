@@ -10,6 +10,7 @@ pub mod outbox;
 pub mod plugins;
 pub mod process_paths;
 pub mod purge;
+pub mod relink;
 pub mod reports;
 pub mod settings;
 pub mod site_rules;
