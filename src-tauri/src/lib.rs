@@ -21,7 +21,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 
 use ai::engine::EngineSupervisor;
-use repo::{activities, settings};
+use repo::{activities, relink, settings};
 use storage::DbPool;
 use tauri::Manager;
 
@@ -251,8 +251,9 @@ pub fn run() {
                     .await;
                 handle.manage(resident);
                 let memdb_for_sync = memdb.clone();
+                let memdb_for_cleanup = memdb.clone();
                 handle.manage(memdb);
-                spawn_cleanup_task(pool.clone());
+                spawn_cleanup_task(pool.clone(), memdb_for_cleanup);
                 bootstrap::spawn_backfill_tasks(pool.clone());
                 let sync_engine = bootstrap::init_sync_engine(pool.clone(), memdb_for_sync).await;
 
@@ -500,8 +501,11 @@ pub fn run() {
         });
 }
 
-fn spawn_cleanup_task(pool: DbPool) {
+fn spawn_cleanup_task(pool: DbPool, mem: memory::MemoryHandle) {
     tokio::spawn(async move {
+        // Before the first cleanup, so that the cleanup can find and delete moved screenshots
+        // that are too old
+        relink_moved_screenshots(&pool, &mem).await;
         loop {
             match settings::load(&pool).await {
                 Ok(cfg) => {
@@ -517,4 +521,28 @@ fn spawn_cleanup_task(pool: DbPool) {
             tokio::time::sleep(std::time::Duration::from_secs(CLEANUP_INTERVAL_SECS)).await;
         }
     });
+}
+
+/// Reads the screenshot folder from the settings, and updates the paths of the screenshots that
+/// were moved into it.
+///
+/// On failure it only writes a log, so that the cleanup after startup still runs.
+async fn relink_moved_screenshots(pool: &DbPool, mem: &memory::MemoryHandle) {
+    let cfg = match settings::load(pool).await {
+        Ok(cfg) => cfg,
+        Err(e) => {
+            log::warn!("relink: could not read the settings: {e}");
+            return;
+        }
+    };
+    let root = std::path::Path::new(&cfg.screenshot_path);
+    match relink::moved_screenshots(pool, mem.settled().await, root).await {
+        Ok(r) if r.moved > 0 => log::info!(
+            "relink: {} moved screenshots updated, {} requeued for OCR",
+            r.moved,
+            r.ocr_requeued
+        ),
+        Ok(_) => {}
+        Err(e) => log::warn!("relink: failed: {e}"),
+    }
 }
