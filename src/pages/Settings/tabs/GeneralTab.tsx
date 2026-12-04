@@ -288,6 +288,9 @@ export default function GeneralTab() {
           label={t("settings.general.capture.screenshotPathLabel")}
           disabled={!settings.captureEnabled}
         >
+          {/* TODO: the path is saved while the user types it, so with capture on, screenshots
+              can go into a half-typed folder. Save it only when the user picks a folder or
+              presses Enter */}
           <PathField
             value={settings.screenshotPath}
             onChange={(v) => update({ screenshotPath: v })}
