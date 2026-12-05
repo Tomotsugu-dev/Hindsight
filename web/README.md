@@ -1,4 +1,4 @@
-# Hindsight 官网
+# Backglance 官网
 
 `hindsight.kyosweb.com` 的全部内容：各语言 landing page、可交互的 web demo（`/demo/`）和功能文档站（`/docs/`）。
 整站都是静态文件，发布在 Cloudflare Workers 静态资源上，从全球边缘节点直接响应，没有源站。
