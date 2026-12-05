@@ -313,6 +313,15 @@
         "silentStartLabel": "静默启动",
         "minimizeToTrayLabel": "关闭后最小化到右下角托盘"
       },
+      "moveScreenshotsDialog": {
+        "title": "是否迁移截图？",
+        "message": "旧文件夹里共计 {{count}} 张截图：\n{{oldPath}}\n\n迁移：搬到新文件夹。\n不迁移：留在原处，照样能搜到。\n\n无论选哪个，新截图都存到新文件夹。",
+        "confirm": "迁移",
+        "cancel": "不迁移",
+        "done": "已迁移 {{moved}} 张截图。",
+        "doneWithLeft": "已迁移 {{moved}} 张截图，{{left}} 张留在旧文件夹（新文件夹里已有同名文件，或文件无法移动）。",
+        "failed": "迁移中出错了。已经搬过去的截图，重启应用后会重新显示。"
+      },
       "dataRootDialog": {
         "title": "切换数据保存路径？",
         "message": "新路径：{{path}}\n\n保存后需要重启应用才会生效。\n\n旧目录的数据库与截图不会自动迁移——若想保留历史，请先手动把 {{oldPath}} 下的内容拷贝到新位置。"

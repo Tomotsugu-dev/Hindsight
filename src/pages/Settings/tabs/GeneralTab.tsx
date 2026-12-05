@@ -34,6 +34,14 @@ export default function GeneralTab() {
   const [backfillMsg, setBackfillMsg] = useState("");
   // OCR 组件缺失时的就地引导:记住用户原本要做的动作,确认下载后自动继续
   const [ocrConfirm, setOcrConfirm] = useState<null | "resident" | "backfill">(null);
+  // After the screenshot folder changes: whether to move the screenshots of the old folder
+  const [pendingMove, setPendingMove] = useState<null | {
+    from: string;
+    to: string;
+    count: number;
+  }>(null);
+  const [moveBusy, setMoveBusy] = useState(false);
+  const [moveMsg, setMoveMsg] = useState("");
 
   useEffect(() => {
     api
@@ -52,11 +60,37 @@ export default function GeneralTab() {
         multiple: false,
         defaultPath: settings.screenshotPath || undefined,
       });
-      if (typeof picked === "string" && picked.length > 0) {
-        update({ screenshotPath: picked });
+      if (typeof picked !== "string" || picked.length === 0 || picked === settings.screenshotPath) {
+        return;
       }
+      const from = settings.screenshotPath;
+      update({ screenshotPath: picked });
+      setMoveMsg("");
+      const count = from ? await api.countScreenshots(from) : 0;
+      if (count > 0) setPendingMove({ from, to: picked, count });
     } catch (e) {
       logError("general.pickScreenshotDir", e);
+    }
+  };
+
+  const confirmMove = async () => {
+    if (!pendingMove) return;
+    setMoveBusy(true);
+    try {
+      const moved = await api.moveScreenshots(pendingMove.from, pendingMove.to);
+      // `moved` can be larger than `count`: it also counts screenshots that the user moved by hand
+      const left = Math.max(pendingMove.count - moved, 0);
+      setMoveMsg(
+        left > 0
+          ? t("settings.general.moveScreenshotsDialog.doneWithLeft", { moved, left })
+          : t("settings.general.moveScreenshotsDialog.done", { moved }),
+      );
+    } catch (e) {
+      logError("general.moveScreenshots", e);
+      setMoveMsg(t("settings.general.moveScreenshotsDialog.failed"));
+    } finally {
+      setMoveBusy(false);
+      setPendingMove(null);
     }
   };
 
@@ -235,13 +269,13 @@ export default function GeneralTab() {
           label={t("settings.general.capture.backfillLabel")}
           description={t("settings.general.capture.backfillDescription")}
         >
-          <div className={styles.backfillWrap}>
+          <div className={styles.resultWrap}>
             <Button onClick={() => void onBackfillClick()} loading={backfillBusy}>
               {backfillBusy
                 ? t("settings.general.capture.backfillRunning")
                 : t("settings.general.capture.backfillButton")}
             </Button>
-            {backfillMsg && <span className={styles.backfillMsg}>{backfillMsg}</span>}
+            {backfillMsg && <span className={styles.resultMsg}>{backfillMsg}</span>}
           </div>
         </Row>
         <Row
@@ -288,14 +322,10 @@ export default function GeneralTab() {
           label={t("settings.general.capture.screenshotPathLabel")}
           disabled={!settings.captureEnabled}
         >
-          {/* TODO: the path is saved while the user types it, so with capture on, screenshots
-              can go into a half-typed folder. Save it only when the user picks a folder or
-              presses Enter */}
-          <PathField
-            value={settings.screenshotPath}
-            onChange={(v) => update({ screenshotPath: v })}
-            onPick={pickScreenshotDir}
-          />
+          <div className={styles.resultWrap}>
+            <PathField value={settings.screenshotPath} onPick={pickScreenshotDir} readOnly />
+            {moveMsg && <span className={styles.resultMsg}>{moveMsg}</span>}
+          </div>
         </Row>
         <Row
           label={t("settings.general.capture.dataPathLabel")}
@@ -373,6 +403,20 @@ export default function GeneralTab() {
         variant="primary"
         onConfirm={confirmDataRoot}
         onCancel={() => setPendingDataRoot(null)}
+      />
+      <ConfirmDialog
+        open={pendingMove !== null}
+        title={t("settings.general.moveScreenshotsDialog.title")}
+        message={t("settings.general.moveScreenshotsDialog.message", {
+          count: pendingMove?.count ?? 0,
+          oldPath: pendingMove?.from ?? "",
+        })}
+        confirmLabel={t("settings.general.moveScreenshotsDialog.confirm")}
+        cancelLabel={t("settings.general.moveScreenshotsDialog.cancel")}
+        variant="primary"
+        busy={moveBusy}
+        onConfirm={() => void confirmMove()}
+        onCancel={() => setPendingMove(null)}
       />
     </>
   );

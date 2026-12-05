@@ -313,6 +313,15 @@
         "silentStartLabel": "靜默啟動",
         "minimizeToTrayLabel": "關閉後最小化到右下角托盤"
       },
+      "moveScreenshotsDialog": {
+        "title": "是否遷移截圖？",
+        "message": "舊資料夾裡共計 {{count}} 張截圖：\n{{oldPath}}\n\n遷移：搬到新資料夾。\n不遷移：留在原處，照樣能搜尋到。\n\n無論選哪個，新截圖都存到新資料夾。",
+        "confirm": "遷移",
+        "cancel": "不遷移",
+        "done": "已遷移 {{moved}} 張截圖。",
+        "doneWithLeft": "已遷移 {{moved}} 張截圖，{{left}} 張留在舊資料夾（新資料夾裡已有同名檔案，或檔案無法移動）。",
+        "failed": "遷移時出錯了。已經搬過去的截圖，重新啟動應用程式後會再次顯示。"
+      },
       "dataRootDialog": {
         "title": "切換資料儲存路徑？",
         "message": "新路徑：{{path}}\n\n儲存後需要重啟應用程式才會生效。\n\n舊目錄的資料庫與截圖不會自動遷移——若想保留歷史，請先手動把 {{oldPath}} 下的內容複製到新位置。"

@@ -1,13 +1,13 @@
-/* —— 回填历史截图：按钮 + 右对齐的结果行 —— */
+/* —— A control with a right-aligned result line under it (screenshot backfill, screenshot move) —— */
 
-.backfillWrap {
+.resultWrap {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: calc(6px * var(--density));
 }
 
-.backfillMsg {
+.resultMsg {
   font-size: calc(var(--font-size-caption) * var(--font-scale));
   color: var(--text-muted);
   text-align: right;

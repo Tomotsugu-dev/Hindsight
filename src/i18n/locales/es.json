@@ -313,6 +313,15 @@
         "silentStartLabel": "Inicio silencioso",
         "minimizeToTrayLabel": "Minimizar a la bandeja del sistema al cerrar"
       },
+      "moveScreenshotsDialog": {
+        "title": "¿Mover las capturas de pantalla?",
+        "message": "Capturas en la carpeta anterior: {{count}}\n{{oldPath}}\n\nMover: pasan a la carpeta nueva.\nNo mover: se quedan donde están y siguen apareciendo en la búsqueda.\n\nEn ambos casos, las capturas nuevas se guardan en la carpeta nueva.",
+        "confirm": "Mover",
+        "cancel": "No mover",
+        "done": "Capturas movidas: {{moved}}.",
+        "doneWithLeft": "Capturas movidas: {{moved}}. Quedan en la carpeta anterior: {{left}} (la carpeta nueva ya tiene un archivo con el mismo nombre, o no se pudo mover).",
+        "failed": "El traslado se detuvo por un error. Las capturas ya movidas vuelven a aparecer al reiniciar la aplicación."
+      },
       "dataRootDialog": {
         "title": "¿Cambiar la carpeta de datos?",
         "message": "Nueva ruta: {{path}}\n\nHay que reiniciar para que el cambio surta efecto.\n\nLa base de datos y las capturas de pantalla de la carpeta anterior no se migran automáticamente: si quieres conservar tu historial, copia primero el contenido de {{oldPath}} a la nueva ubicación."

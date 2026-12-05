@@ -313,6 +313,15 @@
         "silentStartLabel": "Start silently",
         "minimizeToTrayLabel": "Minimize to tray on close"
       },
+      "moveScreenshotsDialog": {
+        "title": "Move the screenshots?",
+        "message": "Screenshots in the old folder: {{count}}\n{{oldPath}}\n\nMove: they go into the new folder.\nDon't move: they stay where they are and still show in search.\n\nNew screenshots go into the new folder either way.",
+        "confirm": "Move",
+        "cancel": "Don't move",
+        "done": "Screenshots moved: {{moved}}.",
+        "doneWithLeft": "Screenshots moved: {{moved}}. Left in the old folder: {{left}} (the new folder already has a file with the same name, or the file could not be moved).",
+        "failed": "The move stopped with an error. The screenshots that were moved show again after you restart the app."
+      },
       "dataRootDialog": {
         "title": "Switch data folder?",
         "message": "New path: {{path}}\n\nA restart is required for the change to take effect.\n\nThe database and screenshots in the old folder will not be migrated automatically — if you want to keep your history, copy the contents of {{oldPath}} to the new location first."

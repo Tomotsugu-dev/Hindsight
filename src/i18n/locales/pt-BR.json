@@ -313,6 +313,15 @@
         "silentStartLabel": "Iniciar silenciosamente",
         "minimizeToTrayLabel": "Minimizar para a bandeja do sistema ao fechar"
       },
+      "moveScreenshotsDialog": {
+        "title": "Mover as capturas de tela?",
+        "message": "Capturas na pasta antiga: {{count}}\n{{oldPath}}\n\nMover: elas vão para a pasta nova.\nNão mover: elas ficam onde estão e continuam aparecendo na busca.\n\nNos dois casos, as novas capturas são salvas na pasta nova.",
+        "confirm": "Mover",
+        "cancel": "Não mover",
+        "done": "Capturas movidas: {{moved}}.",
+        "doneWithLeft": "Capturas movidas: {{moved}}. Ficaram na pasta antiga: {{left}} (a pasta nova já tem um arquivo com o mesmo nome, ou não foi possível mover).",
+        "failed": "A transferência parou por um erro. As capturas já movidas voltam a aparecer depois de reiniciar o app."
+      },
       "dataRootDialog": {
         "title": "Trocar a pasta de dados?",
         "message": "Novo caminho: {{path}}\n\nÉ necessário reiniciar para que a alteração tenha efeito.\n\nO banco de dados e as capturas de tela na pasta antiga não serão migrados automaticamente — se quiser manter seu histórico, copie o conteúdo de {{oldPath}} para o novo local primeiro."
