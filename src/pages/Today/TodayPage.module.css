@@ -49,9 +49,10 @@
 }
 
 .cardTitle {
-  font-size: calc(var(--font-size-body) * var(--font-scale));
-  font-weight: var(--font-weight-600);
+  font-size: calc(var(--font-size-title) * var(--font-scale));
+  font-weight: var(--font-weight-title);
   color: var(--text-strong);
+  letter-spacing: -0.005em;
   margin: 0;
 }
 

@@ -31,11 +31,6 @@
 
 :global([data-layout="flat"]) .sectionTitle {
   padding: 0;
-  font-weight: var(--font-weight-500);
-}
-
-:global([data-layout="flat"]) .syncTitle {
-  font-weight: var(--font-weight-500);
 }
 
 :global([data-layout="flat"]) .setupPanel {
@@ -656,10 +651,10 @@
 }
 
 .sectionTitle {
-  font-size: calc(var(--font-size-body) * var(--font-scale));
-  font-weight: var(--font-weight-600);
+  font-size: calc(var(--font-size-title) * var(--font-scale));
+  font-weight: var(--font-weight-title);
   color: var(--text-strong);
-  letter-spacing: 0;
+  letter-spacing: -0.005em;
   margin: 0;
   padding: 0 calc(4px * var(--density));
 }
@@ -733,9 +728,10 @@
   gap: calc(8px * var(--density));
 }
 
+/* One level below the section title above the card, like the state in the sync card */
 .deviceName {
-  font-size: calc(var(--font-size-title) * var(--font-scale));
-  font-weight: var(--font-weight-title);
+  font-size: calc(var(--font-size-body-lg) * var(--font-scale));
+  font-weight: var(--font-weight-600);
   color: var(--text-strong);
   letter-spacing: -0.005em;
   cursor: pointer;
