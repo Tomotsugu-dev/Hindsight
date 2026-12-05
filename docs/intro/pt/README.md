@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../readme-banner-dark.png">
-    <img src="../readme-banner.png" alt="Hindsight — Registro de atividades com prioridade local e revisão por IA" width="100%">
+    <img src="../readme-banner.png" alt="Backglance — Registro de atividades com prioridade local e revisão por IA" width="100%">
   </picture>
 </p>
 <p align="center">
@@ -51,7 +51,7 @@
   <video src="https://github.com/user-attachments/assets/5103236c-09ca-4f02-8fdc-b250160abc85" controls muted autoplay loop playsinline width="800"></video>
 </p>
 <p align="center">
-  <sub><b>Prévia do app</b> · As interações principais do Hindsight em 1 minuto</sub>
+  <sub><b>Prévia do app</b> · As interações principais do Backglance em 1 minuto</sub>
 </p>
 
 <p align="center">
@@ -144,5 +144,5 @@ Quando sair uma nova versão, rode `git pull` na pasta `Hindsight` e depois rode
 <p align="center">
   Este projeto está disponível sob a <a href="../../../LICENSE"><b>GPL 3.0</b></a>. O uso, a modificação e a redistribuição são permitidos conforme seus termos.<br/>
   Consulte o <a href="../../../CONTRIBUTING.md#license">guia de contribuição</a> sobre permissões MIT anteriores e licenças de terceiros.<br/>
-  <sub>© 2026 colaboradores do Hindsight</sub>
+  <sub>© 2026 colaboradores do Backglance</sub>
 </p>

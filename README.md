@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/intro/readme-banner-dark.png">
-    <img src="docs/intro/readme-banner.png" alt="Hindsight — Local-First Activity Log & AI Review" width="100%">
+    <img src="docs/intro/readme-banner.png" alt="Backglance — Local-First Activity Log & AI Review" width="100%">
   </picture>
 </p>
 <p align="center">
@@ -52,7 +52,7 @@
   <video src="https://github.com/user-attachments/assets/d6009126-9f00-49fc-b974-9ce1d4e0bbbb" controls muted autoplay loop playsinline width="800"></video>
 </p>
 <p align="center">
-  <sub><b>App preview</b> · Hindsight's core interactions in 1 minute</sub>
+  <sub><b>App preview</b> · Backglance's core interactions in 1 minute</sub>
 </p>
 
 <p align="center">
@@ -145,5 +145,5 @@ When a new version comes out, run `git pull` in the `Hindsight` folder, then run
 <p align="center">
   This project is open source under the <a href="LICENSE"><b>GPL 3.0</b></a>. Use, modification, and redistribution are permitted under its terms.<br/>
   Prior MIT permissions and third-party licenses are described in <a href="CONTRIBUTING.md#license">Contributing</a>.<br/>
-  <sub>© 2026 Hindsight contributors</sub>
+  <sub>© 2026 Backglance contributors</sub>
 </p>
