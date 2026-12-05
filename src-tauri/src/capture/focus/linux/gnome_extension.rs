@@ -64,14 +64,14 @@ pub(super) fn enable() -> Result<()> {
         .and_then(|reply| reply.body().deserialize::<bool>())
         .map_err(|e| {
             Error::Capture(format!(
-                "Could not turn on the Hindsight GNOME extension: {e}"
+                "Could not turn on the Backglance GNOME extension: {e}"
             ))
         })?;
     if enabled {
         Ok(())
     } else {
         Err(Error::Capture(
-            "GNOME did not turn on the Hindsight GNOME extension".into(),
+            "GNOME did not turn on the Backglance GNOME extension".into(),
         ))
     }
 }

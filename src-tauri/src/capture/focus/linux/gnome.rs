@@ -62,7 +62,7 @@ impl FocusSource for GnomeFocus {
     fn focused_window(&self) -> Result<WindowInfo> {
         let fields = self
             .get_focused_window()
-            .map_err(|e| Error::Capture(format!("Hindsight GNOME extension: {e}")))?;
+            .map_err(|e| Error::Capture(format!("Backglance GNOME extension: {e}")))?;
         window_info(&fields, resolve_exe_path)
             .ok_or_else(|| Error::Capture("no focused window".into()))
     }

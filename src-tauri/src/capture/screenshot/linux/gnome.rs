@@ -66,7 +66,7 @@ fn log_capture_failure(error: &zbus::Error) {
         static ONCE: Once = Once::new();
         ONCE.call_once(|| {
             log::warn!(
-                "The Hindsight GNOME extension cannot capture windows yet; update it and log in again"
+                "The Backglance GNOME extension cannot capture windows yet; update it and log in again"
             );
         });
         return;
