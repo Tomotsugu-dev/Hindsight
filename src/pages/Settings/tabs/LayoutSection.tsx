@@ -29,6 +29,8 @@ export function LayoutSection() {
     value,
     label: t(`settings.appearance.sidebar.${value}`),
   }));
+  // Both buttons fit every label of both, so they are as wide as each other
+  const widthLabels = [...densityOptions, ...sidebarOptions].map((option) => option.label);
 
   const chooseDensity = (next: Density) => {
     setStoredDensity(next);
@@ -42,10 +44,20 @@ export function LayoutSection() {
   return (
     <Section title={t("settings.appearance.layout.title")} icon={LayoutPanelLeft}>
       <Row label={t("settings.appearance.density.label")}>
-        <SimplePicker value={density} options={densityOptions} onChange={chooseDensity} />
+        <SimplePicker
+          value={density}
+          options={densityOptions}
+          onChange={chooseDensity}
+          widthLabels={widthLabels}
+        />
       </Row>
       <Row label={t("settings.appearance.sidebar.label")}>
-        <SimplePicker value={sidebarStyle} options={sidebarOptions} onChange={chooseSidebarStyle} />
+        <SimplePicker
+          value={sidebarStyle}
+          options={sidebarOptions}
+          onChange={chooseSidebarStyle}
+          widthLabels={widthLabels}
+        />
       </Row>
     </Section>
   );
