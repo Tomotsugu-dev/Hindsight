@@ -367,6 +367,8 @@ pub fn run() {
             commands::storage::purge_cloud_data,
             commands::storage::forget_remote_device,
             commands::storage::open_screenshots_dir,
+            commands::storage::count_screenshots,
+            commands::storage::move_screenshots,
             commands::storage::get_data_root,
             commands::storage::set_data_root,
             commands::storage::write_text_file,

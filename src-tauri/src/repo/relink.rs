@@ -1,12 +1,17 @@
-//! Updates the stored screenshot paths after the user moves the screenshots into the current
-//! screenshot folder.
+//! Moves screenshots when the screenshot folder changes and relinks stored database paths.
 //!
 //! The databases store full paths (`<root>/<YYYY-MM-DD>/<file>`). After the user changes the
-//! screenshot folder in the settings, old rows still point to the old place. Once the user moves
-//! the files, these paths point to nothing.
+//! screenshot folder in Settings, existing rows still point at the old location, so paths must
+//! be updated whether the app moves the files or the user moves them manually.
 //!
-//! The screenshot paths are in `activities.screenshot_path` in the main database and in
-//! `frames.path` in the memory database.
+//! Entry points:
+//! - [`count_screenshots`]: counts movable screenshots in the old folder before a move.
+//! - [`move_screenshots`]: moves screenshots to the new folder and updates stored paths.
+//! - [`moved_screenshots`]: relinks paths for screenshots already moved into the new folder
+//!   (run on startup).
+//!
+//! Affected columns: `activities.screenshot_path` in the main database and `frames.path` in the
+//! memory database.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -53,11 +58,7 @@ pub async fn moved_screenshots(
         return Ok(RelinkReport::default());
     }
 
-    let mut paths = list_main_paths(pool).await?;
-    if let Some(mem) = mem {
-        paths.extend(list_frame_paths(mem).await?);
-    }
-
+    let paths = list_paths(pool, mem).await?;
     let moves = find_moved_paths(paths, new_root.to_path_buf()).await?;
     if moves.is_empty() {
         return Ok(RelinkReport::default());
@@ -76,14 +77,70 @@ pub async fn moved_screenshots(
     })
 }
 
+/// Counts movable screenshots currently in `root` (used to prompt the user before changing folders).
+///
+/// Rather than scanning the whole directory, this counts only files that match the same three
+/// criteria used by [`move_screenshots`] so unrelated user files are excluded:
+/// 1. Recorded in the main or memory database;
+/// 2. Located directly under `<root>/<YYYY-MM-DD>/<file>`;
+/// 3. Present on disk as a regular file.
+///
+/// # Errors
+///
+/// Returns an error if reading either database fails, or if the blocking filesystem task panics
+/// or is cancelled.
+pub async fn count_screenshots(
+    pool: &DbPool,
+    mem: Option<&MemoryDb>,
+    root: &Path,
+) -> Result<usize> {
+    let paths = list_paths(pool, mem).await?;
+    let root = root.to_path_buf();
+    on_blocking_thread(move || screenshots_in(paths, &root).len()).await
+}
+
+/// Moves screenshots from `from` into matching date folders under `to`, then updates both databases.
+///
+/// Selects the same files as [`count_screenshots`]. Existing files at the destination are never
+/// overwritten (the original stays in `from`), and a single failed move does not stop the rest.
+///
+/// # Errors
+///
+/// Returns an error if reading or updating either database fails, or if the blocking filesystem
+/// task panics or is cancelled.
+pub async fn move_screenshots(
+    pool: &DbPool,
+    mem: Option<&MemoryDb>,
+    from: &Path,
+    to: &Path,
+) -> Result<RelinkReport> {
+    if to.as_os_str().is_empty() {
+        return Ok(RelinkReport::default());
+    }
+
+    let paths = list_paths(pool, mem).await?;
+    let (from, new_root) = (from.to_path_buf(), to.to_path_buf());
+    on_blocking_thread(move || move_files(screenshots_in(paths, &from), &new_root)).await?;
+    moved_screenshots(pool, mem, to).await
+}
+
 // ── Files on disk ────────────────────────────────────────────────────────────
+
+/// Runs filesystem work on a blocking thread so it does not stall the async runtime.
+async fn on_blocking_thread<T: Send + 'static>(
+    job: impl FnOnce() -> T + Send + 'static,
+) -> Result<T> {
+    tokio::task::spawn_blocking(job)
+        .await
+        .map_err(|e| Error::Other(format!("screenshot file task failed: {e}")))
+}
 
 /// Checks the files on a blocking thread, and maps each broken path to the new place of its file.
 async fn find_moved_paths(
     paths: BTreeSet<String>,
     new_root: PathBuf,
 ) -> Result<BTreeMap<String, String>> {
-    tokio::task::spawn_blocking(move || {
+    on_blocking_thread(move || {
         paths
             .into_iter()
             .filter_map(|old_path| {
@@ -93,28 +150,85 @@ async fn find_moved_paths(
             .collect()
     })
     .await
-    .map_err(|e| Error::Other(format!("screenshot relink task failed: {e}")))
 }
 
 /// Returns the new path if the old path is gone and `<new_root>/<YYYY-MM-DD>/<file>` exists.
-///
-/// The parent folder must be named `YYYY-MM-DD`, like the folders that screenshots are saved in,
-/// so that unrelated paths do not match.
 fn resolve_moved_path(old_path: &str, new_root: &Path) -> Option<String> {
     let old_path = Path::new(old_path);
     if old_path.exists() {
         return None;
     }
-    let file_name = old_path.file_name()?;
-    let date = old_path.parent()?.file_name()?.to_str()?;
-    NaiveDate::parse_from_str(date, "%Y-%m-%d").ok()?;
-    let candidate = new_root.join(date).join(file_name);
+    let candidate = place_in(new_root, old_path)?;
     candidate
         .is_file()
         .then(|| candidate.to_string_lossy().into_owned())
 }
 
+/// Returns `<root>/<YYYY-MM-DD>/<file>` using the date folder and file name from `path`.
+///
+/// Requires the parent directory name to parse as `YYYY-MM-DD` (the layout written by the
+/// screenshot service) so unrelated paths are never treated as screenshots.
+fn place_in(root: &Path, path: &Path) -> Option<PathBuf> {
+    let file_name = path.file_name()?;
+    let date = path.parent()?.file_name()?.to_str()?;
+    NaiveDate::parse_from_str(date, "%Y-%m-%d").ok()?;
+    Some(root.join(date).join(file_name))
+}
+
+/// Filters `paths` to files that live directly in a date folder under `root` and exist on disk.
+fn screenshots_in(paths: BTreeSet<String>, root: &Path) -> Vec<PathBuf> {
+    paths
+        .into_iter()
+        .map(PathBuf::from)
+        .filter(|path| place_in(root, path).as_ref() == Some(path) && path.is_file())
+        .collect()
+}
+
+/// Moves each screenshot into its matching date folder under `new_root`, logging and skipping failures.
+fn move_files(screenshots: Vec<PathBuf>, new_root: &Path) {
+    for screenshot in screenshots {
+        let Some(target) = place_in(new_root, &screenshot) else {
+            continue;
+        };
+        if let Err(e) = move_file(&screenshot, &target) {
+            log::warn!("relink: a screenshot was not moved: {e}");
+        }
+    }
+}
+
+/// Moves a single file without overwriting an existing destination.
+fn move_file(from: &Path, to: &Path) -> std::io::Result<()> {
+    if to.exists() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::AlreadyExists,
+            "the new folder has a file with the same name",
+        ));
+    }
+    if let Some(dir) = to.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    if std::fs::rename(from, to).is_ok() {
+        return Ok(());
+    }
+    // `rename` fails across filesystems; fall back to copy-then-delete. Remove any partial copy
+    // on failure so a future run does not treat it as an existing destination file.
+    if let Err(e) = std::fs::copy(from, to) {
+        let _ = std::fs::remove_file(to);
+        return Err(e);
+    }
+    std::fs::remove_file(from)
+}
+
 // ── Databases ────────────────────────────────────────────────────────────────
+
+/// Collects all distinct screenshot paths recorded across both databases.
+async fn list_paths(pool: &DbPool, mem: Option<&MemoryDb>) -> Result<BTreeSet<String>> {
+    let mut paths = list_main_paths(pool).await?;
+    if let Some(mem) = mem {
+        paths.extend(list_frame_paths(mem).await?);
+    }
+    Ok(paths)
+}
 
 async fn list_main_paths(pool: &DbPool) -> Result<BTreeSet<String>> {
     let paths = pool
@@ -249,12 +363,12 @@ mod tests {
             Self { base }
         }
 
+        fn old_root(&self) -> PathBuf {
+            self.base.join("old")
+        }
+
         fn old_path(&self, rel: &str) -> String {
-            self.base
-                .join("old")
-                .join(rel)
-                .to_string_lossy()
-                .into_owned()
+            self.old_root().join(rel).to_string_lossy().into_owned()
         }
 
         fn root(&self) -> PathBuf {
@@ -501,5 +615,98 @@ mod tests {
         let second = run_relink(&pool, Some(&mem), &dirs).await;
 
         assert_eq!(second, RelinkReport::default());
+    }
+
+    // ── 搬移截图 ──
+
+    /// 写一个假截图文件，并在主库里记下它的路径。
+    async fn seed_stored_screenshot(pool: &DbPool, path: &str) {
+        write_fake_screenshot(path);
+        seed_activity(pool, path).await;
+    }
+
+    async fn run_move(pool: &DbPool, mem: Option<&MemoryDb>, dirs: &TestDirs) -> RelinkReport {
+        move_screenshots(pool, mem, &dirs.old_root(), &dirs.root())
+            .await
+            .unwrap()
+    }
+
+    /// 只数库里记着、在旧文件夹的日期文件夹下、文件还在的截图；两个库里的同一张只算一次。
+    /// 搬移用同一套挑选规则，所以这些情况不在搬移的测试里重复。
+    #[tokio::test]
+    async fn count_counts_stored_screenshots_in_the_folder() {
+        let dirs = TestDirs::new();
+        let pool = fresh_test_pool().await;
+        let mem = MemoryDb::open_in_memory().await.unwrap();
+        let in_both = dirs.old_path("2026-11-20/a.jpg");
+        let frame_only = dirs.old_path("2026-11-21/b.jpg");
+        seed_stored_screenshot(&pool, &in_both).await;
+        seed_frame(&mem, &in_both, 1, Some(7)).await;
+        write_fake_screenshot(&frame_only);
+        seed_frame(&mem, &frame_only, 1, Some(8)).await;
+        // 不算的：不在日期文件夹下、文件已经没了、在别的文件夹、库里没记着
+        seed_stored_screenshot(&pool, &dirs.old_path("misc/c.jpg")).await;
+        seed_activity(&pool, &dirs.old_path("2026-11-22/gone.jpg")).await;
+        seed_stored_screenshot(&pool, &dirs.new_path(SHOT)).await;
+        write_fake_screenshot(&dirs.old_path("2026-11-20/not-stored.jpg"));
+
+        let count = count_screenshots(&pool, Some(&mem), &dirs.old_root())
+            .await
+            .unwrap();
+
+        assert_eq!(count, 2);
+    }
+
+    /// 文件搬到新文件夹的同名日期文件夹下，两个库里的路径跟着改，OCR 结果保留。
+    #[tokio::test]
+    async fn moved_screenshot_is_in_the_new_folder_and_its_paths_follow() {
+        let dirs = TestDirs::new();
+        let pool = fresh_test_pool().await;
+        let mem = MemoryDb::open_in_memory().await.unwrap();
+        let (old, new) = (dirs.old_path(SHOT), dirs.new_path(SHOT));
+        seed_stored_screenshot(&pool, &old).await;
+        seed_frame(&mem, &old, 1, Some(7)).await;
+
+        let report = run_move(&pool, Some(&mem), &dirs).await;
+
+        assert_eq!(report.moved, 1);
+        assert!(!Path::new(&old).exists());
+        assert_eq!(read_activity_path(&pool).await, new);
+        assert_eq!(read_frames(&mem).await, vec![(new, 1, Some(7))]);
+    }
+
+    /// 新文件夹里已有同名文件时不覆盖；原件和它的路径都不动。
+    #[tokio::test]
+    async fn screenshot_whose_name_is_taken_stays_in_the_old_folder() {
+        let dirs = TestDirs::new();
+        let pool = fresh_test_pool().await;
+        let (old, new) = (dirs.old_path(SHOT), dirs.new_path(SHOT));
+        seed_stored_screenshot(&pool, &old).await;
+        write_fake_screenshot(&new);
+        std::fs::write(&new, b"taken").unwrap();
+
+        let report = run_move(&pool, None, &dirs).await;
+
+        assert_eq!(report, RelinkReport::default());
+        assert!(Path::new(&old).is_file());
+        assert_eq!(std::fs::read(&new).unwrap(), b"taken");
+        assert_eq!(read_activity_path(&pool).await, old);
+    }
+
+    /// 一个日期文件夹搬不动（这里新文件夹里同名的位置是个文件），别的日期照样搬。
+    #[tokio::test]
+    async fn a_failed_date_folder_does_not_stop_the_others() {
+        let dirs = TestDirs::new();
+        let pool = fresh_test_pool().await;
+        let (stuck, moving) = ("2026-11-20/a.jpg", "2026-11-21/b.jpg");
+        seed_stored_screenshot(&pool, &dirs.old_path(stuck)).await;
+        seed_stored_screenshot(&pool, &dirs.old_path(moving)).await;
+        write_fake_screenshot(&dirs.new_path("2026-11-20"));
+
+        let report = run_move(&pool, None, &dirs).await;
+
+        assert_eq!(report.moved, 1);
+        assert!(Path::new(&dirs.old_path(stuck)).is_file());
+        assert!(Path::new(&dirs.new_path(moving)).is_file());
     }
 }
