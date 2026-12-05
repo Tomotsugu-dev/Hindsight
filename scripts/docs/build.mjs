@@ -173,7 +173,7 @@ function renderPage({ lang, key, title, body, toc, pages, isIndex, keysOf }) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${escapeHtml(title.replace(/<[^>]+>/g, ""))} · Hindsight ${lang.docs}</title>
+  <title>${escapeHtml(title.replace(/<[^>]+>/g, ""))} · Backglance ${lang.docs}</title>
   <link rel="icon" type="image/png" href="/docs/assets/logo.png">
   <script src="/color-mode.js"></script>
   <link rel="stylesheet" href="/docs/pagefind/pagefind-ui.css">
@@ -185,7 +185,7 @@ function renderPage({ lang, key, title, body, toc, pages, isIndex, keysOf }) {
     <div class="page topline-inner">
       <a href="${lang.landing}" class="brand">
         <img src="/docs/assets/logo.png" alt="" width="28" height="28">
-        <span>Hindsight</span>
+        <span>Backglance</span>
       </a>
       <nav class="topline-links" aria-label="${ui.navLabel}">
         ${navLinks}
@@ -237,8 +237,8 @@ ${body}
   <footer class="foot">
     <div class="page foot-grid">
       <div class="foot-brand">
-        <p class="foot-name">Hindsight</p>
-        <p>© 2026 Hindsight contributors · GPL 3.0</p>
+        <p class="foot-name">Backglance</p>
+        <p>© 2026 Backglance contributors · GPL 3.0</p>
       </div>
       <ul>
         <li><a href="${GITHUB}/releases">${ui.releases}</a></li>
@@ -314,7 +314,7 @@ function renderRoot() {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hindsight Features</title>
+  <title>Backglance Features</title>
   <link rel="icon" type="image/png" href="/docs/assets/logo.png">
   <script>
     (function () {
