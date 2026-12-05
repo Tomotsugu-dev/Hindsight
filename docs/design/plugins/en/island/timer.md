@@ -15,7 +15,7 @@ Left: closed. Right: open. In both, a quarter of the time is gone. The ring gets
 | `pausedAt` | No | The time it paused, in the same format. With it, the timer stays at the time left at that moment |
 | `color` | No | The color of the ring, `#rrggbb`. White if left out |
 
-- Hindsight counts the timer down, so the plugin does not need to call every second. To pause, the plugin calls `island.show` again, with `pausedAt` on the timer.
+- Backglance counts the timer down, so the plugin does not need to call every second. To pause, the plugin calls `island.show` again, with `pausedAt` on the timer.
 - At 0, the timer stays at 0 until the plugin changes the content.
 - The two ends of the ring leave a gap: even with all the time left, it still looks like a ring.
 

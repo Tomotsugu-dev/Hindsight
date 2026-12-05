@@ -1,6 +1,6 @@
 # Theme market
 
-The format of theme files: [Hindsight themes](../README.md).
+The format of theme files: [Backglance themes](../README.md).
 
 **This doc designs**: where the themes on `/themes/` of the website come from, and the fields of each file.
 
@@ -148,4 +148,4 @@ For the preview. The format is `CustomTheme`, which the app uses to apply a cust
   - The zip has no `<id>/theme.json`, or `id` or `version` in theme.json is not the same as in themes.json.
   - theme.json is larger than 64 KB, or theme.css is larger than 512 KB.
 - If the bot cannot read any repository (most likely the network is down), it writes nothing. The website keeps showing the last files.
-- The bot checks only the fields the website needs. The full check is at PR review: import the zip into Hindsight once.
+- The bot checks only the fields the website needs. The full check is at PR review: import the zip into Backglance once.

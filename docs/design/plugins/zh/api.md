@@ -30,12 +30,12 @@ sequenceDiagram
 ```
 
 - 插件的所有调用都走一个命令 `plugin_call`，用方法名区分要做什么：
-  - 读 Hindsight 的数据：`stats.day_by_category`、`categories.list`、`super_categories.list`、`categories.app.list`、`categories.site.list`
+  - 读 Backglance 的数据：`stats.day_by_category`、`categories.list`、`super_categories.list`、`categories.app.list`、`categories.site.list`
   - 改应用和网站的分类：`categories.app.write`、`categories.site.write`
   - 发通知：`notifications.send`，用现有的 `tauri-plugin-notification`
   - 读写插件自己的数据库：`db.execute`、`db.query`，见 [插件的数据](data.md)
 - 方法名就是对插件公开的接口。权限只在一处查，加接口也不用加命令。
-- 插件调 `hindsight.call(方法, 参数)`。这个函数由 Hindsight 先在 Worker 里定义好，再加载插件的 `background.js`。插件不用自己给消息编号，消息格式是内部细节，以后可以跟着 Hindsight 一起改。
+- 插件调 `hindsight.call(方法, 参数)`。这个函数由 Backglance 先在 Worker 里定义好，再加载插件的 `background.js`。插件不用自己给消息编号，消息格式是内部细节，以后可以跟着 Backglance 一起改。
 - 插件 id 由转发层标：看消息来自哪个 iframe，这是浏览器填的，插件改不了。不让插件自己报，否则就能冒充别的插件。
 - 为避免插件绕过转发层、直接调 `invoke`：加入 Tauri 的密钥。
 - 查数据、改数据都复用 `repo/` 现有的函数，不为插件另写一套 SQL。
@@ -74,5 +74,5 @@ sequenceDiagram
 - 能读哪些日子看档位（见 [插件权限](permissions.md)）。「今天」「本周」「本月」按本机日期算。读不到就报错，错误里是能读到这天的那一档。
 - 算哪些设备由插件自己说：`devices` 不传或者是 `"this"`，只算本机；是 `"selected"`，按主界面选的设备算，要 `devices.read`，没有就报错。不会悄悄换成别的范围，插件拿到的数一定是它要的那种。
 - 主界面选的设备由转发层每次转发时带上，插件改不了。
-- 通知的标题固定是插件名，插件不能冒充 Hindsight 发通知。不限频率，插件刷屏的话用户可以把它关掉。
+- 通知的标题固定是插件名，插件不能冒充 Backglance 发通知。不限频率，插件刷屏的话用户可以把它关掉。
 - `sound` 为 `true` 时同时播放系统提示音，只有系统默认的那一种。没有 `notifications.sound` 就报错，不弹通知，不会悄悄发成没声音的通知。不传 `sound` 时通知没有声音。

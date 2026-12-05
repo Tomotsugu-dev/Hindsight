@@ -21,7 +21,7 @@ flowchart TB
   end
 
   subgraph CORE["App's Rust backend"]
-    CMD["Hindsight app<br/>commands/"]
+    CMD["Backglance app<br/>commands/"]
     CAP["capture/<br/>capture loop"]
     REPO["repo/<br/>database reads<br/>and writes"]
   end
@@ -56,7 +56,7 @@ flowchart TB
   style PBE stroke-dasharray: 5 4
 ```
 
-- Dashed box: Hindsight code for plugins (not built yet).
+- Dashed box: Backglance code for plugins (not built yet).
 - Red dashed box: code written by plugin authors.
 - The plugin backend code goes in a new module, `plugins/`.
 - Plugin code can only call `plugins/`. It cannot call the 100+ existing commands.
@@ -139,7 +139,7 @@ Both are JavaScript. They run in a WebView (the web engine built into the OS), a
 
 **Flow A: when the app starts, run the background scripts**
 
-The user can close the main window. So the app opens a separate hidden window that only runs the plugins' background scripts. This is the plugin background window. In this window each plugin has an iframe with Hindsight's own launcher, and the launcher runs `background.js` in a separate Worker thread. So one hung plugin does not stop the others (see [② Running plugins](runtime.md)).
+The user can close the main window. So the app opens a separate hidden window that only runs the plugins' background scripts. This is the plugin background window. In this window each plugin has an iframe with Backglance's own launcher, and the launcher runs `background.js` in a separate Worker thread. So one hung plugin does not stop the others (see [② Running plugins](runtime.md)).
 
 ```mermaid
 flowchart LR

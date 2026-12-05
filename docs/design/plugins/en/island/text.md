@@ -32,7 +32,7 @@ Each run is a string, or:
 | `bold` | No | `true` makes it bold |
 
 - Styles are given per run, not as markup in the string. Markup needs escape rules: Telegram's MarkdownV2, for example, has more than ten characters to escape. Runs need no escaping. Microsoft's Adaptive Cards also use a list of runs (TextRun), and a plain string is a short form without styles.
-- The only styles are color, grey and bold. The font and the font size cannot change: the limits are set for Hindsight's font and its two sizes, and the same text is wider in another font. A plugin also cannot ship font files, and a font the user does not have is quietly replaced.
+- The only styles are color, grey and bold. The font and the font size cannot change: the limits are set for Backglance's font and its two sizes, and the same text is wider in another font. A plugin also cannot ship font files, and a font the user does not have is quietly replaced.
 
 ## Allowed places
 
