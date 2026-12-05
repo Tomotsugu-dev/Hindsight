@@ -59,6 +59,10 @@ pub fn run() {
     )
     .try_init();
 
+    // macOS: migrate a pre-rebrand `.app` bundle before single-instance checks because relaunching
+    // exits this process and an already-running old bundle would otherwise intercept the launch.
+    platform::rename_migration::migrate_app_bundle();
+
     // 防孤儿子进程：Windows Job Object 把所有 spawn 出来的 child 绑到本进程上，
     // Hindsight 死（panic / Ctrl+C / taskkill）→ OS 内核同步杀光所有 child，
     // 不再依赖 RunEvent::Exit 钩子。Linux / macOS 是 no-op。
