@@ -10,7 +10,7 @@ import ptBR from "../../../i18n/locales/pt-BR.json";
 import zhCN from "../../../i18n/locales/zh-CN.json";
 import zhTW from "../../../i18n/locales/zh-TW.json";
 import { initUiState, setUiState } from "../../../state/uiState";
-import { DensitySection } from "./DensitySection";
+import { LayoutSection } from "./LayoutSection";
 
 const i18n = i18next.createInstance();
 beforeAll(async () => {
@@ -28,16 +28,24 @@ beforeEach(() => {
 function render(): string {
   return renderToStaticMarkup(
     <I18nextProvider i18n={i18n}>
-      <DensitySection />
+      <LayoutSection />
     </I18nextProvider>,
   ).replace(/<span[^>]*aria-hidden="true">[^<]*<\/span>/g, "");
 }
 
-it("没选过时显示舒适", () => {
+it("密度和侧边栏放在同一个「布局」区块里", () => {
   const html = render();
+  expect(html).toContain(">布局<");
   expect(html).toContain("界面密度");
+  expect(html).toContain("侧边栏");
+});
+
+it("没选过时显示舒适和默认", () => {
+  const html = render();
   expect(html).toContain(">舒适<");
   expect(html).not.toContain(">紧凑<");
+  expect(html).toContain(">默认<");
+  expect(html).not.toContain(">只显示图标<");
 });
 
 it("选过紧凑，再打开设置时显示紧凑", () => {
@@ -47,15 +55,28 @@ it("选过紧凑，再打开设置时显示紧凑", () => {
   expect(html).not.toContain(">舒适<");
 });
 
-/** 语言文件里密度设置那一组文案；没有时是 undefined */
-function densityText(locale: unknown): Record<string, unknown> | undefined {
+it("选过只显示图标，再打开设置时显示只显示图标", () => {
+  setUiState("hindsight.sidebarStyle", "icons");
+  const html = render();
+  expect(html).toContain(">只显示图标<");
+  expect(html).not.toContain(">默认<");
+});
+
+/** 语言文件里 settings.appearance 下某一组文案；没有时是 undefined */
+function group(locale: unknown, name: string): Record<string, unknown> | undefined {
   let node: unknown = locale;
-  for (const key of ["settings", "appearance", "density"]) {
+  for (const key of ["settings", "appearance", name]) {
     if (typeof node !== "object" || node === null) return undefined;
     node = (node as Record<string, unknown>)[key];
   }
   return typeof node === "object" && node !== null ? (node as Record<string, unknown>) : undefined;
 }
+
+const TEXTS: Record<string, string[]> = {
+  layout: ["title"],
+  density: ["label", "comfortable", "compact"],
+  sidebar: ["label", "default", "icons", "text"],
+};
 
 it.each([
   ["en", en],
@@ -64,9 +85,11 @@ it.each([
   ["pt-BR", ptBR],
   ["zh-CN", zhCN],
   ["zh-TW", zhTW],
-])("%s 有密度设置的全部文案", (_, locale) => {
-  const text = densityText(locale);
-  for (const key of ["title", "label", "comfortable", "compact"]) {
-    expect(typeof text?.[key] === "string" && text[key] !== "", key).toBe(true);
+])("%s 有布局区块的全部文案", (_, locale) => {
+  for (const [name, keys] of Object.entries(TEXTS)) {
+    const text = group(locale, name);
+    for (const key of keys) {
+      expect(typeof text?.[key] === "string" && text[key] !== "", `${name}.${key}`).toBe(true);
+    }
   }
 });

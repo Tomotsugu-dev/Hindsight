@@ -226,3 +226,18 @@
 :global([data-layout="flat"]) .cloudOn {
   filter: none;
 }
+
+/* Icons only (<html data-sidebar>): the logo and the cloud are centered. The section titles go,
+   and the gap between sections keeps the groups apart */
+:global([data-sidebar="icons"]) .brand,
+:global([data-sidebar="icons"]) .accountRow {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+:global([data-sidebar="icons"]) .logoText,
+:global([data-sidebar="icons"]) .accountLink,
+:global([data-sidebar="icons"]) .sectionTitle {
+  display: none;
+}

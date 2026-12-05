@@ -10,6 +10,8 @@ type CaptureStatus = "ok" | "idle" | "error";
 interface StatusFooterProps {
   captureStatus?: CaptureStatus;
   onToggleCapture?: () => void;
+  /** The sidebar shows icons only: the capture state shows on hover instead */
+  iconsOnly?: boolean;
 }
 
 // 采集状态文案 -> i18n key 映射
@@ -25,7 +27,11 @@ function parseHM(s: string): number {
   return h + (Number.isNaN(m) ? 0 : m / 60);
 }
 
-export function StatusFooter({ captureStatus = "ok", onToggleCapture }: StatusFooterProps) {
+export function StatusFooter({
+  captureStatus = "ok",
+  onToggleCapture,
+  iconsOnly = false,
+}: StatusFooterProps) {
   const { settings } = useSettings();
   const { t } = useTranslation();
   const [tick, setTick] = useState(0);
@@ -55,6 +61,11 @@ export function StatusFooter({ captureStatus = "ok", onToggleCapture }: StatusFo
     });
   }, [settings, tick]);
 
+  // The state the capture row shows: outside the work hours it is resting
+  const captureText = inWorkHours
+    ? t(CAPTURE_TEXT_KEY[captureStatus])
+    : t("sidebar.capture.resting");
+
   // 当前与下一种语言（cycle 顺序按 LOCALE_OPTIONS 数组）
   const currentIdx = Math.max(
     0,
@@ -72,6 +83,7 @@ export function StatusFooter({ captureStatus = "ok", onToggleCapture }: StatusFo
         type="button"
         onClick={onToggleCapture}
         aria-label={t("sidebar.capture.toggleAria")}
+        title={iconsOnly ? captureText : undefined}
       >
         <span className={styles.swap} aria-hidden>
           {/* 默认态：工作时间内 —— 采集中 */}

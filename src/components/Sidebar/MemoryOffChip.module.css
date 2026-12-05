@@ -44,3 +44,18 @@
 :global([data-layout="flat"]) .chip {
   border-radius: 5px;
 }
+
+/* Icons only (<html data-sidebar>): the warning icon alone. The text shows on hover */
+:global([data-sidebar="icons"]) .wrap {
+  padding: 0;
+}
+
+:global([data-sidebar="icons"]) .chip {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+:global([data-sidebar="icons"]) .text {
+  display: none;
+}

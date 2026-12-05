@@ -28,3 +28,22 @@ it("names the language button in the page language", () => {
   );
   expect(html).toContain('title="切换到「繁體中文」"');
 });
+
+// 只显示图标时状态文字藏起来了，鼠标停在状态点上要能看到
+it("shows the capture state on hover when the sidebar shows icons only", () => {
+  const html = renderToStaticMarkup(
+    <I18nextProvider i18n={i18n}>
+      <StatusFooter iconsOnly />
+    </I18nextProvider>,
+  );
+  expect(html).toContain('title="采集中"');
+});
+
+it("has no hover text on the capture row by default, the state is written there", () => {
+  const html = renderToStaticMarkup(
+    <I18nextProvider i18n={i18n}>
+      <StatusFooter />
+    </I18nextProvider>,
+  );
+  expect(html).not.toContain('title="采集中"');
+});
