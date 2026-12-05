@@ -1827,6 +1827,7 @@ name = "hindsight"
 version = "0.13.2"
 dependencies = [
  "aes-gcm",
+ "auto-launch",
  "base64 0.22.1",
  "chrono",
  "dirs 5.0.1",

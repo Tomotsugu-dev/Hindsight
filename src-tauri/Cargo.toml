@@ -23,6 +23,9 @@ tauri-plugin-dialog = "2"
 # The same version and features as tauri-plugin-dialog uses, so nothing new is built
 rfd = { version = "0.16", default-features = false, features = ["common-controls-v6"] }
 tauri-plugin-autostart = "2"
+# Finds and removes the autostart entry under the old app name, the same way the plugin adds it
+# (platform::rename_migration). The same version as tauri-plugin-autostart uses, so nothing new is built
+auto-launch = "0.5"
 tauri-plugin-single-instance = "2"
 tauri-plugin-os = "2"
 serde = { version = "1", features = ["derive"] }
