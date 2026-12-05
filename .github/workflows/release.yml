@@ -129,7 +129,7 @@ jobs:
             } >> "$GITHUB_OUTPUT"
           else
             echo "::warning::$NOTES_FILE 不存在，release body 用占位字符串"
-            echo "body=Hindsight ${TAG}" >> "$GITHUB_OUTPUT"
+            echo "body=Backglance ${TAG}" >> "$GITHUB_OUTPUT"
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
@@ -147,7 +147,7 @@ jobs:
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
         with:
           tagName: ${{ steps.notes.outputs.tag }}
-          releaseName: "Hindsight ${{ steps.notes.outputs.tag }}"
+          releaseName: "Backglance ${{ steps.notes.outputs.tag }}"
           releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: false
           # tag 含 -beta / -rc / -alpha 自动标 prerelease；正式版走稳定通道
