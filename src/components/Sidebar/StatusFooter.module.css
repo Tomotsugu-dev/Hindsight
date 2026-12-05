@@ -215,3 +215,22 @@
 :global([data-layout="flat"]) .dot {
   box-shadow: none;
 }
+
+/* Icons only (<html data-sidebar>): one centered icon per row, as wide as the links above. The
+   state and the language show on hover */
+:global([data-sidebar="icons"]) .footer {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+:global([data-sidebar="icons"]) .row {
+  padding: 0;
+}
+
+:global([data-sidebar="icons"]) .face {
+  justify-content: center;
+}
+
+:global([data-sidebar="icons"]) .text {
+  display: none;
+}

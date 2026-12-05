@@ -15,12 +15,24 @@ interface NavItemProps {
   end?: boolean;
   /** Short text after the label, such as 「新」 */
   badge?: string;
+  /** Hover text, for when the sidebar hides the label */
+  title?: string;
   /** When set, the item is a button that runs this instead of a link to `to`. Used by plugins
    * whose page opens in its own window */
   onClick?: () => void;
 }
 
-export function NavItem({ to, label, Icon, iconSrc, color, end, badge, onClick }: NavItemProps) {
+export function NavItem({
+  to,
+  label,
+  Icon,
+  iconSrc,
+  color,
+  end,
+  badge,
+  title,
+  onClick,
+}: NavItemProps) {
   const location = useLocation();
   const path = location.pathname;
   const cssVar = { "--icon-color": color } as CSSProperties;
@@ -64,6 +76,7 @@ export function NavItem({ to, label, Icon, iconSrc, color, end, badge, onClick }
         style={cssVar}
         className={`${styles.item} ${styles.button}`}
         data-part="nav-item"
+        title={title}
         onClick={onClick}
       >
         {content}
@@ -76,6 +89,7 @@ export function NavItem({ to, label, Icon, iconSrc, color, end, badge, onClick }
       style={cssVar}
       className={`${styles.item} ${isActive ? styles.active : ""}`}
       data-part="nav-item"
+      title={title}
       aria-current={isActive ? "page" : undefined}
     >
       {content}
