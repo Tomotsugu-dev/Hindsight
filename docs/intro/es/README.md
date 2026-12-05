@@ -111,17 +111,17 @@ Descarga el instalador para tu plataforma desde [Versiones](https://github.com/T
 
 ### Windows
 
-Descarga `hindsight_x.y.z_x64-setup.exe` y haz doble clic para instalarlo.
+Descarga `Backglance_x.y.z_x64-setup.exe` y haz doble clic para instalarlo.
 
 > ⚠️ El instalador todavía no tiene firma de código, así que Windows puede mostrar «Windows protegió su PC». Haz clic en «Más información» → «Ejecutar de todas formas».
 
 ### macOS
 
-Descarga `hindsight_x.y.z_universal.dmg`, haz doble clic para montar la imagen y arrastra Hindsight a la carpeta Aplicaciones.
+Descarga `Backglance_x.y.z_universal.dmg`, haz doble clic para montar la imagen y arrastra Backglance a la carpeta Aplicaciones.
 
 ### Linux
 
-Descarga `hindsight_x.y.z_amd64.deb` (Ubuntu 22.04 o posterior, Debian 12 o posterior) o `hindsight-x.y.z-1.x86_64.rpm` (Fedora) e instálalo. En una sesión Wayland, solo es compatible GNOME 46 a 51.
+Descarga `Backglance_x.y.z_amd64.deb` (Ubuntu 22.04 o posterior, Debian 12 o posterior) o `Backglance-x.y.z-1.x86_64.rpm` (Fedora) e instálalo. En una sesión Wayland, solo es compatible GNOME 46 a 51.
 
 #### Arch Linux
 

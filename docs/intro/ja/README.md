@@ -111,17 +111,17 @@
 
 ### Windows
 
-`hindsight_x.y.z_x64-setup.exe` をダウンロードしてダブルクリックでインストールできます。
+`Backglance_x.y.z_x64-setup.exe` をダウンロードしてダブルクリックでインストールできます。
 
 > ⚠️ インストーラーはまだコード署名されていないため、「WindowsによってPCが保護されました」と表示されることがあります。「詳細情報」→「実行」をクリックしてください。
 
 ### macOS
 
-`hindsight_x.y.z_universal.dmg` をダウンロードし、ダブルクリックでマウントしてから Hindsight を「アプリケーション」フォルダにドラッグします。
+`Backglance_x.y.z_universal.dmg` をダウンロードし、ダブルクリックでマウントしてから Backglance を「アプリケーション」フォルダにドラッグします。
 
 ### Linux
 
-`hindsight_x.y.z_amd64.deb`（Ubuntu 22.04 以降、Debian 12 以降）または `hindsight-x.y.z-1.x86_64.rpm`（Fedora）をダウンロードしてインストールします。Wayland セッションでは GNOME 46 – 51 のみ対応しています。
+`Backglance_x.y.z_amd64.deb`（Ubuntu 22.04 以降、Debian 12 以降）または `Backglance-x.y.z-1.x86_64.rpm`（Fedora）をダウンロードしてインストールします。Wayland セッションでは GNOME 46 – 51 のみ対応しています。
 
 #### Arch Linux
 
