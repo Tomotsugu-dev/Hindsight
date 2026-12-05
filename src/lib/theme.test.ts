@@ -8,6 +8,7 @@ const { store, tokens, dataset, sheets } = installFakeThemeDom();
 import {
   APP_THEMES,
   DENSITIES,
+  SIDEBAR_STYLES,
   applyTheme,
   customChoice,
   customIdOf,
@@ -15,10 +16,12 @@ import {
   getCurrentTheme,
   getStoredCustomTheme,
   getStoredDensity,
+  getStoredSidebarStyle,
   getStoredTheme,
   restoreTheme,
   setCustomTheme,
   setStoredDensity,
+  setStoredSidebarStyle,
   setStoredTheme,
   showFallbackTheme,
   subscribeTheme,
@@ -254,5 +257,50 @@ describe("界面密度", () => {
     setCustomTheme({ ...ocean, tokens: { "--density": "1.2" } });
     expect(dataset.density).toBe("compact");
     expect(tokens.get("--density")).toBe("1.2");
+  });
+});
+
+describe("侧边栏样式", () => {
+  beforeEach(() => {
+    applyTheme("minimal");
+    store.clear();
+    for (const key of Object.keys(dataset)) delete dataset[key];
+  });
+
+  it("默认、只显示图标、只显示文字三种，默认在前", () => {
+    expect(SIDEBAR_STYLES).toEqual(["default", "icons", "text"]);
+  });
+
+  it.each([
+    ["没存过", null],
+    ["存的值不认识", "wide"],
+  ])("%s时是默认", (_, saved) => {
+    if (saved !== null) store.set("hindsight.sidebarStyle", saved);
+    expect(getStoredSidebarStyle()).toBe("default");
+  });
+
+  it("选只显示图标：保存、写到 <html data-sidebar>、通知订阅者", () => {
+    const onChange = vi.fn();
+    const off = subscribeTheme(onChange);
+    setStoredSidebarStyle("icons");
+    off();
+
+    expect(store.get("hindsight.sidebarStyle")).toBe("icons");
+    expect(dataset.sidebar).toBe("icons");
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  // 默认时不留属性，侧边栏的样式和没加这个设置之前一样
+  it("选回默认：去掉 data-sidebar", () => {
+    setStoredSidebarStyle("text");
+    setStoredSidebarStyle("default");
+    expect(getStoredSidebarStyle()).toBe("default");
+    expect("sidebar" in dataset).toBe(false);
+  });
+
+  it("restoreTheme 也套用保存的侧边栏样式", () => {
+    store.set("hindsight.sidebarStyle", "text");
+    restoreTheme();
+    expect(dataset.sidebar).toBe("text");
   });
 });
