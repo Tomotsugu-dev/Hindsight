@@ -29,7 +29,7 @@ impl ReqwestHttp {
         let client = reqwest::Client::builder()
             .timeout(TIMEOUT)
             .redirect(redirect)
-            .user_agent(concat!("Hindsight/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("Backglance/", env!("CARGO_PKG_VERSION")))
             .build()
             .map_err(|e| Error::Other(format!("website icon HTTP client: {e}")))?;
         Ok(Self(client))
