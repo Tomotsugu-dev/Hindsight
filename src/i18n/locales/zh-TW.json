@@ -424,7 +424,7 @@
         "reveal": "顯示檔案",
         "error": "匯出失敗：{{message}}",
         "file": {
-          "title": "Hindsight 使用統計（{{start}} ～ {{end}}）",
+          "title": "Backglance 使用統計（{{start}} ～ {{end}}）",
           "metaExportedAt": "匯出時間：{{time}}",
           "metaRange": "統計範圍：{{start}} ～ {{end}}",
           "metaNote": "週 / 月統計按完整自然週（週一～週日）/ 自然月計算，可能超出所選範圍；應用程式表僅列 Top {{n}}。",
@@ -467,7 +467,7 @@
           "colDuration": "時長",
           "colSuperCategory": "大類",
           "colShare": "佔比",
-          "ovTitle": "Hindsight 使用統計",
+          "ovTitle": "Backglance 使用統計",
           "ovRange": "統計範圍",
           "ovDevice": "裝置範圍",
           "ovExported": "匯出時間",
@@ -578,30 +578,30 @@
   },
   "components": {
     "gnomeExtension": {
-      "off": "Hindsight 的 GNOME 擴充功能沒有開啟。",
+      "off": "Backglance 的 GNOME 擴充功能沒有開啟。",
       "enable": "開啟擴充功能",
       "enabling": "正在開啟…",
       "needsRelogin": "請嘗試登出並重新登入，以啟用 GNOME 擴充功能。",
-      "missing": "找不到 Hindsight 的 GNOME 擴充功能。請嘗試重新安裝 Hindsight。",
+      "missing": "找不到 Backglance 的 GNOME 擴充功能。請嘗試重新安裝 Backglance。",
       "allOff": "GNOME 關閉了所有擴充功能。請在「擴充功能」或「擴充套件管理員」應用程式中，重新開啟擴充功能總開關。",
-      "unsupported": "這個 GNOME 版本無法使用 Hindsight 的擴充功能。請升級到 GNOME 46 或更新的版本。",
-      "failed": "Hindsight 的 GNOME 擴充功能出錯了。請嘗試登出並重新登入。",
+      "unsupported": "這個 GNOME 版本無法使用 Backglance 的擴充功能。請升級到 GNOME 46 或更新的版本。",
+      "failed": "Backglance 的 GNOME 擴充功能出錯了。請嘗試登出並重新登入。",
       "enableFailed": "開啟失敗：{{msg}}"
     },
     "memoryStatus": {
       "offTitle": "螢幕記憶暫時無法使用",
-      "newerTitle": "需要更新 Hindsight",
+      "newerTitle": "需要更新 Backglance",
       "effect": "恢復前暫停記錄螢幕文字，搜尋與對話無法使用，其他統計不受影響。",
       "body": {
-        "diskFullOpen": "磁碟空間不足，無法開啟螢幕記憶資料。請釋放空間後重啟 Hindsight。",
-        "diskFullMigrate": "磁碟空間不足，螢幕記憶升級失敗。請釋放空間後重啟 Hindsight。",
-        "busy": "螢幕記憶資料正被其他程式佔用。請關閉其他 Hindsight 視窗後重啟。",
-        "corrupt": "螢幕記憶資料檔案已損壞，無法讀取。請嘗試重啟 Hindsight；如仍未恢復，請附上詳情回報給我們。",
-        "ioError": "讀寫螢幕記憶資料時發生錯誤。請嘗試重啟 Hindsight；如仍未恢復，請附上詳情回報給我們。",
-        "newer": "螢幕記憶資料已由 Hindsight {{version}} 升級，目前版本無法讀取，請更新至 {{version}} 或更高版本。",
-        "newerUnknown": "螢幕記憶資料已由較新版本的 Hindsight 升級，目前版本無法讀取，請更新 Hindsight。"
+        "diskFullOpen": "磁碟空間不足，無法開啟螢幕記憶資料。請釋放空間後重啟 Backglance。",
+        "diskFullMigrate": "磁碟空間不足，螢幕記憶升級失敗。請釋放空間後重啟 Backglance。",
+        "busy": "螢幕記憶資料正被其他程式佔用。請關閉其他 Backglance 視窗後重啟。",
+        "corrupt": "螢幕記憶資料檔案已損壞，無法讀取。請嘗試重啟 Backglance；如仍未恢復，請附上詳情回報給我們。",
+        "ioError": "讀寫螢幕記憶資料時發生錯誤。請嘗試重啟 Backglance；如仍未恢復，請附上詳情回報給我們。",
+        "newer": "螢幕記憶資料已由 Backglance {{version}} 升級，目前版本無法讀取，請更新至 {{version}} 或更高版本。",
+        "newerUnknown": "螢幕記憶資料已由較新版本的 Backglance 升級，目前版本無法讀取，請更新 Backglance。"
       },
-      "restart": "重啟 Hindsight",
+      "restart": "重啟 Backglance",
       "restartFailed": "重啟失敗：{{msg}}",
       "details": "詳情",
       "hideDetails": "收起",
@@ -1234,7 +1234,7 @@
         "headline": "未檢測到 NVIDIA CUDA。",
         "prefix": " 本機模型在 CPU 上執行會非常慢，建議先去",
         "linkText": " NVIDIA 官網安裝 CUDA Toolkit",
-        "suffix": "（≥ 12.4），重啟 Hindsight 後會自動切到 GPU 加速變體。"
+        "suffix": "（≥ 12.4），重啟 Backglance 後會自動切到 GPU 加速變體。"
       },
       "uninstallConfirm": "解除安裝本地 AI 引擎？模型檔案不受影響。",
       "uninstallConfirmTitle": "解除安裝本地 AI 引擎？",
@@ -1885,7 +1885,7 @@
       "export": {
         "frontmatterTitle": "{{dateLabel}}日報",
         "heading": "{{dateLabel}}日報 · {{date}}",
-        "intro": "由 Hindsight AI 生成 · {{summary}}",
+        "intro": "由 Backglance AI 生成 · {{summary}}",
         "segmentsCount": "共 {{count}} 段",
         "okCount": "{{count}} 已生成",
         "skipCount": "{{count}} 跳過",
@@ -2084,8 +2084,8 @@
     "install": {
       "title": "安裝「{{name}}」？",
       "trustTitle": "要信任 {{author}} 嗎？",
-      "notOfficial": "{{name}} 不是 Hindsight 官方的外掛，作者是 {{author}}。",
-      "notFromMarket": "{{name}} 不是從外掛市集下載的，沒有經過 Hindsight 審核。",
+      "notOfficial": "{{name}} 不是 Backglance 官方的外掛，作者是 {{author}}。",
+      "notFromMarket": "{{name}} 不是從外掛市集下載的，沒有經過 Backglance 審核。",
       "leakRisk": "此外掛有可能造成個人資訊外洩等後果。",
       "trustOnly": "請你仔細甄別，並只在你信任作者時安裝。",
       "confirm": "信任並安裝",

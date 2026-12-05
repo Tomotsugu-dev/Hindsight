@@ -424,7 +424,7 @@
         "reveal": "显示文件",
         "error": "导出失败：{{message}}",
         "file": {
-          "title": "Hindsight 使用统计（{{start}} ～ {{end}}）",
+          "title": "Backglance 使用统计（{{start}} ～ {{end}}）",
           "metaExportedAt": "导出时间：{{time}}",
           "metaRange": "统计范围：{{start}} ～ {{end}}",
           "metaNote": "周 / 月统计按完整自然周（周一～周日）/ 自然月计算，可能超出所选范围；应用表仅列 Top {{n}}。",
@@ -467,7 +467,7 @@
           "colDuration": "时长",
           "colSuperCategory": "大类",
           "colShare": "占比",
-          "ovTitle": "Hindsight 使用统计",
+          "ovTitle": "Backglance 使用统计",
           "ovRange": "统计范围",
           "ovDevice": "设备范围",
           "ovExported": "导出时间",
@@ -578,30 +578,30 @@
   },
   "components": {
     "gnomeExtension": {
-      "off": "Hindsight 的 GNOME 扩展没有打开。",
+      "off": "Backglance 的 GNOME 扩展没有打开。",
       "enable": "打开扩展",
       "enabling": "正在打开…",
       "needsRelogin": "请尝试注销并重新登录，以启用 GNOME 扩展。",
-      "missing": "没找到 Hindsight 的 GNOME 扩展。请尝试重新安装 Hindsight。",
+      "missing": "没找到 Backglance 的 GNOME 扩展。请尝试重新安装 Backglance。",
       "allOff": "GNOME 关掉了所有扩展。请在「扩展」或「扩展管理器」应用里，重新打开扩展总开关。",
-      "unsupported": "这个 GNOME 版本用不了 Hindsight 的扩展。请升级到 GNOME 46 或更新的版本。",
-      "failed": "Hindsight 的 GNOME 扩展出错了。请尝试注销并重新登录。",
+      "unsupported": "这个 GNOME 版本用不了 Backglance 的扩展。请升级到 GNOME 46 或更新的版本。",
+      "failed": "Backglance 的 GNOME 扩展出错了。请尝试注销并重新登录。",
       "enableFailed": "打开失败：{{msg}}"
     },
     "memoryStatus": {
       "offTitle": "屏幕记忆暂不可用",
-      "newerTitle": "需要更新 Hindsight",
+      "newerTitle": "需要更新 Backglance",
       "effect": "恢复前暂停记录屏幕文字，搜索和对话不可用，其他统计不受影响。",
       "body": {
-        "diskFullOpen": "磁盘空间不足，无法打开屏幕记忆数据。请释放空间后重启 Hindsight。",
-        "diskFullMigrate": "磁盘空间不足，屏幕记忆升级失败。请释放空间后重启 Hindsight。",
-        "busy": "屏幕记忆数据正被其他程序占用。请关闭其他 Hindsight 窗口后重启。",
-        "corrupt": "屏幕记忆数据文件已损坏，无法读取。请尝试重启 Hindsight；如仍未恢复，请附上详情反馈给我们。",
-        "ioError": "读写屏幕记忆数据时出错。请尝试重启 Hindsight；如仍未恢复，请附上详情反馈给我们。",
-        "newer": "屏幕记忆数据已由 Hindsight {{version}} 升级，当前版本无法读取，请更新至 {{version}} 或更高版本。",
-        "newerUnknown": "屏幕记忆数据已由更高版本的 Hindsight 升级，当前版本无法读取，请更新 Hindsight。"
+        "diskFullOpen": "磁盘空间不足，无法打开屏幕记忆数据。请释放空间后重启 Backglance。",
+        "diskFullMigrate": "磁盘空间不足，屏幕记忆升级失败。请释放空间后重启 Backglance。",
+        "busy": "屏幕记忆数据正被其他程序占用。请关闭其他 Backglance 窗口后重启。",
+        "corrupt": "屏幕记忆数据文件已损坏，无法读取。请尝试重启 Backglance；如仍未恢复，请附上详情反馈给我们。",
+        "ioError": "读写屏幕记忆数据时出错。请尝试重启 Backglance；如仍未恢复，请附上详情反馈给我们。",
+        "newer": "屏幕记忆数据已由 Backglance {{version}} 升级，当前版本无法读取，请更新至 {{version}} 或更高版本。",
+        "newerUnknown": "屏幕记忆数据已由更高版本的 Backglance 升级，当前版本无法读取，请更新 Backglance。"
       },
-      "restart": "重启 Hindsight",
+      "restart": "重启 Backglance",
       "restartFailed": "重启失败：{{msg}}",
       "details": "详情",
       "hideDetails": "收起",
@@ -1234,7 +1234,7 @@
         "headline": "未检测到 NVIDIA CUDA。",
         "prefix": " 本地模型在 CPU 上运行会非常慢，建议先去",
         "linkText": " NVIDIA 官网安装 CUDA Toolkit",
-        "suffix": "（≥ 12.4），重启 Hindsight 后会自动切到 GPU 加速变体。"
+        "suffix": "（≥ 12.4），重启 Backglance 后会自动切到 GPU 加速变体。"
       },
       "uninstallConfirm": "卸载本地 AI 引擎？模型文件不受影响。",
       "uninstallConfirmTitle": "卸载本地 AI 引擎？",
@@ -1885,7 +1885,7 @@
       "export": {
         "frontmatterTitle": "{{dateLabel}}日报",
         "heading": "{{dateLabel}}日报 · {{date}}",
-        "intro": "由 Hindsight AI 生成 · {{summary}}",
+        "intro": "由 Backglance AI 生成 · {{summary}}",
         "segmentsCount": "共 {{count}} 段",
         "okCount": "{{count}} 已生成",
         "skipCount": "{{count}} 跳过",
@@ -2084,8 +2084,8 @@
     "install": {
       "title": "安装 “{{name}}”？",
       "trustTitle": "要信任 {{author}} 吗？",
-      "notOfficial": "{{name}} 不是 Hindsight 官方的插件，作者是 {{author}}。",
-      "notFromMarket": "{{name}} 不是从插件市场下载的，没有经过 Hindsight 审核。",
+      "notOfficial": "{{name}} 不是 Backglance 官方的插件，作者是 {{author}}。",
+      "notFromMarket": "{{name}} 不是从插件市场下载的，没有经过 Backglance 审核。",
       "leakRisk": "此插件有可能造成个人信息泄漏等后果。",
       "trustOnly": "请你仔细甄别，并只在你信任作者时安装。",
       "confirm": "信任并安装",
