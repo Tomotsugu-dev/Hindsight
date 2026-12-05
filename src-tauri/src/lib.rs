@@ -153,6 +153,10 @@ pub fn run() {
             // macOS：老版本 LaunchAgent 自启迁移到登录项（显示 app 名）；无 plist 时 no-op
             bootstrap::migrate_autostart_launch_agent(&handle);
 
+            // Linux: restore the GNOME dock favorite after the `.desktop` filename changed. Runs
+            // `gsettings` off the main thread.
+            tauri::async_runtime::spawn_blocking(platform::rename_migration::migrate_dock_favorite);
+
             // ort load-dynamic 找 onnxruntime DLL 用（OCR 引擎依赖）。
             // 必须在任何 ONNX session 创建之前完成。
             crate::ai::embedding_runtime::init_dylib_path();

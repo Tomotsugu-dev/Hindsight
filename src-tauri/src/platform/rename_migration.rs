@@ -1,9 +1,10 @@
 //! Migrates OS-visible entries left under the previous app name (`hindsight`) to `Backglance`.
 //!
 //! The binary name, bundle identifier, and user data directories keep the old name, so user data
-//! is untouched. This module handles these user-visible OS entries:
+//! is untouched. This module handles the three user-visible OS entries:
 //! - macOS: `.app` bundle rename (`hindsight.app` → `Backglance.app`) and sibling bundle cleanup;
-//! - All platforms: autostart registration.
+//! - All platforms: autostart registration;
+//! - Linux GNOME: pinned dock favorite.
 //!
 //! Windows shortcuts and the "Installed apps" registry entry are migrated by the installer
 //! (`nsis/installer_hooks.nsh`). Debug builds skip all steps so development runs never overwrite
@@ -12,7 +13,7 @@
 #[cfg(any(target_os = "macos", test))]
 use std::path::Path;
 
-#[cfg(any(target_os = "macos", test))]
+#[cfg(any(target_os = "macos", target_os = "linux", test))]
 use super::PRODUCT_NAME;
 
 /// App name before the rebrand.
@@ -316,6 +317,78 @@ fn old_autostart() -> auto_launch::Result<auto_launch::AutoLaunch> {
         .build()
 }
 
+// ── Linux GNOME dock favorite migration ──────────────────────────────────────
+
+/// Restores the app in GNOME's pinned dock favorites after the `.desktop` file was renamed.
+///
+/// `.deb` and `.rpm` packages previously installed `hindsight.desktop` and now install
+/// `Backglance.desktop`. Because GNOME tracks favorites by `.desktop` filename, upgrading drops
+/// the pinned icon unless the entry is updated.
+#[cfg(target_os = "linux")]
+pub fn migrate_dock_favorite() {
+    if cfg!(debug_assertions) {
+        return;
+    }
+    let old = format!("{OLD_NAME}.desktop");
+    let new = format!("{PRODUCT_NAME}.desktop");
+    // The AUR package still installs `hindsight.desktop`, so skip when the new file is absent.
+    if !std::path::Path::new("/usr/share/applications")
+        .join(&new)
+        .exists()
+    {
+        return;
+    }
+    let gsettings = |args: &[&str]| std::process::Command::new("gsettings").args(args).output();
+    let list = match gsettings(&["get", "org.gnome.shell", "favorite-apps"]) {
+        Ok(out) if out.status.success() => String::from_utf8_lossy(&out.stdout).into_owned(),
+        // Not running GNOME.
+        _ => return,
+    };
+    let Some(updated) = replace_favorite(list.trim(), &old, &new) else {
+        return;
+    };
+    match gsettings(&["set", "org.gnome.shell", "favorite-apps", updated.as_str()]) {
+        Ok(out) if out.status.success() => {
+            log::info!("Moved the dock favorite from {old} to {new}")
+        }
+        Ok(out) => log::warn!(
+            "Could not move the dock favorite: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        ),
+        Err(e) => log::warn!("Could not move the dock favorite: {e}"),
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn migrate_dock_favorite() {}
+
+/// Replaces `old` with `new` in a `gsettings` string-array list, or returns `None` if `old` is
+/// absent or the format is unrecognized.
+///
+/// `list` has the `gsettings` array format `['a.desktop', 'b.desktop']`.
+#[cfg(any(target_os = "linux", test))]
+fn replace_favorite(list: &str, old: &str, new: &str) -> Option<String> {
+    let inner = list.strip_prefix('[')?.strip_suffix(']')?;
+    let ids = inner
+        .split(',')
+        .map(|item| item.trim().strip_prefix('\'')?.strip_suffix('\''))
+        .collect::<Option<Vec<&str>>>()?;
+    if !ids.contains(&old) {
+        return None;
+    }
+    let has_new = ids.contains(&new);
+    let mut moved = Vec::with_capacity(ids.len());
+    for id in ids {
+        if id != old {
+            moved.push(id);
+        } else if !has_new {
+            moved.push(new);
+        }
+    }
+    let quoted: Vec<String> = moved.iter().map(|id| format!("'{id}'")).collect();
+    Some(format!("[{}]", quoted.join(", ")))
+}
+
 #[cfg(test)]
 mod tests {
     use std::path::PathBuf;
@@ -464,5 +537,38 @@ mod tests {
     #[test]
     fn old_autostart_is_named_hindsight() {
         assert_eq!(old_autostart().unwrap().get_app_name(), "hindsight");
+    }
+
+    // ── GNOME 程序坞收藏迁移 ──
+
+    fn replace(list: &str) -> Option<String> {
+        replace_favorite(list, "hindsight.desktop", "Backglance.desktop")
+    }
+
+    #[test]
+    fn replace_favorite_keeps_the_place() {
+        let list = "['firefox.desktop', 'hindsight.desktop', 'org.gnome.Nautilus.desktop']";
+        let moved = "['firefox.desktop', 'Backglance.desktop', 'org.gnome.Nautilus.desktop']";
+        assert_eq!(replace(list).as_deref(), Some(moved));
+    }
+
+    // 新名字已经在收藏里：只去掉旧的，不重复
+    #[test]
+    fn replace_favorite_drops_the_old_one_when_both_are_there() {
+        let list = "['Backglance.desktop', 'hindsight.desktop']";
+        assert_eq!(replace(list).as_deref(), Some("['Backglance.desktop']"));
+    }
+
+    #[test]
+    fn replace_favorite_leaves_lists_without_the_old_one() {
+        assert_eq!(replace("['firefox.desktop']"), None);
+        // 空列表 gsettings 打印成 @as []
+        assert_eq!(replace("@as []"), None);
+    }
+
+    // 读不懂的格式不改
+    #[test]
+    fn replace_favorite_leaves_lists_it_cannot_read() {
+        assert_eq!(replace("['hindsight.desktop', firefox.desktop]"), None);
     }
 }
