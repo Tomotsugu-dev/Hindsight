@@ -128,7 +128,7 @@ export function Sidebar() {
   // 侧栏宽度按"当前语言最长导航标签的真实文字宽"取最短适配——每种语言各自贴合，不截断、
   // 也不为最长语言留空白；以后加新语言也自动。scrollWidth 拿的是完整文字宽（即便 CSS
   // 省略号截断也准）；+86 = icon + gap + 各层 padding 的固定 chrome(82) 再留 4px 余量；
-  // 下限 150 保证品牌 "Hindsight" 不被挤掉。
+  // 下限 160 保证品牌 "Backglance" 不被挤掉（14px 系统字体约 75px，下限时留给它 86px）。
   useLayoutEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
@@ -141,7 +141,7 @@ export function Sidebar() {
         maxLabel = Math.max(maxLabel, el.scrollWidth + (badge ? badge.offsetWidth + gap : 0));
       }
       if (maxLabel === 0) return;
-      const width = Math.min(220, Math.max(150, Math.ceil(maxLabel) + 86));
+      const width = Math.min(220, Math.max(160, Math.ceil(maxLabel) + 86));
       document.documentElement.style.setProperty("--sidebar-width", `${width}px`);
     };
     measure();
@@ -153,7 +153,7 @@ export function Sidebar() {
     <aside className={styles.sidebar} data-part="sidebar">
       <div className={styles.brand} data-tauri-drag-region>
         <img className={styles.logoMark} src={logoUrl} alt="" aria-hidden draggable={false} />
-        <span className={styles.logoText}>Hindsight</span>
+        <span className={styles.logoText}>Backglance</span>
       </div>
 
       {/* Logo 下方独立一行：账户/云同步入口（沿用 footer .row 同款样式）。
