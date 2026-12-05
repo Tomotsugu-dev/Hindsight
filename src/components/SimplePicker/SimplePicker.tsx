@@ -21,6 +21,9 @@ interface SimplePickerProps<T extends string> {
   size?: ControlSize;
   /** 按钮的悬停提示，也是读屏软件读的名字 */
   title?: string;
+  /** Other texts the button is also wide enough for. Pickers in one section pass each other's
+   * labels, so they are as wide as each other */
+  widthLabels?: string[];
 }
 
 /**
@@ -40,6 +43,7 @@ export function SimplePicker<T extends string>({
   icon: Icon,
   size = "sm",
   title,
+  widthLabels = [],
 }: SimplePickerProps<T>) {
   const { open, wrapRef, toggle, close } = usePicker();
   const current = options.find((o) => o.value === value);
@@ -84,9 +88,9 @@ export function SimplePicker<T extends string>({
             切换不抖。隐藏的 measure span 只撑宽，可见的 label 居中显示。 */}
         <span className={styles.labelStack}>
           <span className={styles.label}>{current?.label ?? ""}</span>
-          {options.map((opt) => (
-            <span key={opt.value} className={styles.labelMeasure} aria-hidden>
-              {opt.label}
+          {[...new Set([...options.map((opt) => opt.label), ...widthLabels])].map((label) => (
+            <span key={label} className={styles.labelMeasure} aria-hidden>
+              {label}
             </span>
           ))}
         </span>

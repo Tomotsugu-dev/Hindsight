@@ -62,6 +62,26 @@ it("选过只显示图标，再打开设置时显示只显示图标", () => {
   expect(html).not.toContain(">默认<");
 });
 
+it("两个下拉按钮按同一组文字定宽，所以一样宽", () => {
+  const html = renderToStaticMarkup(
+    <I18nextProvider i18n={i18n}>
+      <LayoutSection />
+    </I18nextProvider>,
+  );
+  // 每个按钮里藏着的定宽文字，排好序比较
+  const widthTexts = html
+    .split('data-part="select"')
+    .slice(1)
+    .map((button) =>
+      [...button.split("</button>")[0].matchAll(/aria-hidden="true">([^<]*)<\/span>/g)]
+        .map((m) => m[1])
+        .sort(),
+    );
+  expect(widthTexts).toHaveLength(2);
+  expect(widthTexts[0]).toContain("只显示图标");
+  expect(widthTexts[0]).toEqual(widthTexts[1]);
+});
+
 /** 语言文件里 settings.appearance 下某一组文案；没有时是 undefined */
 function group(locale: unknown, name: string): Record<string, unknown> | undefined {
   let node: unknown = locale;
