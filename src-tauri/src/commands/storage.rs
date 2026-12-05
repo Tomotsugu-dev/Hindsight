@@ -10,7 +10,8 @@ use serde::Serialize;
 use tauri::State;
 
 use crate::capture::CaptureService;
-use crate::repo::settings;
+use crate::memory::MemoryHandle;
+use crate::repo::{relink, settings};
 use crate::storage::{db_path, utc_now_rfc3339, DbError, DbPool, SqliteResultExt};
 use crate::sync::engine::SyncEngine;
 
@@ -475,6 +476,34 @@ pub async fn open_screenshots_dir(pool: State<'_, DbPool>) -> Result<(), String>
     .map_err(|e| e.to_string())??;
 
     Ok(())
+}
+
+/// Counts the screenshots in `root`. When the user changes the screenshot folder, the frontend
+/// uses it to ask whether to move them.
+#[tauri::command]
+pub async fn count_screenshots(
+    pool: State<'_, DbPool>,
+    mem: State<'_, MemoryHandle>,
+    root: String,
+) -> Result<usize, String> {
+    relink::count_screenshots(&pool, mem.settled().await, Path::new(&root))
+        .await
+        .map_err(String::from)
+}
+
+/// Moves the screenshots in `from` into `to`, and returns how many were moved.
+#[tauri::command]
+pub async fn move_screenshots(
+    pool: State<'_, DbPool>,
+    mem: State<'_, MemoryHandle>,
+    from: String,
+    to: String,
+) -> Result<usize, String> {
+    let report =
+        relink::move_screenshots(&pool, mem.settled().await, Path::new(&from), Path::new(&to))
+            .await
+            .map_err(String::from)?;
+    Ok(report.moved)
 }
 
 /// 递归统计目录下所有文件字节数（含子目录），失败的子节点跳过。

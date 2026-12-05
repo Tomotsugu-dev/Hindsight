@@ -828,6 +828,9 @@ export const api = {
     console.warn("[demo] purgeScreenshots 在 demo 模式下不会真的清除数据");
   },
   openScreenshotsDir: async (): Promise<void> => sayDesktopOnly(),
+  // No files in the demo, so changing the folder does not ask to move anything
+  countScreenshots: async (_root: string): Promise<number> => 0,
+  moveScreenshots: async (_from: string, _to: string): Promise<number> => 0,
   getDataRoot: async (): Promise<string> => "C:\\Users\\demo\\AppData\\Roaming\\Hindsight",
   setDataRoot: async (_path: string): Promise<void> => {},
 

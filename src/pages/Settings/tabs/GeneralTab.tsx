@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { open } from "@tauri-apps/plugin-dialog";
 import { platform } from "@tauri-apps/plugin-os";
 import { Aperture, Clock, Languages, Rocket } from "lucide-react";
 import { Button } from "../../../components/Button/Button";
 import { Section } from "../../../components/FormLayout/Section";
 import { Row } from "../../../components/FormLayout/Row";
 import { Toggle } from "../../../components/FormControls/Toggle";
-import { PathField } from "../../../components/FormControls/PathField";
 import { Slider } from "../../../components/FormControls/Slider";
 import { TimeRangeList } from "../../../components/FormControls/TimeRangeList";
 import { SimplePicker } from "../../../components/SimplePicker/SimplePicker";
@@ -25,8 +23,6 @@ export default function GeneralTab() {
   const { t } = useTranslation();
   const { settings, update } = useSettings();
   const [locale, setLocale] = useLocale();
-  const [dataRoot, setDataRoot] = useState<string>("");
-  const [pendingDataRoot, setPendingDataRoot] = useState<string | null>(null);
   // macOS 关闭按钮在窗口左上角；Win/Linux 在右上角。文案要根据平台变。
   const [isMacOS, setIsMacOS] = useState(false);
   // 历史截图回填：登记 + 立即识别，识别跑完积压才返回（可能数分钟）
@@ -36,44 +32,10 @@ export default function GeneralTab() {
   const [ocrConfirm, setOcrConfirm] = useState<null | "resident" | "backfill">(null);
 
   useEffect(() => {
-    api
-      .getDataRoot()
-      .then(setDataRoot)
-      .catch(() => setDataRoot(""));
     setIsMacOS(platform() === "macos");
   }, []);
 
   if (!settings) return null;
-
-  const pickScreenshotDir = async () => {
-    try {
-      const picked = await open({
-        directory: true,
-        multiple: false,
-        defaultPath: settings.screenshotPath || undefined,
-      });
-      if (typeof picked === "string" && picked.length > 0) {
-        update({ screenshotPath: picked });
-      }
-    } catch (e) {
-      logError("general.pickScreenshotDir", e);
-    }
-  };
-
-  const pickDataDir = async () => {
-    try {
-      const picked = await open({
-        directory: true,
-        multiple: false,
-        defaultPath: dataRoot || undefined,
-      });
-      if (typeof picked === "string" && picked.length > 0 && picked !== dataRoot) {
-        setPendingDataRoot(picked);
-      }
-    } catch (e) {
-      logError("general.pickDataDir", e);
-    }
-  };
 
   /** 确认下载 OCR 组件(带进度),完成后自动继续用户原本要做的动作。 */
   const downloadOcrThen = async (kind: "resident" | "backfill") => {
@@ -171,17 +133,6 @@ export default function GeneralTab() {
       clearInterval(timer);
       setBackfillBusy(false);
     }
-  };
-
-  const confirmDataRoot = async () => {
-    if (!pendingDataRoot) return;
-    try {
-      await api.setDataRoot(pendingDataRoot);
-      setDataRoot(pendingDataRoot);
-    } catch (e) {
-      logError("general.saveDataRoot", e);
-    }
-    setPendingDataRoot(null);
   };
 
   return (
@@ -284,25 +235,6 @@ export default function GeneralTab() {
             suffix={t("common.units.minutes")}
           />
         </Row>
-        <Row
-          label={t("settings.general.capture.screenshotPathLabel")}
-          disabled={!settings.captureEnabled}
-        >
-          {/* TODO: the path is saved while the user types it, so with capture on, screenshots
-              can go into a half-typed folder. Save it only when the user picks a folder or
-              presses Enter */}
-          <PathField
-            value={settings.screenshotPath}
-            onChange={(v) => update({ screenshotPath: v })}
-            onPick={pickScreenshotDir}
-          />
-        </Row>
-        <Row
-          label={t("settings.general.capture.dataPathLabel")}
-          labelHint={t("settings.general.capture.dataPathHint")}
-        >
-          <PathField value={dataRoot} onPick={pickDataDir} readOnly />
-        </Row>
       </Section>
 
       <Section
@@ -360,19 +292,6 @@ export default function GeneralTab() {
           if (kind) void downloadOcrThen(kind);
         }}
         onCancel={() => setOcrConfirm(null)}
-      />
-      <ConfirmDialog
-        open={pendingDataRoot !== null}
-        title={t("settings.general.dataRootDialog.title")}
-        message={t("settings.general.dataRootDialog.message", {
-          path: pendingDataRoot ?? "",
-          oldPath: dataRoot,
-        })}
-        confirmLabel={t("common.save")}
-        cancelLabel={t("common.cancel")}
-        variant="primary"
-        onConfirm={confirmDataRoot}
-        onCancel={() => setPendingDataRoot(null)}
       />
     </>
   );

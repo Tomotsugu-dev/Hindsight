@@ -283,9 +283,6 @@
         "idleLabel": "Tiempo de inactividad",
         "idleDescription": "Considera que te has ausentado tras este tiempo sin actividad de ratón o teclado.",
         "idleHint": "La detección usa eventos de ratón / teclado / trackpad a nivel de sistema.\nPon 0 para desactivarla (no se activará nunca).",
-        "screenshotPathLabel": "Carpeta de capturas de pantalla",
-        "dataPathLabel": "Carpeta de datos",
-        "dataPathHint": "Ubicación de la base de datos y raíz predeterminada de las capturas de pantalla. Cambiarla exige reiniciar, y los datos antiguos deben migrarse a mano.",
         "backfillLabel": "Indexar capturas antiguas",
         "backfillDescription": "Añade al índice de texto las capturas hechas antes de activar la memoria de pantalla, para que el Chat pueda buscarlas.",
         "backfillButton": "Indexar y reconocer",
@@ -312,13 +309,22 @@
         "autoStartLabel": "Iniciar con el sistema",
         "silentStartLabel": "Inicio silencioso",
         "minimizeToTrayLabel": "Minimizar a la bandeja del sistema al cerrar"
+      }
+    },
+    "data": {
+      "moveScreenshotsDialog": {
+        "title": "¿Mover las capturas de pantalla?",
+        "message": "Capturas en la carpeta anterior: {{count}}\n{{oldPath}}\n\nLas capturas nuevas se guardarán en la carpeta nueva.",
+        "confirm": "Mover",
+        "cancel": "No mover",
+        "done": "Capturas movidas: {{moved}}.",
+        "doneWithLeft": "Capturas movidas: {{moved}}. Quedan en la carpeta anterior: {{left}} (la carpeta nueva ya tiene un archivo con el mismo nombre, o no se pudo mover).",
+        "failed": "El traslado se detuvo por un error. Las capturas ya movidas vuelven a aparecer al reiniciar la aplicación."
       },
       "dataRootDialog": {
         "title": "¿Cambiar la carpeta de datos?",
         "message": "Nueva ruta: {{path}}\n\nHay que reiniciar para que el cambio surta efecto.\n\nLa base de datos y las capturas de pantalla de la carpeta anterior no se migran automáticamente: si quieres conservar tu historial, copia primero el contenido de {{oldPath}} a la nueva ubicación."
-      }
-    },
-    "data": {
+      },
       "storage": {
         "title": "Almacenamiento",
         "description": "Retención de las capturas de pantalla y uso actual. La base de datos nunca se borra automáticamente.",
@@ -327,6 +333,9 @@
         "retentionForever": "Para siempre",
         "currentUsageLabel": "Uso actual",
         "currentUsageDescription": "Actividad {{db}} · Texto de pantalla (OCR) {{mem}} · Capturas de pantalla {{shots}}",
+        "screenshotPathLabel": "Carpeta de capturas de pantalla",
+        "dataPathLabel": "Carpeta de datos",
+        "dataPathHint": "Ubicación de la base de datos y raíz predeterminada de las capturas de pantalla. Cambiarla exige reiniciar, y los datos antiguos deben migrarse a mano.",
         "modelsPathLabel": "Carpeta de modelos de IA",
         "modelsPathHint": "Tras cambiar la ruta, los modelos de la carpeta anterior no se migran: cópialos a mano o vuelve a descargarlos en la nueva ubicación."
       },

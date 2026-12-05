@@ -956,6 +956,10 @@ export const api = {
    *  必须已登录；deviceId == self 会被后端拒（请走 purgeCloudData）。 */
   forgetRemoteDevice: (deviceId: string) => invoke<number>("forget_remote_device", { deviceId }),
   openScreenshotsDir: () => invoke<void>("open_screenshots_dir"),
+  /** How many stored screenshots are in `root`. */
+  countScreenshots: (root: string) => invoke<number>("count_screenshots", { root }),
+  /** Moves the screenshots in `from` into `to`, and returns how many were moved. */
+  moveScreenshots: (from: string, to: string) => invoke<number>("move_screenshots", { from, to }),
   getDataRoot: () => invoke<string>("get_data_root"),
   setDataRoot: (path: string) => invoke<void>("set_data_root", { path }),
   listDevices: () => invoke<DeviceRow[]>("list_devices"),

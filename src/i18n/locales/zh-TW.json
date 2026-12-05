@@ -283,9 +283,6 @@
         "idleLabel": "閒置閾值",
         "idleDescription": "鼠鍵超過這個時間無操作時視為離開。",
         "idleHint": "判斷依據是系統級的滑鼠 / 鍵盤 / 觸控板事件。\n置為 0 相當於永遠不觸發。",
-        "screenshotPathLabel": "截圖儲存路徑",
-        "dataPathLabel": "資料儲存路徑",
-        "dataPathHint": "資料庫與預設截圖根目錄所在位置。更改後需重啟應用程式，舊資料需手動遷移。",
         "backfillLabel": "回填歷史截圖",
         "backfillDescription": "把開啟螢幕記憶之前的舊截圖補錄進文字索引，補完即可在「對話」裡搜到。",
         "backfillButton": "回填並辨識",
@@ -312,13 +309,22 @@
         "autoStartLabel": "開機自動啟動",
         "silentStartLabel": "靜默啟動",
         "minimizeToTrayLabel": "關閉後最小化到右下角托盤"
+      }
+    },
+    "data": {
+      "moveScreenshotsDialog": {
+        "title": "是否遷移截圖？",
+        "message": "原目錄中有 {{count}} 張截圖：\n{{oldPath}}\n\n之後的新截圖會儲存到新目錄。",
+        "confirm": "遷移",
+        "cancel": "不遷移",
+        "done": "已遷移 {{moved}} 張截圖。",
+        "doneWithLeft": "已遷移 {{moved}} 張截圖，{{left}} 張留在舊資料夾（新資料夾裡已有同名檔案，或檔案無法移動）。",
+        "failed": "遷移時出錯了。已經搬過去的截圖，重新啟動應用程式後會再次顯示。"
       },
       "dataRootDialog": {
         "title": "切換資料儲存路徑？",
         "message": "新路徑：{{path}}\n\n儲存後需要重啟應用程式才會生效。\n\n舊目錄的資料庫與截圖不會自動遷移——若想保留歷史，請先手動把 {{oldPath}} 下的內容複製到新位置。"
-      }
-    },
-    "data": {
+      },
       "storage": {
         "title": "儲存",
         "description": "截圖保留時長和當前佔用情況；資料庫永不自動清理。",
@@ -327,6 +333,9 @@
         "retentionForever": "永久",
         "currentUsageLabel": "當前佔用",
         "currentUsageDescription": "活動記錄 {{db}} · 截圖文字（OCR）{{mem}} · 截圖 {{shots}}",
+        "screenshotPathLabel": "截圖儲存路徑",
+        "dataPathLabel": "資料儲存路徑",
+        "dataPathHint": "資料庫與預設截圖根目錄所在位置。更改後需重啟應用程式，舊資料需手動遷移。",
         "modelsPathLabel": "AI 模型儲存路徑",
         "modelsPathHint": "切換路徑後，舊目錄裡的模型不會自動遷移——要麼手動拷過去，要麼在新路徑裡重新下載。"
       },

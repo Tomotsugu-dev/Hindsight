@@ -195,17 +195,11 @@ pub fn run() {
                     bootstrap::show_or_recreate_main(&handle);
                 }
 
-                // 截图目录同 data_root(见 setup 开头):加进 asset 协议白名单,
-                // 搜索页 / 证据卡的截图预览在自定义目录($HOME 之外)下也能加载。
-                // 运行中改截图目录后需重启才对新目录生效,可接受。
-                if !cfg.screenshot_path.trim().is_empty() {
-                    if let Err(e) = handle
-                        .asset_protocol_scope()
-                        .allow_directory(&cfg.screenshot_path, true)
-                    {
-                        log::warn!("把截图目录加入 asset 协议白名单失败(截图预览可能显示不出): {e}");
-                    }
-                }
+                // TODO: only the current screenshot folder is allowed. If the user changes the
+                // folder without moving the screenshots, and the old folder is outside `$HOME` and
+                // the data folder, search still finds the old screenshots after a restart, but
+                // their images do not show.
+                allow_screenshot_dir(&handle, &cfg.screenshot_path);
 
                 // Windows 自启动自愈:HKCU Run 项在旧版卸载(双装迁移清理)时会被
                 // 连带删除,而它原本只在用户切设置开关时写入。设置说开就每次启动
@@ -367,6 +361,8 @@ pub fn run() {
             commands::storage::purge_cloud_data,
             commands::storage::forget_remote_device,
             commands::storage::open_screenshots_dir,
+            commands::storage::count_screenshots,
+            commands::storage::move_screenshots,
             commands::storage::get_data_root,
             commands::storage::set_data_root,
             commands::storage::write_text_file,
@@ -544,5 +540,20 @@ async fn relink_moved_screenshots(pool: &DbPool, mem: &memory::MemoryHandle) {
         ),
         Ok(_) => {}
         Err(e) => log::warn!("relink: failed: {e}"),
+    }
+}
+
+/// Recursively adds `path` to Tauri's `asset://` protocol allowlist so the frontend can display
+/// screenshots stored outside `$HOME` (the static scope in `tauri.conf.json` only allows
+/// `$HOME/**`).
+///
+/// Called on startup and whenever the user changes the screenshot folder so previews load without
+/// restarting. Errors are logged and ignored.
+pub(crate) fn allow_screenshot_dir(app: &tauri::AppHandle, path: &str) {
+    if path.trim().is_empty() {
+        return;
+    }
+    if let Err(e) = app.asset_protocol_scope().allow_directory(path, true) {
+        log::warn!("could not allow the screenshot folder, so its screenshots may not show: {e}");
     }
 }

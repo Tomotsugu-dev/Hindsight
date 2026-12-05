@@ -9,9 +9,11 @@ import {
   DatabaseBackup,
   DatabaseZap,
   FileDown,
+  FolderCog,
   FolderOpen,
   HardDrive,
   ImageDown,
+  Images,
   PieChart,
   Trash2,
 } from "lucide-react";
@@ -45,6 +47,16 @@ export default function DataTab() {
   // 避免用户连点 / 在一个 destructive op 跑到一半时触发另一个。busy 的那一个按钮显示
   // spinner + busy 文案；其它两个走 :disabled 的灰色路径。
   const [busyTarget, setBusyTarget] = useState<PurgeTarget | null>(null);
+  const [dataRoot, setDataRoot] = useState<string>("");
+  const [pendingDataRoot, setPendingDataRoot] = useState<string | null>(null);
+  // After the screenshot folder changes: whether to move the screenshots of the old folder
+  const [pendingMove, setPendingMove] = useState<null | {
+    from: string;
+    to: string;
+    count: number;
+  }>(null);
+  const [moveBusy, setMoveBusy] = useState(false);
+  const [moveMsg, setMoveMsg] = useState("");
 
   const refreshStorage = () => {
     api
@@ -57,6 +69,13 @@ export default function DataTab() {
     refreshStorage();
     const t = setInterval(refreshStorage, 30_000);
     return () => clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    api
+      .getDataRoot()
+      .then(setDataRoot)
+      .catch(() => setDataRoot(""));
   }, []);
 
   // 「移除本设备」要先登录：打开页面时取一次登录状态，窗口聚焦时再刷
@@ -145,6 +164,74 @@ export default function DataTab() {
     }
   };
 
+  const pickScreenshotDir = async () => {
+    try {
+      const picked = await open({
+        directory: true,
+        multiple: false,
+        defaultPath: settings.screenshotPath || undefined,
+      });
+      if (typeof picked !== "string" || picked.length === 0 || picked === settings.screenshotPath) {
+        return;
+      }
+      const from = settings.screenshotPath;
+      update({ screenshotPath: picked });
+      setMoveMsg("");
+      const count = from ? await api.countScreenshots(from) : 0;
+      if (count > 0) setPendingMove({ from, to: picked, count });
+    } catch (e) {
+      logError("data.pickScreenshotDir", e);
+    }
+  };
+
+  const confirmMove = async () => {
+    if (!pendingMove) return;
+    setMoveBusy(true);
+    try {
+      const moved = await api.moveScreenshots(pendingMove.from, pendingMove.to);
+      // `moved` can be larger than `count`: it also counts screenshots that the user moved by hand
+      const left = Math.max(pendingMove.count - moved, 0);
+      setMoveMsg(
+        left > 0
+          ? t("settings.data.moveScreenshotsDialog.doneWithLeft", { moved, left })
+          : t("settings.data.moveScreenshotsDialog.done", { moved }),
+      );
+      refreshStorage();
+    } catch (e) {
+      logError("data.moveScreenshots", e);
+      setMoveMsg(t("settings.data.moveScreenshotsDialog.failed"));
+    } finally {
+      setMoveBusy(false);
+      setPendingMove(null);
+    }
+  };
+
+  const pickDataDir = async () => {
+    try {
+      const picked = await open({
+        directory: true,
+        multiple: false,
+        defaultPath: dataRoot || undefined,
+      });
+      if (typeof picked === "string" && picked.length > 0 && picked !== dataRoot) {
+        setPendingDataRoot(picked);
+      }
+    } catch (e) {
+      logError("data.pickDataDir", e);
+    }
+  };
+
+  const confirmDataRoot = async () => {
+    if (!pendingDataRoot) return;
+    try {
+      await api.setDataRoot(pendingDataRoot);
+      setDataRoot(pendingDataRoot);
+    } catch (e) {
+      logError("data.saveDataRoot", e);
+    }
+    setPendingDataRoot(null);
+  };
+
   const updateAiModelsPath = (v: string) => {
     if (!settings) return;
     update({ ai: { ...settings.ai, modelsPath: v } });
@@ -167,7 +254,7 @@ export default function DataTab() {
 
   return (
     <>
-      {/* ───── Section 1：存储用量 + AI 模型路径（蓝/中性）───── */}
+      {/* ───── Section 1: storage usage and the folders (blue / neutral) ───── */}
       <Section
         title={t("settings.data.storage.title")}
         description={t("settings.data.storage.description")}
@@ -211,6 +298,20 @@ export default function DataTab() {
           >
             {storage ? formatBytes(total) : "—"}
           </span>
+        </Row>
+        <Row
+          label={t("settings.data.storage.screenshotPathLabel")}
+          description={moveMsg || undefined}
+          icon={Images}
+        >
+          <PathField value={settings.screenshotPath} onPick={pickScreenshotDir} readOnly />
+        </Row>
+        <Row
+          label={t("settings.data.storage.dataPathLabel")}
+          labelHint={t("settings.data.storage.dataPathHint")}
+          icon={FolderCog}
+        >
+          <PathField value={dataRoot} onPick={pickDataDir} readOnly />
         </Row>
         <Row
           label={t("settings.data.storage.modelsPathLabel")}
@@ -337,6 +438,35 @@ export default function DataTab() {
         variant="primary"
         onConfirm={() => simpleConfirm && runSimple(simpleConfirm)}
         onCancel={() => setSimpleConfirm(null)}
+      />
+
+      {/* ───── Folder changes: move the screenshots / switch the data folder ───── */}
+      <ConfirmDialog
+        open={pendingMove !== null}
+        title={t("settings.data.moveScreenshotsDialog.title")}
+        message={t("settings.data.moveScreenshotsDialog.message", {
+          count: pendingMove?.count ?? 0,
+          oldPath: pendingMove?.from ?? "",
+        })}
+        confirmLabel={t("settings.data.moveScreenshotsDialog.confirm")}
+        cancelLabel={t("settings.data.moveScreenshotsDialog.cancel")}
+        variant="primary"
+        busy={moveBusy}
+        onConfirm={() => void confirmMove()}
+        onCancel={() => setPendingMove(null)}
+      />
+      <ConfirmDialog
+        open={pendingDataRoot !== null}
+        title={t("settings.data.dataRootDialog.title")}
+        message={t("settings.data.dataRootDialog.message", {
+          path: pendingDataRoot ?? "",
+          oldPath: dataRoot,
+        })}
+        confirmLabel={t("common.save")}
+        cancelLabel={t("common.cancel")}
+        variant="primary"
+        onConfirm={confirmDataRoot}
+        onCancel={() => setPendingDataRoot(null)}
       />
 
       {/* ───── 复杂确认弹窗：从云端移除本设备（radio + 打字确认）───── */}
