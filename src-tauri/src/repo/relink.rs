@@ -9,6 +9,7 @@
 //! - [`move_screenshots`]: moves screenshots to the new folder and updates stored paths.
 //! - [`moved_screenshots`]: relinks paths for screenshots already moved into the new folder
 //!   (run on startup).
+//! - [`screenshot_roots`]: lists all distinct screenshot root folders referenced in both databases.
 //!
 //! Affected columns: `activities.screenshot_path` in the main database and `frames.path` in the
 //! memory database.
@@ -124,6 +125,23 @@ pub async fn move_screenshots(
     moved_screenshots(pool, mem, to).await
 }
 
+/// Lists all distinct screenshot root folders referenced across both databases.
+///
+/// Parses stored `<root>/<YYYY-MM-DD>/<file>` paths without touching the filesystem, so roots
+/// are returned even if the files or folders no longer exist on disk.
+///
+/// # Errors
+///
+/// Returns an error if reading either database fails.
+pub async fn screenshot_roots(pool: &DbPool, mem: Option<&MemoryDb>) -> Result<BTreeSet<PathBuf>> {
+    let paths = list_paths(pool, mem).await?;
+    Ok(paths
+        .iter()
+        .filter_map(|path| root_of(Path::new(path)))
+        .map(Path::to_path_buf)
+        .collect())
+}
+
 // ── Files on disk ────────────────────────────────────────────────────────────
 
 /// Runs filesystem work on a blocking thread so it does not stall the async runtime.
@@ -169,10 +187,16 @@ fn resolve_moved_path(old_path: &str, new_root: &Path) -> Option<String> {
 /// Requires the parent directory name to parse as `YYYY-MM-DD` (the layout written by the
 /// screenshot service) so unrelated paths are never treated as screenshots.
 fn place_in(root: &Path, path: &Path) -> Option<PathBuf> {
-    let file_name = path.file_name()?;
-    let date = path.parent()?.file_name()?.to_str()?;
-    NaiveDate::parse_from_str(date, "%Y-%m-%d").ok()?;
-    Some(root.join(date).join(file_name))
+    let date_and_file = path.strip_prefix(root_of(path)?).ok()?;
+    Some(root.join(date_and_file))
+}
+
+/// Extracts `<root>` from a `<root>/<YYYY-MM-DD>/<file>` path, or returns `None` if it does not match.
+fn root_of(path: &Path) -> Option<&Path> {
+    path.file_name()?;
+    let date_dir = path.parent()?;
+    NaiveDate::parse_from_str(date_dir.file_name()?.to_str()?, "%Y-%m-%d").ok()?;
+    date_dir.parent()
 }
 
 /// Filters `paths` to files that live directly in a date folder under `root` and exist on disk.
@@ -708,5 +732,34 @@ mod tests {
         assert_eq!(report.moved, 1);
         assert!(Path::new(&dirs.old_path(stuck)).is_file());
         assert!(Path::new(&dirs.new_path(moving)).is_file());
+    }
+
+    // ── 截图文件夹 ──
+
+    /// 两个库里的路径都算，同一个文件夹只出现一次。只看路径，文件在不在都不影响。
+    #[tokio::test]
+    async fn roots_are_the_folders_above_the_date_folders() {
+        let dirs = TestDirs::new();
+        let pool = fresh_test_pool().await;
+        let mem = MemoryDb::open_in_memory().await.unwrap();
+        seed_activity(&pool, &dirs.old_path("2026-11-20/a.jpg")).await;
+        seed_activity(&pool, &dirs.old_path("2026-11-21/b.jpg")).await;
+        seed_frame(&mem, &dirs.new_path("2026-11-22/c.jpg"), 1, Some(7)).await;
+
+        let roots = screenshot_roots(&pool, Some(&mem)).await.unwrap();
+
+        assert_eq!(roots, BTreeSet::from([dirs.old_root(), dirs.root()]));
+    }
+
+    /// 不在日期文件夹下的路径不算，否则会多放行它上上级的文件夹。
+    #[tokio::test]
+    async fn path_without_date_folder_gives_no_root() {
+        let dirs = TestDirs::new();
+        let pool = fresh_test_pool().await;
+        seed_activity(&pool, &dirs.old_path("misc/c.jpg")).await;
+
+        let roots = screenshot_roots(&pool, None).await.unwrap();
+
+        assert!(roots.is_empty());
     }
 }
