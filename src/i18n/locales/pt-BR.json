@@ -283,9 +283,6 @@
         "idleLabel": "Tempo limite de inatividade",
         "idleDescription": "Considera o usuário ausente após este tempo de inatividade do mouse/teclado.",
         "idleHint": "A detecção usa eventos de mouse / teclado / trackpad em nível de sistema.\nDefina como 0 para desativar (nunca acionar).",
-        "screenshotPathLabel": "Pasta de capturas de tela",
-        "dataPathLabel": "Pasta de dados",
-        "dataPathHint": "Local do banco de dados e da raiz padrão das capturas de tela. Alterar exige reiniciar, e os dados antigos devem ser migrados manualmente.",
         "backfillLabel": "Indexar capturas antigas",
         "backfillDescription": "Adiciona ao índice de texto as capturas feitas antes de ativar a memória de tela, para que o Chat possa pesquisá-las.",
         "backfillButton": "Indexar e reconhecer",
@@ -312,7 +309,9 @@
         "autoStartLabel": "Iniciar com o sistema",
         "silentStartLabel": "Iniciar silenciosamente",
         "minimizeToTrayLabel": "Minimizar para a bandeja do sistema ao fechar"
-      },
+      }
+    },
+    "data": {
       "moveScreenshotsDialog": {
         "title": "Mover as capturas de tela?",
         "message": "Capturas na pasta antiga: {{count}}\n{{oldPath}}\n\nMover: elas vão para a pasta nova.\nNão mover: elas ficam onde estão e continuam aparecendo na busca.\n\nNos dois casos, as novas capturas são salvas na pasta nova.",
@@ -325,9 +324,7 @@
       "dataRootDialog": {
         "title": "Trocar a pasta de dados?",
         "message": "Novo caminho: {{path}}\n\nÉ necessário reiniciar para que a alteração tenha efeito.\n\nO banco de dados e as capturas de tela na pasta antiga não serão migrados automaticamente — se quiser manter seu histórico, copie o conteúdo de {{oldPath}} para o novo local primeiro."
-      }
-    },
-    "data": {
+      },
       "storage": {
         "title": "Armazenamento",
         "description": "Retenção de capturas de tela e uso atual. O banco de dados nunca é limpo automaticamente.",
@@ -336,6 +333,9 @@
         "retentionForever": "Para sempre",
         "currentUsageLabel": "Uso atual",
         "currentUsageDescription": "Atividade {{db}} · Texto de tela (OCR) {{mem}} · Capturas de tela {{shots}}",
+        "screenshotPathLabel": "Pasta de capturas de tela",
+        "dataPathLabel": "Pasta de dados",
+        "dataPathHint": "Local do banco de dados e da raiz padrão das capturas de tela. Alterar exige reiniciar, e os dados antigos devem ser migrados manualmente.",
         "modelsPathLabel": "Pasta de modelos de IA",
         "modelsPathHint": "Após alterar o caminho, os modelos na pasta antiga não são migrados — copie-os manualmente ou baixe-os novamente no novo local."
       },
