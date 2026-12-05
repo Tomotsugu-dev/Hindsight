@@ -35,6 +35,7 @@ pub async fn update_settings(
     let prev_interval = current.capture_interval_seconds;
     let prev_autostart = current.auto_start;
     let prev_resident = current.memory_ocr_resident;
+    let prev_screenshot_path = current.screenshot_path.clone();
 
     let next = settings::apply_patch(current, patch);
     next.download_sources.validate().map_err(String::from)?;
@@ -65,6 +66,9 @@ pub async fn update_settings(
         85,
     )
     .await;
+    if next.screenshot_path != prev_screenshot_path {
+        crate::allow_screenshot_dir(&app, &next.screenshot_path);
+    }
     svc.set_privacy_keywords(
         next.privacy_url_keywords.clone(),
         next.privacy_app_keywords.clone(),
