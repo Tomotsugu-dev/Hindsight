@@ -14,7 +14,7 @@
 .bar {
   position: relative;
   width: 100%;
-  height: calc(var(--control-height-md) * var(--density));
+  height: calc(var(--control-height-md) * var(--size-density, var(--density)));
   user-select: none;
   touch-action: none;
   /* 提到 ticks 之上，让 hover 时间气泡（在 .bar 里 top:100% 浮层）能覆盖刻度 */
@@ -145,7 +145,7 @@
   left: 0;
   right: 0;
   bottom: 100%;
-  height: calc(36px * var(--density));
+  height: calc(36px * var(--size-density, var(--density)));
   pointer-events: none;
   z-index: 7;
 }
@@ -154,8 +154,8 @@
   position: absolute;
   bottom: calc(4px * var(--density));
   transform: translateX(-50%) translateY(4px);
-  width: calc(var(--control-height-sm) * var(--density));
-  height: calc(var(--control-height-sm) * var(--density));
+  width: calc(var(--control-height-sm) * var(--size-density, var(--density)));
+  height: calc(var(--control-height-sm) * var(--size-density, var(--density)));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -199,7 +199,7 @@
 /* —— inline 改名 input —— */
 .editInput {
   width: calc(100% - 12px);
-  height: calc(28px * var(--density));
+  height: calc(28px * var(--size-density, var(--density)));
   padding: 0 calc(8px * var(--density));
   background: var(--surface-card);
   border: 1px solid var(--border-default);
@@ -246,7 +246,7 @@
   justify-content: center;
   gap: 2px;
   /* 2px shorter than .bar at each end, so the grip does not touch its edges */
-  height: calc(var(--control-height-md) * var(--density) - 4px);
+  height: calc(var(--control-height-md) * var(--size-density, var(--density)) - 4px);
   /* 比之前 7px 宽，更明显的胶囊形 */
   width: 10px;
   background: #fff;
@@ -286,7 +286,7 @@
   left: 0;
   right: 0;
   top: 100%;
-  height: calc(36px * var(--density));
+  height: calc(36px * var(--size-density, var(--density)));
   pointer-events: none;
   z-index: 8;
 }
@@ -336,7 +336,7 @@
   left: 0;
   right: 0;
   top: 100%;
-  height: calc(40px * var(--density));
+  height: calc(40px * var(--size-density, var(--density)));
   pointer-events: none;
   z-index: 9;
 }
@@ -394,7 +394,7 @@
 }
 
 .swatchAuto {
-  height: calc(22px * var(--density));
+  height: calc(22px * var(--size-density, var(--density)));
   padding: 0 calc(8px * var(--density));
   margin-left: 2px;
   background: transparent;
@@ -462,7 +462,8 @@
   gap: calc(6px * var(--density));
   align-self: center;
   margin-top: calc(6px * var(--density));
-  padding: calc(6px * var(--density)) calc(12px * var(--density));
+  /* The top and bottom padding set the button's height, so they are sizes */
+  padding: calc(6px * var(--size-density, var(--density))) calc(12px * var(--density));
   background: transparent;
   border: 1px dashed var(--border-dashed);
   border-radius: var(--radius-sm);

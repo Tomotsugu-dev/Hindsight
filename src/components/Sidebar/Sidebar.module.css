@@ -74,7 +74,7 @@
 
 .sectionTitle {
   padding: 0 calc(var(--space-3) * var(--density));
-  min-height: calc(16px * var(--density));
+  min-height: calc(16px * var(--size-density, var(--density)));
   display: flex;
   align-items: center;
   font-size: calc(var(--font-size-micro) * var(--font-scale));
@@ -130,7 +130,7 @@
   align-items: center;
   gap: calc(var(--space-3) * var(--density));
   width: 100%;
-  height: calc(28px * var(--density));
+  height: calc(28px * var(--size-density, var(--density)));
   padding: 0 calc(var(--space-3) * var(--density));
   margin-bottom: calc(var(--space-3) * var(--density));
   border-radius: var(--radius-sm);

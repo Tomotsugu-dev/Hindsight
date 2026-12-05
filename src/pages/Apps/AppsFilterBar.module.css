@@ -31,7 +31,7 @@
   display: inline-flex;
   align-items: center;
   gap: calc(4px * var(--density));
-  height: calc(var(--control-height-md) * var(--density));
+  height: calc(var(--control-height-md) * var(--size-density, var(--density)));
   padding: 0 calc(10px * var(--density));
   background: transparent;
   border: 1px solid color-mix(in oklab, var(--text-disabled) 30%, transparent);
@@ -129,7 +129,7 @@
 
 /* pseudo-chip = 「全部」「未分类」灰色风格 */
 .pseudoChip {
-  height: calc(var(--control-height-sm) * var(--density));
+  height: calc(var(--control-height-sm) * var(--size-density, var(--density)));
   padding: 0 calc(10px * var(--density));
   background: transparent;
   border: 1px solid color-mix(in oklab, var(--text-disabled) 30%, transparent);
@@ -159,7 +159,7 @@
   display: inline-flex;
   align-items: center;
   gap: calc(5px * var(--density));
-  height: calc(var(--control-height-sm) * var(--density));
+  height: calc(var(--control-height-sm) * var(--size-density, var(--density)));
   padding: 0 calc(10px * var(--density)) 0 calc(8px * var(--density));
   background: transparent;
   border: 1px solid color-mix(in oklab, var(--chip-color) 40%, transparent);
@@ -210,7 +210,7 @@
 .sortItem {
   display: flex;
   align-items: center;
-  height: calc(var(--control-height-md) * var(--density));
+  height: calc(var(--control-height-md) * var(--size-density, var(--density)));
   padding: 0 calc(10px * var(--density));
   background: transparent;
   border: none;

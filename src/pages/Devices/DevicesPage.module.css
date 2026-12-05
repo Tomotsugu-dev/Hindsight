@@ -340,7 +340,7 @@
    静态淡灰底 + 轻 pulse 动画，避免渲染出错误的蓝色主按钮/灰色小按钮然后秒切。 */
 .syncActionsSkeleton {
   display: inline-block;
-  height: calc(var(--control-height-sm) * var(--density));
+  height: calc(var(--control-height-sm) * var(--size-density, var(--density)));
   width: calc(96px * var(--font-scale));
   background: var(--fill-default);
   border: 1px solid var(--border-subtle);
@@ -556,7 +556,7 @@
   display: inline-flex;
   align-items: center;
   gap: calc(4px * var(--density));
-  height: calc(22px * var(--density));
+  height: calc(22px * var(--size-density, var(--density)));
   padding: 0;
   background: transparent;
   color: var(--color-accent);
@@ -748,7 +748,7 @@
   flex: 0 0 auto;
   min-width: calc(120px * var(--font-scale));
   max-width: calc(240px * var(--font-scale));
-  height: calc(28px * var(--density));
+  height: calc(28px * var(--size-density, var(--density)));
   padding: 0 calc(10px * var(--density));
   background: var(--surface-card);
   border: 1px solid color-mix(in oklab, var(--color-accent) 50%, transparent);
@@ -763,7 +763,7 @@
 .tag {
   display: inline-flex;
   align-items: center;
-  height: calc(18px * var(--density));
+  height: calc(18px * var(--size-density, var(--density)));
   padding: 0 calc(7px * var(--density));
   background: color-mix(in oklab, var(--cat-color) 18%, transparent);
   /* The device color can be any color, so the text keeps the text color */
@@ -794,8 +794,8 @@
 }
 
 .actionBtn {
-  width: calc(34px * var(--density));
-  height: calc(34px * var(--density));
+  width: calc(34px * var(--size-density, var(--density)));
+  height: calc(34px * var(--size-density, var(--density)));
   display: inline-flex;
   align-items: center;
   justify-content: center;

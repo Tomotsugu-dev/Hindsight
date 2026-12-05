@@ -89,7 +89,8 @@
   align-items: baseline;
   justify-content: flex-end;
   gap: 3px;
-  padding: calc(5px * var(--density)) calc(12px * var(--density));
+  /* The top and bottom padding set the box's height, so they are sizes */
+  padding: calc(5px * var(--size-density, var(--density))) calc(12px * var(--density));
   background: var(--surface-card);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-sm);

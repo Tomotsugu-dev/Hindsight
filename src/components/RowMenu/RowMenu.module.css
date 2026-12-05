@@ -46,7 +46,7 @@
   align-items: center;
   gap: calc(8px * var(--density));
   width: 100%;
-  height: calc(30px * var(--density));
+  height: calc(30px * var(--size-density, var(--density)));
   padding: 0 calc(8px * var(--density));
   border: 0;
   border-radius: var(--radius-sm);

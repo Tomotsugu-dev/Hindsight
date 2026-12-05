@@ -20,7 +20,7 @@
   flex-direction: column;
   justify-content: space-between;
   min-width: 0;
-  height: calc(58px * var(--density));
+  height: calc(58px * var(--size-density, var(--density)));
   padding: calc(6px * var(--density)) calc(8px * var(--density));
   border: none;
   border-radius: var(--radius-sm);

@@ -3,7 +3,7 @@
   align-items: center;
   gap: calc(6px * var(--density));
   min-width: 0;
-  height: calc(var(--control-height-md) * var(--density));
+  height: calc(var(--control-height-md) * var(--size-density, var(--density)));
   padding: 0 calc(10px * var(--density));
   background: var(--fill-default);
   border: 1px solid var(--border-default);
@@ -27,12 +27,12 @@
 }
 
 .box[data-size="sm"] {
-  height: calc(var(--control-height-sm) * var(--density));
+  height: calc(var(--control-height-sm) * var(--size-density, var(--density)));
   padding: 0 calc(8px * var(--density));
 }
 
 .box[data-size="lg"] {
-  height: calc(var(--control-height-lg) * var(--density));
+  height: calc(var(--control-height-lg) * var(--size-density, var(--density)));
   padding: 0 calc(12px * var(--density));
 }
 

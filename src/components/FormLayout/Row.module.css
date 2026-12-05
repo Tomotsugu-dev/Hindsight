@@ -4,7 +4,7 @@
   justify-content: space-between;
   gap: calc(24px * var(--density));
   padding: calc(14px * var(--density)) calc(20px * var(--density));
-  min-height: calc(56px * var(--density));
+  min-height: calc(56px * var(--size-density, var(--density)));
   border-bottom: 1px solid var(--border-subtle);
 }
 

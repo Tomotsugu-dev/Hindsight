@@ -229,7 +229,7 @@
 }
 
 .quickBtn {
-  height: calc(24px * var(--density));
+  height: calc(24px * var(--size-density, var(--density)));
   padding: 0 calc(10px * var(--density));
   background: transparent;
   border: 1px solid var(--border-default);

@@ -4,7 +4,8 @@
   display: flex;
   align-items: center;
   gap: calc(4px * var(--density));
-  padding: calc(4px * var(--density));
+  /* The track around the tabs is part of the control, so its padding is a size */
+  padding: calc(4px * var(--size-density, var(--density)));
   background: var(--fill-default);
   border-radius: var(--radius-md);
   width: fit-content;
@@ -36,7 +37,7 @@
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  height: calc(var(--control-height-md) * var(--density));
+  height: calc(var(--control-height-md) * var(--size-density, var(--density)));
   padding: 0 calc(14px * var(--density));
   border-radius: var(--radius-sm);
   font-size: calc(var(--font-size-body) * var(--font-scale));

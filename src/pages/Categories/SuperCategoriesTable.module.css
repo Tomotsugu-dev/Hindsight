@@ -161,8 +161,8 @@
   position: absolute;
   top: calc(-6px * var(--density));
   right: calc(-6px * var(--density));
-  width: calc(18px * var(--density));
-  height: calc(18px * var(--density));
+  width: calc(18px * var(--size-density, var(--density)));
+  height: calc(18px * var(--size-density, var(--density)));
   display: inline-flex;
   align-items: center;
   justify-content: center;

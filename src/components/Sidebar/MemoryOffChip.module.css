@@ -9,7 +9,7 @@
   align-items: center;
   gap: calc(var(--space-2) * var(--density));
   width: 100%;
-  min-height: calc(28px * var(--density));
+  min-height: calc(28px * var(--size-density, var(--density)));
   padding: calc(5px * var(--density)) calc(var(--space-2) * var(--density));
   border: 1px solid color-mix(in oklab, var(--status-error) 28%, transparent);
   border-radius: var(--radius-sm);

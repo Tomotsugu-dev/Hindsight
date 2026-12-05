@@ -8,7 +8,7 @@
 
 .bar {
   position: relative;
-  height: calc(28px * var(--density));
+  height: calc(28px * var(--size-density, var(--density)));
   border-radius: var(--radius-md);
   background: var(--surface-card);
   border: 1px solid var(--border-subtle);

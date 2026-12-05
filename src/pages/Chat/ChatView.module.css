@@ -483,7 +483,7 @@
 .searchHitChip {
   display: inline-flex;
   align-items: center;
-  height: calc(20px * var(--density));
+  height: calc(20px * var(--size-density, var(--density)));
   padding: 0 calc(8px * var(--density));
   border-radius: var(--radius-xs);
   font-size: calc(var(--font-size-caption) * var(--font-scale));
@@ -515,7 +515,7 @@
   align-items: center;
   justify-content: center;
   gap: calc(4px * var(--density));
-  height: calc(var(--control-height-sm) * var(--density));
+  height: calc(var(--control-height-sm) * var(--size-density, var(--density)));
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-sm);
   background: transparent;
@@ -603,7 +603,7 @@
   /* Shift+Enter 多行:单行(32px)起步随内容长高,到上限后内部滚动。
      不支持 field-sizing 的浏览器退化为固定单行,换行内容滚动查看 */
   field-sizing: content;
-  min-height: calc(32px * var(--density));
+  min-height: calc(32px * var(--size-density, var(--density)));
   max-height: calc(128px * var(--font-scale));
   padding: calc(6px * var(--density)) calc(6px * var(--density)) calc(6px * var(--density)) 0;
   background: transparent;
@@ -644,8 +644,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: calc(32px * var(--density));
-  height: calc(32px * var(--density));
+  width: calc(32px * var(--size-density, var(--density)));
+  height: calc(32px * var(--size-density, var(--density)));
   background: var(--accent-fill);
   border: none;
   border-radius: var(--radius-md);

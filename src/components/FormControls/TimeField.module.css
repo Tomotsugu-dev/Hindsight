@@ -3,7 +3,7 @@
   display: inline-flex;
   align-items: center;
   gap: 1px;
-  height: calc(var(--control-height-md) * var(--density));
+  height: calc(var(--control-height-md) * var(--size-density, var(--density)));
   padding: 0 calc(4px * var(--density));
   background: var(--fill-default);
   border: 1px solid var(--border-subtle);
@@ -69,7 +69,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: calc(22px * var(--density));
+  height: calc(22px * var(--size-density, var(--density)));
   padding: 0 calc(6px * var(--density));
   border-radius: var(--radius-xs);
   font-size: calc(var(--font-size-body) * var(--font-scale));

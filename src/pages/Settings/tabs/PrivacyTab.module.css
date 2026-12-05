@@ -10,7 +10,7 @@
   display: inline-flex;
   align-items: center;
   gap: calc(5px * var(--density));
-  min-height: calc(24px * var(--density));
+  min-height: calc(24px * var(--size-density, var(--density)));
   padding: 0 calc(4px * var(--density)) 0 calc(8px * var(--density));
   background: var(--fill-default);
   border-radius: var(--radius-xs);
@@ -52,7 +52,7 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  min-height: calc(24px * var(--density));
+  min-height: calc(24px * var(--size-density, var(--density)));
   padding: 0 calc(8px * var(--density));
   background: transparent;
   border: 1px dashed var(--border-dashed);
@@ -73,7 +73,7 @@
 
 /* —— 输入态：实线 + accent 微光，跟分类页 .appAddInput 同款 —— */
 .addInput {
-  min-height: calc(24px * var(--density));
+  min-height: calc(24px * var(--size-density, var(--density)));
   padding: 0 calc(8px * var(--density));
   width: 160px;
   background: var(--surface-card);
@@ -160,7 +160,7 @@
   display: inline-flex;
   align-items: center;
   gap: calc(6px * var(--density));
-  min-height: calc(var(--control-height-md) * var(--density));
+  min-height: calc(var(--control-height-md) * var(--size-density, var(--density)));
   padding: 0 calc(12px * var(--density));
   background: var(--fill-default);
   border: 1px solid var(--border-subtle);

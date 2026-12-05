@@ -42,7 +42,7 @@
   display: grid;
   grid-template-columns:
     var(--select-col,) var(--device-cols) calc(80px * var(--font-scale)) 160px
-    calc(28px * var(--density));
+    calc(28px * var(--size-density, var(--density)));
   align-items: center;
   gap: calc(12px * var(--density));
   padding: calc(6px * var(--density)) calc(12px * var(--density));
@@ -62,7 +62,7 @@
 .pairing:has(.nameCol:hover) .devHeader {
   grid-template-columns:
     var(--select-col,) var(--device-cols) calc(160px * var(--font-scale)) 160px
-    calc(28px * var(--density));
+    calc(28px * var(--size-density, var(--density)));
 }
 
 /* Select mode: a checkbox column, and a click anywhere on a row picks it */
@@ -145,7 +145,7 @@
   align-items: center;
   justify-content: center;
   gap: calc(6px * var(--density));
-  min-height: calc(48px * var(--density));
+  min-height: calc(48px * var(--size-density, var(--density)));
   margin-top: calc(4px * var(--density));
   border: 1px dashed color-mix(in oklab, var(--color-accent) 45%, transparent);
   border-radius: var(--radius-md);
@@ -172,7 +172,7 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  min-height: calc(36px * var(--density));
+  min-height: calc(36px * var(--size-density, var(--density)));
 }
 
 /* 空槽：居中虚线，比文字"—"更像"留位"的视觉语言 */
@@ -293,7 +293,7 @@
 
 .nameInput {
   width: 100%;
-  height: calc(28px * var(--density));
+  height: calc(28px * var(--size-density, var(--density)));
   padding: 0 calc(8px * var(--density));
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
@@ -337,7 +337,7 @@
   display: grid;
   grid-template-columns:
     var(--select-col,) var(--device-cols) calc(80px * var(--font-scale)) 160px
-    calc(28px * var(--density));
+    calc(28px * var(--size-density, var(--density)));
   transition: grid-template-columns 280ms var(--ease-out);
   gap: calc(12px * var(--density));
   padding: 0 calc(12px * var(--density)) calc(8px * var(--density));

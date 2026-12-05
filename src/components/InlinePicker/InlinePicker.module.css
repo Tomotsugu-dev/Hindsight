@@ -10,7 +10,7 @@
   align-items: center;
   gap: calc(5px * var(--density));
   min-width: 0;
-  height: calc(26px * var(--density));
+  height: calc(26px * var(--size-density, var(--density)));
   padding: 0 calc(6px * var(--density));
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
@@ -70,7 +70,7 @@
   width: max-content;
   min-width: calc(220px * var(--font-scale));
   max-width: calc(380px * var(--font-scale));
-  max-height: min(60vh, calc(420px * var(--density)));
+  max-height: min(60vh, calc(420px * var(--size-density, var(--density))));
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: calc(4px * var(--density));
@@ -128,7 +128,7 @@
   align-items: center;
   gap: calc(8px * var(--density));
   width: 100%;
-  height: calc(30px * var(--density));
+  height: calc(30px * var(--size-density, var(--density)));
   padding: 0 calc(8px * var(--density));
   border-radius: var(--radius-sm);
   font-size: calc(var(--font-size-body-sm) * var(--font-scale));

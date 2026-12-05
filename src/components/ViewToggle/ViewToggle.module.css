@@ -16,7 +16,9 @@
   justify-content: center;
   gap: calc(5px * var(--density));
   min-width: calc(60px * var(--font-scale));
-  padding: calc(6px * var(--density)) calc(14px * var(--density)) calc(8px * var(--density));
+  /* The top and bottom padding set the button's height, so they are sizes */
+  padding: calc(6px * var(--size-density, var(--density))) calc(14px * var(--density))
+    calc(8px * var(--size-density, var(--density)));
   border: none;
   background: transparent;
   font-size: calc(var(--font-size-body-sm) * var(--font-scale));
