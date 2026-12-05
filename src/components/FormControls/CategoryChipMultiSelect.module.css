@@ -20,7 +20,7 @@
   display: inline-flex;
   align-items: center;
   gap: calc(6px * var(--density));
-  height: calc(28px * var(--density));
+  height: calc(28px * var(--size-density, var(--density)));
   padding: 0 calc(12px * var(--density));
   border: 1px solid color-mix(in oklab, var(--chip-color) 45%, transparent);
   border-radius: var(--radius-lg);

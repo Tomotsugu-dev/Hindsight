@@ -14,7 +14,7 @@
   align-items: center;
   justify-content: center;
   gap: calc(6px * var(--density));
-  height: calc(var(--control-height-md) * var(--density));
+  height: calc(var(--control-height-md) * var(--size-density, var(--density)));
   padding: 0 calc(12px * var(--density));
   border: var(--button-border-width) solid transparent;
   border-radius: var(--button-radius);
@@ -132,18 +132,18 @@
 
 .button[data-size="xs"] {
   gap: calc(4px * var(--density));
-  height: calc(var(--control-height-xs) * var(--density));
+  height: calc(var(--control-height-xs) * var(--size-density, var(--density)));
   padding: 0 calc(6px * var(--density));
   font-size: calc(var(--font-size-caption) * var(--font-scale));
 }
 
 .button[data-size="sm"] {
-  height: calc(var(--control-height-sm) * var(--density));
+  height: calc(var(--control-height-sm) * var(--size-density, var(--density)));
   padding: 0 calc(10px * var(--density));
 }
 
 .button[data-size="lg"] {
-  height: calc(var(--control-height-lg) * var(--density));
+  height: calc(var(--control-height-lg) * var(--size-density, var(--density)));
   padding: 0 calc(16px * var(--density));
   font-size: calc(var(--font-size-body) * var(--font-scale));
 }

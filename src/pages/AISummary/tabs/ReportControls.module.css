@@ -42,7 +42,7 @@
   display: flex;
   align-items: center;
   gap: calc(6px * var(--density));
-  min-height: calc(18px * var(--density));
+  min-height: calc(18px * var(--size-density, var(--density)));
   font-size: calc(var(--font-size-body-sm) * var(--font-scale));
   color: var(--text-muted);
 }

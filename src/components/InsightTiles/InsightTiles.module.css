@@ -11,7 +11,7 @@
   align-items: center;
   justify-content: space-between;
   gap: calc(8px * var(--density)) calc(12px * var(--density));
-  min-height: calc(28px * var(--density));
+  min-height: calc(28px * var(--size-density, var(--density)));
 }
 
 .note {
@@ -181,7 +181,8 @@
 }
 .seg button {
   border: 0;
-  padding: calc(4px * var(--density)) calc(10px * var(--density));
+  /* The top and bottom padding set the button's height, so they are sizes */
+  padding: calc(4px * var(--size-density, var(--density))) calc(10px * var(--density));
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-muted);
@@ -221,8 +222,8 @@
   bottom: calc(6px * var(--density));
   display: grid;
   place-items: center;
-  width: calc(var(--control-height-sm) * var(--density));
-  height: calc(var(--control-height-sm) * var(--density));
+  width: calc(var(--control-height-sm) * var(--size-density, var(--density)));
+  height: calc(var(--control-height-sm) * var(--size-density, var(--density)));
   padding: 0;
   border: 0;
   border-radius: var(--radius-xs);
@@ -424,7 +425,7 @@
 /* 操作后的提示（至少 3 张、已经 6 张、已加入……），几秒后自己清掉 */
 .msg {
   margin: calc(-4px * var(--density)) 0 0;
-  min-height: calc(18px * var(--density));
+  min-height: calc(18px * var(--size-density, var(--density)));
   font-size: calc(var(--font-size-body-sm) * var(--font-scale));
 }
 

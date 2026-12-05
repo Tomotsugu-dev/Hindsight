@@ -78,7 +78,7 @@
 }
 
 .nameCol {
-  flex: 0 0 calc(170px * var(--density));
+  flex: 0 0 calc(170px * var(--size-density, var(--density)));
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -96,7 +96,7 @@
 .mainName {
   width: 100%;
   box-sizing: border-box;
-  height: calc(var(--control-height-md) * var(--density));
+  height: calc(var(--control-height-md) * var(--size-density, var(--density)));
   padding: 0 calc(10px * var(--density));
   display: flex;
   align-items: center;
@@ -113,7 +113,7 @@
 }
 
 .chipsCol {
-  flex: 1 1 calc(240px * var(--density));
+  flex: 1 1 calc(240px * var(--size-density, var(--density)));
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -123,7 +123,7 @@
 /* As wide as the delete button in the rows below */
 .deleteSpace {
   flex: none;
-  width: calc(var(--control-height-md) * var(--density));
+  width: calc(var(--control-height-md) * var(--size-density, var(--density)));
 }
 
 .badges {
@@ -135,7 +135,7 @@
 .badge {
   display: inline-flex;
   align-items: center;
-  height: calc(20px * var(--density));
+  height: calc(20px * var(--size-density, var(--density)));
   padding: 0 calc(8px * var(--density));
   border-radius: var(--radius-pill);
   background: var(--color-accent-soft);

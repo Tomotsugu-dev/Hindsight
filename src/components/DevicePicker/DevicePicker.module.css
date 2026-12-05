@@ -10,7 +10,7 @@
   align-items: center;
   gap: calc(7px * var(--density));
   min-width: 0;
-  height: calc(var(--control-height-sm) * var(--density));
+  height: calc(var(--control-height-sm) * var(--size-density, var(--density)));
   padding: 0 calc(7px * var(--density)) 0 calc(5px * var(--density));
   border-radius: var(--radius-sm);
   border: 1px solid color-mix(in oklab, var(--color-accent) 18%, var(--border-default));
@@ -64,8 +64,8 @@
 /* —— 设备图标 tile：小色块带边框 —— */
 .tile {
   flex-shrink: 0;
-  width: calc(20px * var(--density));
-  height: calc(20px * var(--density));
+  width: calc(20px * var(--size-density, var(--density)));
+  height: calc(20px * var(--size-density, var(--density)));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -123,7 +123,7 @@
   align-items: center;
   gap: calc(8px * var(--density));
   width: 100%;
-  height: calc(32px * var(--density));
+  height: calc(32px * var(--size-density, var(--density)));
   padding: 0 calc(7px * var(--density));
   border-radius: var(--radius-sm);
   font-size: calc(var(--font-size-body) * var(--font-scale));

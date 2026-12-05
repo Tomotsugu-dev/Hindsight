@@ -37,10 +37,16 @@ describe("placeMenu", () => {
 
 describe("menuSize", () => {
   it("默认密度：每项 32、上下内边距共 8、最多露 8 项", () => {
-    expect(menuSize(3, 1)).toEqual({ height: 104, maxHeight: 264, gap: 6 });
+    expect(menuSize(3, 1, 1)).toEqual({ height: 104, maxHeight: 264, gap: 6 });
   });
 
   it("主题把密度调小，估算的高度跟着变小，不按默认尺寸放菜单", () => {
-    expect(menuSize(3, 0.5)).toEqual({ height: 52, maxHeight: 132, gap: 3 });
+    expect(menuSize(3, 0.5, 0.5)).toEqual({ height: 52, maxHeight: 132, gap: 3 });
+  });
+
+  // 紧凑模式只缩间距：每项高度按尺寸系数，内边距和离按钮的距离按间距系数
+  it("紧凑模式：项高不变，内边距和间距按 0.75", () => {
+    // 3 × 32 + 8 × 0.75；8 × 32 + 8 × 0.75；6 × 0.75
+    expect(menuSize(3, 0.75, 1)).toEqual({ height: 102, maxHeight: 262, gap: 4.5 });
   });
 });

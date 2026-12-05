@@ -38,7 +38,7 @@
 
 .version {
   flex: none;
-  height: calc(28px * var(--density));
+  height: calc(28px * var(--size-density, var(--density)));
   padding: 0 calc(10px * var(--density));
   border-radius: var(--radius-sm);
   font-size: calc(var(--font-size-body) * var(--font-scale));

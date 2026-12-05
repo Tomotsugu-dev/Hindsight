@@ -229,8 +229,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: calc(18px * var(--density));
-  height: calc(32px * var(--density));
+  width: calc(18px * var(--size-density, var(--density)));
+  height: calc(32px * var(--size-density, var(--density)));
   margin-right: calc(-8px * var(--density));
   padding: 0;
   background: transparent;
@@ -394,7 +394,7 @@
   flex: 0 0 auto;
   min-width: calc(100px * var(--font-scale));
   max-width: calc(220px * var(--font-scale));
-  height: calc(28px * var(--density));
+  height: calc(28px * var(--size-density, var(--density)));
   padding: 0 calc(10px * var(--density));
   background: var(--surface-card);
   border: 1px solid color-mix(in oklab, var(--color-accent) 50%, transparent);
@@ -424,7 +424,8 @@
    原来用 `height: 56px → auto` 依赖 CSS `interpolate-size: allow-keywords`（2024 Chromium-only），
    导致 macOS WKWebView 直接 snap 没动画，Windows WebView2 才正常。 */
 .appListClip {
-  --collapsed-h: calc(56px * var(--density)); /* 2 行 chip (24px) + 1 个 6px gap + 一点 buffer */
+  /* Two rows of 24px chips, the 6px gap between them, and a little extra */
+  --collapsed-h: calc(56px * var(--size-density, var(--density)));
   position: relative;
   width: 100%; /* 锁宽：hover 时绝不允许横向变化 */
   box-sizing: border-box;
@@ -465,7 +466,7 @@
   display: inline-flex;
   align-items: center;
   gap: calc(5px * var(--density));
-  height: calc(24px * var(--density));
+  height: calc(24px * var(--size-density, var(--density)));
   padding: 0 calc(4px * var(--density)) 0 calc(5px * var(--density));
   background: var(--fill-default);
   border-radius: var(--radius-xs);
@@ -497,7 +498,7 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  height: calc(24px * var(--density));
+  height: calc(24px * var(--size-density, var(--density)));
   padding: 0 calc(8px * var(--density));
   background: transparent;
   border: 1px dashed var(--border-dashed);
@@ -516,7 +517,7 @@
 }
 
 .appAddInput {
-  height: calc(24px * var(--density));
+  height: calc(24px * var(--size-density, var(--density)));
   padding: 0 calc(8px * var(--density));
   width: calc(140px * var(--font-scale));
   background: var(--surface-card);
@@ -540,7 +541,7 @@
   display: inline-flex;
   align-items: center;
   gap: calc(4px * var(--density));
-  height: calc(var(--control-height-sm) * var(--density));
+  height: calc(var(--control-height-sm) * var(--size-density, var(--density)));
   padding: 0 calc(10px * var(--density));
   background: var(--fill-subtle);
   border: 1px solid var(--border-default);
@@ -621,7 +622,7 @@
   display: flex;
   align-items: center;
   gap: calc(6px * var(--density));
-  height: calc(var(--control-height-sm) * var(--density));
+  height: calc(var(--control-height-sm) * var(--size-density, var(--density)));
   /* A scroll box with a height limit would squeeze its flex children to fit.
      The rows must not shrink; whatever does not fit scrolls. */
   flex: none;

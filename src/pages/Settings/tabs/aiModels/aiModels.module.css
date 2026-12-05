@@ -15,7 +15,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: calc(8px * var(--density)) calc(12px * var(--density));
-  min-height: calc(56px * var(--density));
+  min-height: calc(56px * var(--size-density, var(--density)));
   padding: calc(10px * var(--density)) calc(16px * var(--density));
 }
 
@@ -23,8 +23,8 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: calc(30px * var(--density));
-  height: calc(30px * var(--density));
+  width: calc(30px * var(--size-density, var(--density)));
+  height: calc(30px * var(--size-density, var(--density)));
   border-radius: var(--radius-sm);
   background: var(--surface-2);
   color: var(--text-muted);
@@ -37,8 +37,8 @@
 
 .logo {
   flex-shrink: 0;
-  width: calc(30px * var(--density));
-  height: calc(30px * var(--density));
+  width: calc(30px * var(--size-density, var(--density)));
+  height: calc(30px * var(--size-density, var(--density)));
   border-radius: var(--radius-sm);
   object-fit: contain;
 }
@@ -78,13 +78,14 @@
   margin-left: auto;
 }
 
-/* Lines under a row start where the row's text starts */
+/* Lines under a row start where the row's text starts: the row's padding, the 30px tile, and the
+   gap after it. The tile is a size, so compact mode does not shrink that part */
 .sub {
   display: flex;
   flex-direction: column;
   gap: calc(8px * var(--density));
   padding: 0 calc(16px * var(--density)) calc(12px * var(--density))
-    calc(16px * var(--density) + 30px * var(--density) + 12px * var(--density));
+    calc(16px * var(--density) + 30px * var(--size-density, var(--density)) + 12px * var(--density));
 }
 
 /* —— State pills —— */
@@ -265,7 +266,7 @@
 }
 
 .chip {
-  height: calc(26px * var(--density));
+  height: calc(26px * var(--size-density, var(--density)));
   padding: 0 calc(10px * var(--density));
   border: 1px solid var(--border-default);
   border-radius: var(--radius-pill);
@@ -450,7 +451,7 @@
   gap: calc(6px * var(--density));
   min-width: 0;
   max-width: 100%;
-  height: calc(30px * var(--density));
+  height: calc(30px * var(--size-density, var(--density)));
   padding: 0 calc(12px * var(--density)) 0 calc(10px * var(--density));
   border: 1px solid var(--border-default);
   border-radius: var(--radius-pill);

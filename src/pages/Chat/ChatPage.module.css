@@ -69,7 +69,7 @@
   align-items: center;
   justify-content: center;
   gap: calc(5px * var(--density));
-  height: calc(28px * var(--density));
+  height: calc(28px * var(--size-density, var(--density)));
   flex-shrink: 0;
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-sm);

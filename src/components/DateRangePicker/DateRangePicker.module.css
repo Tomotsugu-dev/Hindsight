@@ -15,7 +15,8 @@
   display: inline-flex;
   align-items: center;
   gap: calc(7px * var(--density));
-  padding: calc(5px * var(--density)) calc(11px * var(--density));
+  /* The top and bottom padding set the button's height, so they are sizes */
+  padding: calc(5px * var(--size-density, var(--density))) calc(11px * var(--density));
   border-radius: var(--radius-sm);
   border: 1px solid color-mix(in oklab, var(--color-accent) 18%, var(--border-default));
   background: var(--control-bg);
@@ -119,7 +120,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: calc(22px * var(--density));
+  height: calc(22px * var(--size-density, var(--density)));
   font-size: calc(var(--font-size-caption) * var(--font-scale));
   font-weight: var(--font-weight-600);
   color: var(--text-faint);
@@ -131,7 +132,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: calc(28px * var(--density));
+  height: calc(28px * var(--size-density, var(--density)));
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;

@@ -61,8 +61,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: calc(18px * var(--density));
-  height: calc(18px * var(--density));
+  width: calc(18px * var(--size-density, var(--density)));
+  height: calc(18px * var(--size-density, var(--density)));
   padding: 0;
   border: none;
   border-radius: 50%;

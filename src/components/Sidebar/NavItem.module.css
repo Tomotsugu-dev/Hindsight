@@ -4,7 +4,7 @@
   display: flex;
   align-items: center;
   gap: calc(var(--space-3) * var(--density));
-  height: calc(36px * var(--density));
+  height: calc(36px * var(--size-density, var(--density)));
   padding: 0 calc(var(--space-3) * var(--density));
   border-radius: var(--radius-md);
   color: var(--text-muted);

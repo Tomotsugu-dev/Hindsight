@@ -233,6 +233,12 @@
           "desc": "Dark background, easy on the eyes at night"
         }
       },
+      "density": {
+        "title": "Density",
+        "label": "Interface density",
+        "comfortable": "Comfortable",
+        "compact": "Compact"
+      },
       "custom": {
         "title": "Custom themes",
         "import": "Import theme",

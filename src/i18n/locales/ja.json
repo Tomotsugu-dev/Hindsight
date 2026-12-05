@@ -233,6 +233,12 @@
           "desc": "暗い背景、夜間に見やすい"
         }
       },
+      "density": {
+        "title": "密度",
+        "label": "表示密度",
+        "comfortable": "標準",
+        "compact": "コンパクト"
+      },
       "custom": {
         "title": "カスタムテーマ",
         "import": "テーマを読み込む",

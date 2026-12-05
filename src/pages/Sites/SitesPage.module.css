@@ -36,7 +36,7 @@
 }
 
 .row {
-  min-height: calc(44px * var(--density));
+  min-height: calc(44px * var(--size-density, var(--density)));
   padding-top: calc(6px * var(--density));
   padding-bottom: calc(6px * var(--density));
   border-radius: var(--radius-md);
@@ -188,8 +188,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: calc(18px * var(--density));
-  height: calc(18px * var(--density));
+  width: calc(18px * var(--size-density, var(--density)));
+  height: calc(18px * var(--size-density, var(--density)));
   padding: 0;
   border: none;
   border-radius: var(--radius-sm);

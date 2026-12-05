@@ -13,7 +13,7 @@
   /* 短标签（如 "日报"/"周报"/"月报" 只有 2 字）下整体太窄；100px 让所有用例
      视觉宽度接近 Today 页 DevicePicker（设备名通常 3-4 字） */
   min-width: calc(100px * var(--font-scale));
-  height: calc(var(--control-height-sm) * var(--density));
+  height: calc(var(--control-height-sm) * var(--size-density, var(--density)));
   padding: 0 calc(7px * var(--density)) 0 calc(10px * var(--density));
   border-radius: var(--radius-sm);
   border: 1px solid color-mix(in oklab, var(--color-accent) 18%, var(--border-default));
@@ -29,11 +29,11 @@
 }
 
 .trigger[data-size="md"] {
-  height: calc(var(--control-height-md) * var(--density));
+  height: calc(var(--control-height-md) * var(--size-density, var(--density)));
 }
 
 .trigger[data-size="lg"] {
-  height: calc(var(--control-height-lg) * var(--density));
+  height: calc(var(--control-height-lg) * var(--size-density, var(--density)));
   font-size: calc(var(--font-size-body) * var(--font-scale));
 }
 
@@ -161,7 +161,7 @@
   align-items: center;
   gap: calc(8px * var(--density));
   width: 100%;
-  height: calc(32px * var(--density));
+  height: calc(32px * var(--size-density, var(--density)));
   padding: 0 calc(7px * var(--density));
   border-radius: var(--radius-sm);
   font-size: calc(var(--font-size-body) * var(--font-scale));

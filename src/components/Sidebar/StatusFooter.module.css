@@ -11,7 +11,7 @@
   align-items: center;
   gap: calc(var(--space-2) * var(--density));
   width: 100%;
-  height: calc(28px * var(--density));
+  height: calc(28px * var(--size-density, var(--density)));
   padding: 0 calc(var(--space-2) * var(--density));
   border-radius: var(--radius-sm);
   color: var(--text-muted);

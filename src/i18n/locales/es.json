@@ -233,6 +233,12 @@
           "desc": "Fondo oscuro, cómodo de noche"
         }
       },
+      "density": {
+        "title": "Densidad",
+        "label": "Densidad de la interfaz",
+        "comfortable": "Cómoda",
+        "compact": "Compacta"
+      },
       "custom": {
         "title": "Temas personalizados",
         "import": "Importar tema",

@@ -24,7 +24,7 @@
   flex-wrap: wrap;
   gap: calc(4px * var(--density)) calc(12px * var(--density));
   min-width: 0;
-  min-height: calc(24px * var(--density));
+  min-height: calc(24px * var(--size-density, var(--density)));
 }
 
 .title {
@@ -56,7 +56,9 @@
   position: relative;
   z-index: 1;
   min-width: calc(56px * var(--font-scale));
-  padding: calc(6px * var(--density)) calc(14px * var(--density)) calc(8px * var(--density));
+  /* The top and bottom padding set the tab's height, so they are sizes */
+  padding: calc(6px * var(--size-density, var(--density))) calc(14px * var(--density))
+    calc(8px * var(--size-density, var(--density)));
   border: none;
   background: transparent;
   font-family: inherit;

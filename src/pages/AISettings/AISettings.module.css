@@ -293,7 +293,7 @@
    input's own rectangle. */
 .externalInput {
   width: 100%;
-  height: calc(var(--control-height-md) * var(--density));
+  height: calc(var(--control-height-md) * var(--size-density, var(--density)));
   padding: 0 calc(10px * var(--density));
   background: var(--fill-default);
   border: 1px solid var(--border-default);
@@ -403,8 +403,8 @@
   flex: none;
   display: block;
   width: 100%;
-  height: calc(var(--control-height-md) * var(--density));
-  line-height: calc(var(--control-height-md) * var(--density));
+  height: calc(var(--control-height-md) * var(--size-density, var(--density)));
+  line-height: calc(var(--control-height-md) * var(--size-density, var(--density)));
   padding: 0 calc(10px * var(--density));
   border: none;
   border-radius: var(--radius-sm);

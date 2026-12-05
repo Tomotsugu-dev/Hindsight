@@ -1,11 +1,14 @@
 /* Design tokens. The default palette is Arc-inspired; the blocks below override
-   it through the data-theme, data-mode and data-layout attributes that
+   it through the data-theme, data-mode, data-layout and data-density attributes that
    lib/theme.ts sets on <html>.
 
    Component CSS takes sizes and colors from these tokens, and scales sizes where it uses them:
      font-size: calc(var(--font-size-body) * var(--font-scale));
      padding: calc(10px * var(--density));
-     height: calc(var(--control-height-md) * var(--density));
+     height: calc(var(--control-height-md) * var(--size-density, var(--density)));
+   Spacing (padding, margin, gap, offsets) uses --density. Sizes (width, height, line-height,
+   column widths) use --size-density, which only compact mode sets; otherwise they follow
+   --density too. styles/sizeDensity.test.ts checks the sizes.
    A custom property is computed on the element that sets it, so a token built from
    --font-scale or --density here would not follow a theme that sets them on one page. Scaling
    where the size is used keeps both working: a theme can set --density on :root, on
@@ -209,12 +212,13 @@
   --font-weight-700: 700;
 
   /* —— Scale ——
-     Components multiply font sizes by --font-scale, and spacing and control heights by
-     --density. 1.1 makes the text 10% larger; 0.85 makes the layout more compact */
+     Components multiply font sizes by --font-scale, and spacing and sizes by --density.
+     1.1 makes the text 10% larger; 0.85 makes the layout more compact */
   --font-scale: 1;
   --density: 1;
 
-  /* —— Controls —— buttons, inputs and menus. Components multiply the heights by --density */
+  /* —— Controls —— buttons, inputs and menus. Components multiply the heights by
+     --size-density, falling back to --density */
   /* Only buttons come in xs: small icons in dense rows, such as a list row's remove button */
   --control-height-xs: 20px;
   --control-height-sm: 26px;
@@ -430,4 +434,18 @@
   --font-weight-semibold: 500;
   --font-weight-600: 500;
   --font-weight-700: 500;
+}
+
+/* —— Compact density: Settings → Appearance → Interface density ——
+   Spacing becomes 0.75, whatever the theme sets. Sizes keep the theme's density: <html> copies
+   it into --size-density before the rule below changes --density for everything inside <body>.
+   The setting wins over the theme, so !important beats the theme's tokens on <html>, its
+   theme.css, and a --density set on one page or part. */
+[data-density="compact"] {
+  --size-density: var(--density);
+}
+
+[data-density="compact"] body,
+[data-density="compact"] body * {
+  --density: 0.75 !important;
 }

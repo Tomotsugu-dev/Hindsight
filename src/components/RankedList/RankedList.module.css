@@ -161,7 +161,7 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: calc(28px * var(--density));
+  height: calc(28px * var(--size-density, var(--density)));
   padding: 0;
   margin: 0;
   background: transparent;

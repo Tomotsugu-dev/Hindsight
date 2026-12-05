@@ -30,11 +30,12 @@ export interface MenuSize {
 /**
  * Returns how tall a menu of `itemCount` items is, before it is drawn.
  *
- * `density` is the --density the menu is drawn with. The CSS multiplies the sizes by it, so
- * this does too; otherwise a compact theme would get a menu placed for the default sizes.
+ * `density` and `sizeDensity` are what the CSS multiplies by where the menu is drawn: spacing
+ * by --density, and the item height by --size-density. This does the same; otherwise a compact
+ * theme would get a menu placed for the default sizes.
  */
-export function menuSize(itemCount: number, density: number): MenuSize {
-  const item = ITEM_HEIGHT * density;
+export function menuSize(itemCount: number, density: number, sizeDensity: number): MenuSize {
+  const item = ITEM_HEIGHT * sizeDensity;
   const padding = MENU_PADDING * density;
   return {
     height: itemCount * item + padding,
