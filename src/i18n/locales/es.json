@@ -314,7 +314,7 @@
     "data": {
       "moveScreenshotsDialog": {
         "title": "¿Mover las capturas de pantalla?",
-        "message": "Capturas en la carpeta anterior: {{count}}\n{{oldPath}}\n\nMover: pasan a la carpeta nueva.\nNo mover: se quedan donde están y siguen apareciendo en la búsqueda.\n\nEn ambos casos, las capturas nuevas se guardan en la carpeta nueva.",
+        "message": "Capturas en la carpeta anterior: {{count}}\n{{oldPath}}\n\nLas capturas nuevas se guardarán en la carpeta nueva.",
         "confirm": "Mover",
         "cancel": "No mover",
         "done": "Capturas movidas: {{moved}}.",

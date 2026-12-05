@@ -314,7 +314,7 @@
     "data": {
       "moveScreenshotsDialog": {
         "title": "Move the screenshots?",
-        "message": "Screenshots in the old folder: {{count}}\n{{oldPath}}\n\nMove: they go into the new folder.\nDon't move: they stay where they are and still show in search.\n\nNew screenshots go into the new folder either way.",
+        "message": "Screenshots in the old folder: {{count}}\n{{oldPath}}\n\nNew screenshots will go into the new folder.",
         "confirm": "Move",
         "cancel": "Don't move",
         "done": "Screenshots moved: {{moved}}.",

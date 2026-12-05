@@ -314,7 +314,7 @@
     "data": {
       "moveScreenshotsDialog": {
         "title": "Mover as capturas de tela?",
-        "message": "Capturas na pasta antiga: {{count}}\n{{oldPath}}\n\nMover: elas vão para a pasta nova.\nNão mover: elas ficam onde estão e continuam aparecendo na busca.\n\nNos dois casos, as novas capturas são salvas na pasta nova.",
+        "message": "Capturas na pasta antiga: {{count}}\n{{oldPath}}\n\nAs novas capturas serão salvas na pasta nova.",
         "confirm": "Mover",
         "cancel": "Não mover",
         "done": "Capturas movidas: {{moved}}.",

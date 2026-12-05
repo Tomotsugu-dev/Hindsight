@@ -314,7 +314,7 @@
     "data": {
       "moveScreenshotsDialog": {
         "title": "是否遷移截圖？",
-        "message": "舊資料夾裡共計 {{count}} 張截圖：\n{{oldPath}}\n\n遷移：搬到新資料夾。\n不遷移：留在原處，照樣能搜尋到。\n\n無論選哪個，新截圖都存到新資料夾。",
+        "message": "原目錄中有 {{count}} 張截圖：\n{{oldPath}}\n\n之後的新截圖會儲存到新目錄。",
         "confirm": "遷移",
         "cancel": "不遷移",
         "done": "已遷移 {{moved}} 張截圖。",
