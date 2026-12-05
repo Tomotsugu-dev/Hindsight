@@ -1,12 +1,18 @@
-// App themes are a frontend-only preference kept in the UI state. Three
-// attributes on <html> select token overrides without backend settings:
-// data-theme picks the palette, data-layout and data-mode pick the look.
+// App themes and the interface density are frontend-only preferences kept in the UI state.
+// Attributes on <html> select token overrides without backend settings: data-theme picks the
+// palette, data-layout and data-mode pick the look, and data-density picks the spacing.
 import { getUiState, setUiState } from "../state/uiState";
 
 export type AppTheme = "default" | "minimal" | "flat" | "dark";
 
 /** Theme options rendered by the appearance picker. */
 export const APP_THEMES: AppTheme[] = ["default", "minimal", "flat", "dark"];
+
+/** Interface density: comfortable keeps the theme's spacing, compact makes spacing smaller. */
+export type Density = "comfortable" | "compact";
+
+/** Density options rendered by the appearance settings, the default first. */
+export const DENSITIES: Density[] = ["comfortable", "compact"];
 
 /** 页面布局：卡片还是扁平。取值和后端主题文件的 `layout` 一样。 */
 export type PageLayout = "card" | "flat";
@@ -42,6 +48,8 @@ const STORAGE_KEY = "hindsight.theme";
 const CUSTOM_KEY = "hindsight.theme.custom";
 
 const CUSTOM_PREFIX = "custom:";
+
+const DENSITY_KEY = "hindsight.density";
 
 /** 自定义主题 `id` 的选择。 */
 export function customChoice(id: string): ThemeChoice {
@@ -178,8 +186,37 @@ export function showFallbackTheme(): void {
   notify();
 }
 
-/** 启动时套用保存的主题。选的是自定义主题、但副本不是它时，先显示简约，等读完主题库再换。 */
+/** Reads the saved density; missing or unknown values mean comfortable. */
+export function getStoredDensity(): Density {
+  return getUiState(DENSITY_KEY) === "compact" ? "compact" : "comfortable";
+}
+
+/**
+ * Writes the density to `<html data-density>`, which tokens.css reads.
+ *
+ * Comfortable removes the attribute, so the page is spaced as if the setting did not exist.
+ */
+function applyDensity(density: Density): void {
+  const { dataset } = document.documentElement;
+  if (density === "compact") {
+    dataset.density = "compact";
+  } else {
+    delete dataset.density;
+  }
+}
+
+/** Saves the density and applies it at once. */
+export function setStoredDensity(density: Density): void {
+  setUiState(DENSITY_KEY, density);
+  applyDensity(density);
+  notify();
+}
+
+/**
+ * 启动时套用保存的密度和主题。选的是自定义主题、但副本不是它时，先显示简约，等读完主题库再换。
+ */
 export function restoreTheme(): void {
+  applyDensity(getStoredDensity());
   const choice = getStoredTheme();
   const id = customIdOf(choice);
   if (id === null) {
@@ -196,15 +233,15 @@ export function restoreTheme(): void {
 }
 
 // —— 主题变更订阅 ——
-// TODO: Nothing subscribes since the category colors stopped changing with the theme. Delete
-// subscribeTheme, getCurrentTheme and getCurrentMode, and their tests, or keep them for later use.
+// TODO: getCurrentTheme and getCurrentMode have no callers since the category colors stopped
+// changing with the theme. Delete them and their tests, or keep them for later use.
 const listeners = new Set<() => void>();
 
 function notify(): void {
   listeners.forEach((l) => l());
 }
 
-/** 订阅主题变化；返回取消订阅函数。 */
+/** 订阅主题和密度的变化；返回取消订阅函数。 */
 export function subscribeTheme(cb: () => void): () => void {
   listeners.add(cb);
   return () => {

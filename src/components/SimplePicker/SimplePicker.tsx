@@ -50,10 +50,12 @@ export function SimplePicker<T extends string>({
   // 撑出窗口被裁。useLayoutEffect 在 paint 前定位置，避免一帧闪现。
   useLayoutEffect(() => {
     if (!open || !wrapRef.current) return;
-    // A theme can set --density on this page or part, so read it where the menu is drawn
-    const density =
-      Number.parseFloat(getComputedStyle(wrapRef.current).getPropertyValue("--density")) || 1;
-    const size = menuSize(options.length, density);
+    // A theme can set --density on this page or part, so read it where the menu is drawn.
+    // --size-density is only set in compact mode; otherwise sizes follow --density
+    const style = getComputedStyle(wrapRef.current);
+    const density = Number.parseFloat(style.getPropertyValue("--density")) || 1;
+    const sizeDensity = Number.parseFloat(style.getPropertyValue("--size-density")) || density;
+    const size = menuSize(options.length, density, sizeDensity);
     const p = placeMenu(
       wrapRef.current.getBoundingClientRect(),
       window.innerHeight,

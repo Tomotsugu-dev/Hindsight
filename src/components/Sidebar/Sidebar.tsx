@@ -13,6 +13,7 @@ import { usePluginPages } from "../../state/pluginPages";
 import { usePluginIcons } from "../../state/pluginIcons";
 import { usePluginsSeen } from "../../state/pluginsSeen";
 import { loadSyncStatus, setSyncPaused, useSyncPaused } from "../../state/syncPaused";
+import { subscribeTheme } from "../../lib/theme";
 import logoUrl from "../../assets/logo-small.svg";
 import styles from "./Sidebar.module.css";
 
@@ -99,24 +100,43 @@ export function Sidebar() {
   const navRef = useRef<HTMLElement | null>(null);
   const [pill, setPill] = useState<PillStyle>({ top: 0, height: 0, visible: false });
   const [animated, setAnimated] = useState(false);
+  // Counts theme and density changes. Both can change the space between items, which moves
+  // the active item, so the pill is measured again
+  const [lookVersion, setLookVersion] = useState(0);
+  useEffect(() => subscribeTheme(() => setLookVersion((n) => n + 1)), []);
 
   useLayoutEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
 
-    const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!active) {
-      setPill((p) => ({ ...p, visible: false }));
-      return;
-    }
+    const measure = () => {
+      const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!active) {
+        setPill((p) => ({ ...p, visible: false }));
+        return;
+      }
+      setPill({
+        top: active.offsetTop,
+        height: active.offsetHeight,
+        visible: true,
+      });
+    };
+    measure();
 
-    setPill({
-      top: active.offsetTop,
-      height: active.offsetHeight,
-      visible: true,
-    });
+    // With reduced motion on, global.css turns every style change into a 1ms transition, so the
+    // spacing read above can still be the old one. Read it again when those transitions end
+    let current = true;
+    const running = nav.getAnimations({ subtree: true });
+    if (running.length > 0) {
+      void Promise.allSettled(running.map((animation) => animation.finished)).then(() => {
+        if (current) measure();
+      });
+    }
+    return () => {
+      current = false;
+    };
     // The plugin group can show up above the active item after the first render
-  }, [location.pathname, pluginKey]);
+  }, [location.pathname, pluginKey, lookVersion]);
 
   useEffect(() => {
     if (pill.visible && !animated) {
