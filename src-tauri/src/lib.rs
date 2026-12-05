@@ -195,6 +195,10 @@ pub fn run() {
                     bootstrap::show_or_recreate_main(&handle);
                 }
 
+                // TODO: only the current screenshot folder is allowed. If the user changes the
+                // folder without moving the screenshots, and the old folder is outside `$HOME` and
+                // the data folder, search still finds the old screenshots after a restart, but
+                // their images do not show.
                 allow_screenshot_dir(&handle, &cfg.screenshot_path);
 
                 // Windows 自启动自愈:HKCU Run 项在旧版卸载(双装迁移清理)时会被
