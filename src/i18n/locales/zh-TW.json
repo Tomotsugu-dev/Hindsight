@@ -233,11 +233,19 @@
           "desc": "深色背景，適合夜間"
         }
       },
+      "layout": {
+        "title": "版面"
+      },
       "density": {
-        "title": "密度",
         "label": "介面密度",
         "comfortable": "舒適",
         "compact": "緊湊"
+      },
+      "sidebar": {
+        "label": "側邊欄",
+        "default": "預設",
+        "icons": "只顯示圖示",
+        "text": "只顯示文字"
       },
       "custom": {
         "title": "自訂主題",

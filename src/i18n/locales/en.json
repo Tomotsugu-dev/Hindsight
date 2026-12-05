@@ -233,11 +233,19 @@
           "desc": "Dark background, easy on the eyes at night"
         }
       },
+      "layout": {
+        "title": "Layout"
+      },
       "density": {
-        "title": "Density",
         "label": "Interface density",
         "comfortable": "Comfortable",
         "compact": "Compact"
+      },
+      "sidebar": {
+        "label": "Sidebar",
+        "default": "Default",
+        "icons": "Icons only",
+        "text": "Text only"
       },
       "custom": {
         "title": "Custom themes",

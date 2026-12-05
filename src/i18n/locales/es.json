@@ -233,11 +233,19 @@
           "desc": "Fondo oscuro, cómodo de noche"
         }
       },
+      "layout": {
+        "title": "Diseño"
+      },
       "density": {
-        "title": "Densidad",
         "label": "Densidad de la interfaz",
         "comfortable": "Cómoda",
         "compact": "Compacta"
+      },
+      "sidebar": {
+        "label": "Barra lateral",
+        "default": "Predeterminada",
+        "icons": "Solo iconos",
+        "text": "Solo texto"
       },
       "custom": {
         "title": "Temas personalizados",
