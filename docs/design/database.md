@@ -1,6 +1,6 @@
 # SQLite Database Schema
 
-Hindsight keeps two SQLite files under the data directory (`~/Library/Application Support/Hindsight/` on macOS):
+Backglance keeps two SQLite files under the data directory (`~/Library/Application Support/Hindsight/` on macOS):
 
 - `hindsight.<uid>.sqlite` — the main database: activities, classification, sync, devices, settings. Covered below.
 - `hindsight-memory.<uid>.sqlite` — screen memory: screenshot frames, OCR text sessions, FTS index, chat history. `frames`, `text_sessions` and `session_frames` are covered under *Memory database* below.
@@ -286,12 +286,12 @@ Foreign keys: none.
 
 ## downgrade_guard
 
-The layout version of the database, with one row (ADR-0022). A layout change that older versions cannot read adds 1 to the version. A version of Hindsight that finds a larger version than it knows refuses to open the database, before it writes anything. The memory database has its own `downgrade_guard` with its own version. The main database is at version 0. Local only, never synced.
+The layout version of the database, with one row (ADR-0022). A layout change that older versions cannot read adds 1 to the version. A version of Backglance that finds a larger version than it knows refuses to open the database, before it writes anything. The memory database has its own `downgrade_guard` with its own version. The main database is at version 0. Local only, never synced.
 
 | Field | Type | Constraints | Description |
 |---|---|---|---|
 | version | INTEGER | NOT NULL | The layout version. It never goes down. No table or no row counts as 0 |
-| app_version | TEXT | | The first version of Hindsight that used this layout version, so the refusal can say which version to install. Written only when `version` goes up |
+| app_version | TEXT | | The first version of Backglance that used this layout version, so the refusal can say which version to install. Written only when `version` goes up |
 
 Indexes: none.
 Foreign keys: none.

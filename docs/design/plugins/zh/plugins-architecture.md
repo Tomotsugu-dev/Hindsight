@@ -21,7 +21,7 @@ flowchart TB
   end
 
   subgraph CORE["主程序的 Rust 后端"]
-    CMD["Hindsight 主程序<br/>commands/"]
+    CMD["Backglance 主程序<br/>commands/"]
     CAP["capture/<br/>采集循环相关命令"]
     REPO["repo/<br/>读写数据库相关命令"]
   end
@@ -56,7 +56,7 @@ flowchart TB
   style PBE stroke-dasharray: 5 4
 ```
 
-- 虚线框：Hindsight 插件相关代码（未实现）
+- 虚线框：Backglance 插件相关代码（未实现）
 - 红色虚线框：用户设计的插件的代码
 - 插件的后端代码放在一个新模块 `plugins/`。
 - 插件代码只能调用 `plugins/`，调不到现有的 100 多个命令。
@@ -139,7 +139,7 @@ flowchart LR
 
 **线 A：主程序启动时，运行后台脚本**
 
-主窗口会被用户关掉，所以主程序另开一个不显示的窗口，专门运行各插件的后台脚本，叫插件后台窗口。窗口里每个插件一个 iframe，里面是 Hindsight 自带的启动器，由它把 `background.js` 放进一个单独的 Worker 线程运行：一个插件卡死，不会拖住别的插件（见 [② 运行插件程序](runtime.md)）。
+主窗口会被用户关掉，所以主程序另开一个不显示的窗口，专门运行各插件的后台脚本，叫插件后台窗口。窗口里每个插件一个 iframe，里面是 Backglance 自带的启动器，由它把 `background.js` 放进一个单独的 Worker 线程运行：一个插件卡死，不会拖住别的插件（见 [② 运行插件程序](runtime.md)）。
 
 ```mermaid
 flowchart LR

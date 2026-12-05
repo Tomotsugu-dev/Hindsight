@@ -17,8 +17,8 @@ Overview: [Plugin backend architecture](plugins-architecture.md).
 - Risk levels:
   - **Low**: only times or totals; it does not show what the user actually did;
   - **Medium**: shows when the user used which app;
-  - **High**: shows which websites the user used, shows actual content (window titles, URLs, text from screenshots, AI reports), or can change Hindsight's data, or can reach the network.
-  - Websites are high risk: a domain can show the user's interests and situation, such as a hospital or a job site. A subdomain may hold a company name or a user name. Hindsight stores only the domain, not the path or parameters of a URL.
+  - **High**: shows which websites the user used, shows actual content (window titles, URLs, text from screenshots, AI reports), or can change Backglance's data, or can reach the network.
+  - Websites are high risk: a domain can show the user's interests and situation, such as a hospital or a job site. A subdomain may hold a company name or a user name. Backglance stores only the domain, not the path or parameters of a URL.
 - The install confirmation page marks high-risk permissions separately. When a plugin asks for both a permission that reads data and `network`, it adds a warning: data may be sent off this machine.
 
 ## All permissions
@@ -63,7 +63,7 @@ Status:
 
 - Apps and websites are requested separately: a plugin that only sorts websites cannot see which apps the user used, and the other way around.
 - A write permission must be requested with its read permission: the plugin must see the current settings first, so it does not overwrite the ones the user set.
-- The lists hold every app and website Hindsight has recorded, not only the ones since the plugin was installed.
+- The lists hold every app and website Backglance has recorded, not only the ones since the plugin was installed.
 - Apps and websites in the Private category are not listed, and a plugin cannot change them: a change fails if the app or website is private before or after it. This is the same as `focus.changed`: a plugin cannot see anything private.
 - Excluded from stats works like any other category: a plugin can see what is in it, and can put apps and websites into it or take them out.
 - Changing the category of an app changes its whole app group, so its names on other systems change too. If the app is a browser, websites without a rule change too.
@@ -86,7 +86,7 @@ Status:
 
 ### Events
 
-The plugin's background script receives events pushed by Hindsight (see [④ Receiving events](events.md)).
+The plugin's background script receives events pushed by Backglance (see [④ Receiving events](events.md)).
 
 | Permission | What it allows | Risk | Status |
 |---|---|---|---|

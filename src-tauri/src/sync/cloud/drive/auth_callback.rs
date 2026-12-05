@@ -24,37 +24,37 @@ fn page_text(lang: &str) -> PageText {
             html_lang: "zh-CN",
             signed_in: "登录成功",
             sign_in_failed: "登录失败",
-            close_hint: "可以关闭此页，回到 Hindsight。",
+            close_hint: "可以关闭此页，回到 Backglance。",
         },
         "tw" => PageText {
             html_lang: "zh-TW",
             signed_in: "登入成功",
             sign_in_failed: "登入失敗",
-            close_hint: "可以關閉此頁，回到 Hindsight。",
+            close_hint: "可以關閉此頁，回到 Backglance。",
         },
         "ja" => PageText {
             html_lang: "ja",
             signed_in: "ログインしました",
             sign_in_failed: "ログインできませんでした",
-            close_hint: "このページを閉じて、Hindsight に戻ってください。",
+            close_hint: "このページを閉じて、Backglance に戻ってください。",
         },
         "pt" => PageText {
             html_lang: "pt-BR",
             signed_in: "Login concluído",
             sign_in_failed: "Não foi possível entrar",
-            close_hint: "Você pode fechar esta página e voltar ao Hindsight.",
+            close_hint: "Você pode fechar esta página e voltar ao Backglance.",
         },
         "es" => PageText {
             html_lang: "es",
             signed_in: "Sesión iniciada",
             sign_in_failed: "No se pudo iniciar sesión",
-            close_hint: "Puedes cerrar esta página y volver a Hindsight.",
+            close_hint: "Puedes cerrar esta página y volver a Backglance.",
         },
         _ => PageText {
             html_lang: "en",
             signed_in: "Signed in",
             sign_in_failed: "Sign-in failed",
-            close_hint: "You can close this page and go back to Hindsight.",
+            close_hint: "You can close this page and go back to Backglance.",
         },
     }
 }
@@ -98,7 +98,7 @@ fn render(html_lang: &str, success: bool, title: &str, message: &str) -> String 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hindsight · {title}</title>
+<title>Backglance · {title}</title>
 <style>
   *,*::before,*::after {{ box-sizing: border-box; }}
   html, body {{ margin: 0; padding: 0; height: 100%; }}
@@ -177,7 +177,7 @@ fn render(html_lang: &str, success: bool, title: &str, message: &str) -> String 
     <div class="badge">{icon_svg}</div>
     <h1>{title}</h1>
     <p>{message}</p>
-    <div class="brand">Hindsight</div>
+    <div class="brand">Backglance</div>
   </div>
 </body>
 </html>"#,

@@ -8,7 +8,7 @@
 
 ## Overview
 
-Change the interface language and theme, choose whether Hindsight launches on system startup, and decide whether it keeps running in the background when you close the window.
+Change the interface language and theme, choose whether Backglance launches on system startup, and decide whether it keeps running in the background when you close the window.
 
 ## Interface Language
 
@@ -18,7 +18,7 @@ Changing the interface language also changes the prompt language used for AI sum
 
 ## Themes
 
-Hindsight offers four themes: Default, Minimal, Airy flat, and Dark.
+Backglance offers four themes: Default, Minimal, Airy flat, and Dark.
 
 Airy flat uses a white background, generous spacing, and thin dividers; select it in “Settings → Appearance”.
 
@@ -33,9 +33,9 @@ Airy flat uses a white background, generous spacing, and thin dividers; select i
 
 ## Startup and Closing
 
-- **Launch on system startup**: Runs Hindsight automatically after you log in and starts recording.
-- **Silent startup**: When enabled, Hindsight runs in the background on system startup without showing the main window.
-- **Minimize to tray on close**: When enabled, the close button hides the window while Hindsight keeps recording in the background. Use the tray icon to reopen or quit it.
+- **Launch on system startup**: Runs Backglance automatically after you log in and starts recording.
+- **Silent startup**: When enabled, Backglance runs in the background on system startup without showing the main window.
+- **Minimize to tray on close**: When enabled, the close button hides the window while Backglance keeps recording in the background. Use the tray icon to reopen or quit it.
 
 ## Defaults
 

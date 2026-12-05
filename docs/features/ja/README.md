@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="../../../src/assets/logo.png" alt="Hindsight" width="180">
+  <img src="../../../src/assets/logo.png" alt="Backglance" width="180">
 </p>
 
-<h1 align="center">Hindsight 全機能ガイド</h1>
+<h1 align="center">Backglance 全機能ガイド</h1>
 
 <p align="center">
   <a href="https://hindsight.kyosweb.com">公式サイト</a> ·
@@ -10,7 +10,7 @@
   <a href="https://github.com/Tomotsugu-dev/Hindsight">GitHub</a>
 </p>
 
-Hindsight はパソコンの使用状況を記録するツールです。使用したアプリやウィンドウをバックグラウンドで記録し、日次・週次・月次の統計を表示します。必要に応じて、スクリーンショット内の文字検索、AI による要約やアクティビティ検索、複数デバイス間の同期も利用できます。
+Backglance はパソコンの使用状況を記録するツールです。使用したアプリやウィンドウをバックグラウンドで記録し、日次・週次・月次の統計を表示します。必要に応じて、スクリーンショット内の文字検索、AI による要約やアクティビティ検索、複数デバイス間の同期も利用できます。
 
 ## 目次
 

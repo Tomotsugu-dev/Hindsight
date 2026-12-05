@@ -5,7 +5,7 @@
 **本文旨在设计**：插件从哪里来。包括三件事：
 
 - 插件作者怎么上架；
-- Hindsight 去哪找插件、从哪下载；
+- Backglance 去哪找插件、从哪下载；
 - 怎么保证下载到的文件没被改过、插件 id 不重复；
 - 下载次数从哪来，市场页怎么排序、筛选。
 
@@ -15,14 +15,14 @@
 flowchart LR
   A["插件作者"] -->|"发版<br/>上传 zip"| REL[("作者自己的仓库<br/>Release")]
   A -->|"提 PR<br/>加一条记录"| IDX[("官方仓库<br/>plugins.json")]
-  O["Hindsight 维护者"] -->|"审 PR、合并"| IDX
+  O["Backglance 维护者"] -->|"审 PR、合并"| IDX
 ```
 
 **安装**
 
 ```mermaid
 sequenceDiagram
-  participant H as Hindsight<br/>插件市场页
+  participant H as Backglance<br/>插件市场页
   participant I as 官方仓库 main<br/>plugins.json
   participant S as 官方仓库 stats 分支<br/>downloads.json
   participant R as 作者自己的仓库<br/>Release
@@ -38,7 +38,7 @@ sequenceDiagram
 
 - 官方仓库只放列表文件 `plugins.json` 和插件图标 `icons/<id>.png`，不放插件的代码。zip 放在作者自己仓库的 Release 里。
 - 市场页的图标从官方仓库读，不从作者的服务器读：否则一打开市场页，就会请求每个作者的服务器。装好以后用包里的 `icon.png`，审 PR 时确认两张是同一张图。
-- 官方仓库单独建一个，不放进 Hindsight 主仓库：上架的 PR 不和应用代码混在一起，也不用跑主仓库的 CI。
+- 官方仓库单独建一个，不放进 Backglance 主仓库：上架的 PR 不和应用代码混在一起，也不用跑主仓库的 CI。
 - 插件 id 不重复，由审 PR 保证。
 - 市场页只在用户打开时读一次列表，不在后台定时去拉。
 - 读不到列表（断网、10 秒超时、格式不认识）时，「可下载」那一栏显示原因，「已安装」和本地 zip 两栏照常显示。
@@ -80,8 +80,8 @@ sequenceDiagram
 }
 ```
 
-- `format_version` 是这个文件结构的版本。Hindsight 先读它，不认识就报错，不解析后面的插件。
-- 某个插件的条目解析不了（少了字段、类型不对），Hindsight 跳过这个插件，其余的照常显示。0.10.2 及更早的版本会整份报错、打不开市场，所以合并 PR 前仍要确认格式对。
+- `format_version` 是这个文件结构的版本。Backglance 先读它，不认识就报错，不解析后面的插件。
+- 某个插件的条目解析不了（少了字段、类型不对），Backglance 跳过这个插件，其余的照常显示。0.10.2 及更早的版本会整份报错、打不开市场，所以合并 PR 前仍要确认格式对。
 - `description` 是各种语言的简介，键是界面的语言代码：`zh-CN`、`zh-TW`、`en`、`ja`、`pt-BR`、`es`。市场页按界面语言显示；没有这种语言就用 `en`，`en` 也没有就用语言代码排序后的第一个。
 - 同一个 `id` 的插件有新版本时，提 PR 在 `versions` 里加一条，旧版本可以选择保留。
 - 每个版本自带 `permissions` 和 `storage_mb`，因为不同版本申请的可能不一样。`storage_mb` 是给插件自己的库申请的磁盘容量（MB），不用库的插件不写，上面的 0.1.0 就没写。市场页在下载前就把这个版本的权限和磁盘容量给用户看，用户同意的传给安装，存进 plugins 表（见 [① 插件安装](install.md)）。
@@ -100,8 +100,8 @@ hindsight-plugins 每天统计一次各插件的下载次数，写进 `stats` �
 }
 ```
 
-- 不让 Hindsight 自己查 GitHub API：不登录的请求，每个 IP 每小时只有 60 次。
-- Hindsight 读不到这个文件时，市场照常打开，不显示下载次数，按 plugins.json 的顺序排。
+- 不让 Backglance 自己查 GitHub API：不登录的请求，每个 IP 每小时只有 60 次。
+- Backglance 读不到这个文件时，市场照常打开，不显示下载次数，按 plugins.json 的顺序排。
 
 ## 市场页的三栏
 

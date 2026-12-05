@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="../../../src/assets/logo.png" alt="Hindsight" width="180">
+  <img src="../../../src/assets/logo.png" alt="Backglance" width="180">
 </p>
 
-<h1 align="center">Hindsight 完整功能說明</h1>
+<h1 align="center">Backglance 完整功能說明</h1>
 
 <p align="center">
   <a href="https://hindsight.kyosweb.com">官方網站</a> ·
@@ -10,7 +10,7 @@
   <a href="https://github.com/Tomotsugu-dev/Hindsight">GitHub</a>
 </p>
 
-Hindsight 是一款電腦使用情況記錄工具：在背景記錄你使用的應用程式和視窗，產生日、週、月統計，也可選擇透過截圖進行文字搜尋、AI 總結、AI 活動搜尋及多裝置同步。
+Backglance 是一款電腦使用情況記錄工具：在背景記錄你使用的應用程式和視窗，產生日、週、月統計，也可選擇透過截圖進行文字搜尋、AI 總結、AI 活動搜尋及多裝置同步。
 
 ## 目錄
 

@@ -6,9 +6,9 @@ Status: proposed for discussion. The placement has been explored in a local UI p
 
 Time distribution and category share answer how much time was spent in each activity. They do not show whether that time consisted of a few sustained runs or many short returns. Two days can have the same application totals and very different patterns of switching.
 
-The proposed view would help a person inspect those patterns using the activity history Hindsight already records. It should work equally for writing a paper, playing a game, watching a video, or another chosen activity. It should not assign a higher value to work than leisure or turn application categories into a productivity grade.
+The proposed view would help a person inspect those patterns using the activity history Backglance already records. It should work equally for writing a paper, playing a game, watching a video, or another chosen activity. It should not assign a higher value to work than leisure or turn application categories into a productivity grade.
 
-The product question is whether a small, understandable continuity view is useful alongside the existing reports. It is not whether Hindsight can infer someone's mental attention from their foreground application.
+The product question is whether a small, understandable continuity view is useful alongside the existing reports. It is not whether Backglance can infer someone's mental attention from their foreground application.
 
 ## What the observations mean
 

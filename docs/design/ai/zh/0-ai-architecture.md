@@ -18,7 +18,7 @@
 | [工具](tools/0-overview.md) | 模型能调的工具：一次调用怎么走，共用的规矩，每个工具查什么 |
 | [日报](1-daily-report.md) | 一次日报怎么走，模型读到的材料（#245），用工具写日报的两种方法 |
 | [Apple FM](4-apple-fm.md) | 本机的 Apple Foundation Models（#247） |
-| [MCP server](1-mcp-server.md) | 让外部 Agent 读 Hindsight 的数据，写回日报（#259） |
+| [MCP server](1-mcp-server.md) | 让外部 Agent 读 Backglance 的数据，写回日报（#259） |
 | [读屏](3-screen-reader.md) | 用模型读截图，只留接口（#16） |
 
 ---
@@ -155,7 +155,7 @@ src-tauri/src/ai/
 | 日报、周报 | 把一天或一周的活动写成总结 | [日报](1-daily-report.md) |
 | 聊天 | 回答用户关于自己活动的问题 | [方法](2-methods.md) |
 | AI 设置 | 管理模型，选模型，高级设置 | [模型选择和配置](3-settings.md) |
-| MCP server | 让外部 Agent 查 Hindsight 的数据，写回日报 | [MCP server](1-mcp-server.md) |
+| MCP server | 让外部 Agent 查 Backglance 的数据，写回日报 | [MCP server](1-mcp-server.md) |
 
 ### 3.2 方法
 

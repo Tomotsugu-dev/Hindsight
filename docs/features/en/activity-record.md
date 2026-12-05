@@ -11,7 +11,7 @@
 
 ## Overview
 
-Hindsight automatically records foreground activity and time spent, with daily, weekly, monthly, and historical statistics. Basic time tracking works without screenshots; screenshots and OCR are optional.
+Backglance automatically records foreground activity and time spent, with daily, weekly, monthly, and historical statistics. Basic time tracking works without screenshots; screenshots and OCR are optional.
 
 ## Statistics
 

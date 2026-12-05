@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="../../../src/assets/logo.png" alt="Hindsight" width="180">
+  <img src="../../../src/assets/logo.png" alt="Backglance" width="180">
 </p>
 
-<h1 align="center">Guia completo de recursos do Hindsight</h1>
+<h1 align="center">Guia completo de recursos do Backglance</h1>
 
 <p align="center">
   <a href="https://hindsight.kyosweb.com">Site oficial</a> ·
@@ -10,7 +10,7 @@
   <a href="https://github.com/Tomotsugu-dev/Hindsight">GitHub</a>
 </p>
 
-O Hindsight registra o uso do computador: acompanha em segundo plano os aplicativos e as janelas que você usa, gera estatísticas diárias, semanais e mensais e oferece, opcionalmente, busca de texto em capturas de tela, resumos de IA, consultas de atividade com IA e sincronização entre dispositivos.
+O Backglance registra o uso do computador: acompanha em segundo plano os aplicativos e as janelas que você usa, gera estatísticas diárias, semanais e mensais e oferece, opcionalmente, busca de texto em capturas de tela, resumos de IA, consultas de atividade com IA e sincronização entre dispositivos.
 
 ## Índice
 

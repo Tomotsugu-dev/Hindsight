@@ -162,7 +162,7 @@ pub fn init_global_job() -> Result<()> {
         }
         Err(e) => {
             store_state(JobInitState::Degraded(format!(
-                "Windows Job 初始化失败：{e}（Hindsight 异常退出可能遗留 llama-server 子进程）"
+                "Windows Job 初始化失败：{e}（Backglance 异常退出可能遗留 llama-server 子进程）"
             )));
             // 用全路径 `crate::error::Error::Other` 而非 `use Error;`：
             // Error 仅在 Windows 路径用，写 use 会让 macOS / Linux 编译报 unused_import
@@ -249,7 +249,7 @@ pub fn init_global_job() -> Result<()> {
     // Hindsight 被 SIGKILL（强杀 / panic 不调 Drop）时 llama-server 子进程会被遗留。
     // 状态明确标 Degraded 让前端给用户提示。
     store_state(JobInitState::Degraded(
-        "macOS 不支持 PR_SET_PDEATHSIG，Hindsight 被强制杀死时 llama-server 子进程会被遗留；\
+        "macOS 不支持 PR_SET_PDEATHSIG，Backglance 被强制杀死时 llama-server 子进程会被遗留；\
          正常退出（关窗 / Cmd+Q）路径上由 RunEvent::Exit 钩子收尸"
             .to_string(),
     ));
@@ -284,7 +284,7 @@ pub fn assign_child_pid(_pid: u32) -> Result<()> {
 #[cfg(all(unix, not(any(target_os = "linux", target_os = "macos"))))]
 pub fn init_global_job() -> Result<()> {
     store_state(JobInitState::Degraded(
-        "当前平台未实现子进程保护；Hindsight 异常退出可能遗留 llama-server 子进程".to_string(),
+        "当前平台未实现子进程保护；Backglance 异常退出可能遗留 llama-server 子进程".to_string(),
     ));
     Ok(())
 }

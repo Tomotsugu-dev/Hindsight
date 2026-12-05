@@ -97,7 +97,7 @@ export default function AboutTab() {
     <>
       <div className={styles.hero}>
         <img className={styles.logo} src={logoUrl} alt="" aria-hidden draggable={false} />
-        <div className={styles.appName}>Hindsight</div>
+        <div className={styles.appName}>Backglance</div>
       </div>
 
       <Section title={t("settings.about.update.title")} icon={UpdateIcon}>

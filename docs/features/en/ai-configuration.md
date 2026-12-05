@@ -12,11 +12,11 @@ Configure local models or a cloud API to use generative large language models fo
 
 ## Local Models
 
-Local models run on your computer. Hindsight helps configure them for your hardware:
+Local models run on your computer. Backglance helps configure them for your hardware:
 
-1. **Automatically matched engine**: Download the engine in “AI Settings → Engine”. Hindsight detects your hardware, such as Mac Metal or NVIDIA CUDA, and downloads the best-matched accelerated engine without manual driver installation.
+1. **Automatically matched engine**: Download the engine in “AI Settings → Engine”. Backglance detects your hardware, such as Mac Metal or NVIDIA CUDA, and downloads the best-matched accelerated engine without manual driver installation.
 2. **Download recommended models**: In “AI Settings → Models”, download a recommended model that suits your needs.
-3. **Apply optimal parameters**: Hindsight uses your available video memory to calculate stable settings automatically.
+3. **Apply optimal parameters**: Backglance uses your available video memory to calculate stable settings automatically.
 
 Choose from the preset model list, import your own GGUF files, or enter a Hugging Face repository URL to download a model. Engines and models use official download sources by default; you can switch to a mirror if access is difficult.
 
@@ -32,7 +32,7 @@ Cloud services receive text only; screenshot images are not uploaded.
 
 ## Summary Report Settings
 
-Hindsight uses these settings to generate summary reports.
+Backglance uses these settings to generate summary reports.
 
 <p align="center">
     <img src="./imgs/ai-configuration/summary-settings.png" alt="AI Settings — Time segments and filters">

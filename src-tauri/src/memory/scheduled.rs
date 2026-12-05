@@ -112,7 +112,7 @@ fn notify_started(app: &AppHandle, pending: u64) {
     if let Err(e) = app
         .notification()
         .builder()
-        .title("Hindsight")
+        .title("Backglance")
         .body(started_body(crate::platform::system_language(), pending))
         .show()
     {

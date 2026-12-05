@@ -29,7 +29,7 @@ Currently supported:
 
 ## Chat
 
-Use natural language on the “Chat” page to query your records, such as “How much time did I spend on the Hindsight project this week?” or “How much time did I spend browsing YouTube this week?”.
+Use natural language on the “Chat” page to query your records, such as “How much time did I spend on the Backglance project this week?” or “How much time did I spend browsing YouTube this week?”.
 
 <p align="center">
     <img src="./imgs/ai-summary-and-chat/chat.png" alt="Chat — Questions and answers">

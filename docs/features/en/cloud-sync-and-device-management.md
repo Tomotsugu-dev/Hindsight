@@ -11,7 +11,7 @@ Cloud Sync shares activity records, app settings, and other data across devices,
 
 ## Supported Protocols
 
-Hindsight currently supports:
+Backglance currently supports:
 
 - **WebDAV**: Sync through a self-hosted or third-party WebDAV server, such as Nextcloud or Nutstore.
 - **Google Drive**: Sync through Google Drive using a Google account.

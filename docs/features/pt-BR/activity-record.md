@@ -11,7 +11,7 @@
 
 ## Visão geral
 
-O Hindsight registra automaticamente a atividade em primeiro plano e o tempo de uso, com estatísticas diárias, semanais, mensais e históricas. As estatísticas básicas de tempo não exigem capturas de tela; capturas e OCR são opcionais.
+O Backglance registra automaticamente a atividade em primeiro plano e o tempo de uso, com estatísticas diárias, semanais, mensais e históricas. As estatísticas básicas de tempo não exigem capturas de tela; capturas e OCR são opcionais.
 
 ## Estatísticas
 

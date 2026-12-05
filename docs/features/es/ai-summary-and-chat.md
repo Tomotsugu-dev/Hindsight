@@ -8,7 +8,7 @@
 
 ## Descripción general
 
-Hindsight puede usar la IA para resumir la actividad de un periodo, generar informes de texto o responder preguntas sobre tus registros.
+Backglance puede usar la IA para resumir la actividad de un periodo, generar informes de texto o responder preguntas sobre tus registros.
 
 ## Informes
 
@@ -29,7 +29,7 @@ Actualmente ofrece:
 
 ## Chat
 
-En «Chat» puedes consultar tus registros con lenguaje natural, por ejemplo: «¿Cuánto tiempo he dedicado al proyecto Hindsight esta semana?» o «¿Cuánto tiempo he pasado en YouTube esta semana?».
+En «Chat» puedes consultar tus registros con lenguaje natural, por ejemplo: «¿Cuánto tiempo he dedicado al proyecto Backglance esta semana?» o «¿Cuánto tiempo he pasado en YouTube esta semana?».
 
 <p align="center">
     <img src="./imgs/ai-summary-and-chat/chat.png" alt="Chat: pregunta y respuesta">

@@ -8,11 +8,11 @@
 
 ## Descripción general
 
-Hindsight organiza y analiza el uso del ordenador en tres niveles: supercategorías, categorías y aplicaciones. Puedes asignar categorías a sitios y aplicaciones para agrupar su tiempo de uso.
+Backglance organiza y analiza el uso del ordenador en tres niveles: supercategorías, categorías y aplicaciones. Puedes asignar categorías a sitios y aplicaciones para agrupar su tiempo de uso.
 
 ## Supercategorías, categorías y aplicaciones
 
-Hindsight organiza y calcula tu tiempo en tres niveles:
+Backglance organiza y calcula tu tiempo en tres niveles:
 
 - **Supercategoría:** Un ámbito general de tu vida o trabajo, como «Trabajo» u «Ocio».
 - **Categoría:** Un tipo de actividad concreto, como Programación, Oficina, Social o Juegos. Cada categoría pertenece a una supercategoría y agrupa el uso de sus aplicaciones en las estadísticas.

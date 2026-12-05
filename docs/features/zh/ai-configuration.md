@@ -8,11 +8,11 @@
 
 ## 功能概述
 
-Hindsight 支持配置本地模型和云端 API，以便在总结和对话中使用生成式大语言模型。
+Backglance 支持配置本地模型和云端 API，以便在总结和对话中使用生成式大语言模型。
 
 ## 本地模型
 
-本地模型在你的电脑上运行。Hindsight 会根据你的电脑帮你配置好：
+本地模型在你的电脑上运行。Backglance 会根据你的电脑帮你配置好：
 
 1. **自动匹配引擎**：进入「AI 设置 → 引擎」，点击下载即可。系统会自动识别你的硬件（如 Mac Metal 或 NVIDIA CUDA），自动下载最匹配的加速引擎，无需手动装驱动。
 2. **一键下载推荐模型**：进入「AI 设置 → 模型」，根据你的需求下载推荐模型即可。
@@ -32,7 +32,7 @@ Hindsight 支持配置本地模型和云端 API，以便在总结和对话中使
 
 ## 总结报告相关设置
 
-Hindsight 会根据这些设置生成总结报告。
+Backglance 会根据这些设置生成总结报告。
 
 <p align="center">
     <img src="./imgs/ai-configuration/summary-settings.png" alt="AI 设置-时段划分与过滤">

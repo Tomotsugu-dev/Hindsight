@@ -185,7 +185,7 @@ pub fn refuse_newer_database(newer: &NewerLayout) -> ! {
 fn show_error(text: &str) {
     rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Error)
-        .set_title("Hindsight")
+        .set_title("Backglance")
         .set_description(text)
         .set_buttons(rfd::MessageButtons::Ok)
         .show();
@@ -206,7 +206,7 @@ fn show_error(text: &str) {
         gtk::ButtonsType::Ok,
         text,
     );
-    dialog.set_title("Hindsight");
+    dialog.set_title("Backglance");
     dialog.run();
 }
 
@@ -216,49 +216,49 @@ fn show_error(text: &str) {
 fn newer_database_message(lang: &str, app_version: Option<&str>) -> String {
     match (lang, app_version) {
         ("zh", Some(v)) => format!(
-            "本机数据库被更新版本的 Hindsight 升级过，当前版本的 Hindsight 已经不支持本机数据库，\
-             请更新到 {v} 版本以上的 Hindsight。"
+            "本机数据库被更新版本的 Backglance 升级过，当前版本的 Backglance 已经不支持本机数据库，\
+             请更新到 {v} 版本以上的 Backglance。"
         ),
-        ("zh", None) => "本机数据库被更新版本的 Hindsight 升级过，当前版本的 Hindsight 已经不支持本机数据库，\
-                         请更新到最新版本的 Hindsight。"
+        ("zh", None) => "本机数据库被更新版本的 Backglance 升级过，当前版本的 Backglance 已经不支持本机数据库，\
+                         请更新到最新版本的 Backglance。"
             .to_string(),
         ("tw", Some(v)) => format!(
-            "本機資料庫已被較新版本的 Hindsight 升級，目前版本的 Hindsight 已不支援本機資料庫，\
-             請更新到 {v} 以上版本的 Hindsight。"
+            "本機資料庫已被較新版本的 Backglance 升級，目前版本的 Backglance 已不支援本機資料庫，\
+             請更新到 {v} 以上版本的 Backglance。"
         ),
-        ("tw", None) => "本機資料庫已被較新版本的 Hindsight 升級，目前版本的 Hindsight 已不支援本機資料庫，\
-                         請更新到最新版本的 Hindsight。"
+        ("tw", None) => "本機資料庫已被較新版本的 Backglance 升級，目前版本的 Backglance 已不支援本機資料庫，\
+                         請更新到最新版本的 Backglance。"
             .to_string(),
         ("ja", Some(v)) => format!(
-            "このコンピューターのデータベースは新しいバージョンの Hindsight でアップグレードされたため、\
-             このバージョンの Hindsight では使えません。Hindsight {v} 以降に更新してください。"
+            "このコンピューターのデータベースは新しいバージョンの Backglance でアップグレードされたため、\
+             このバージョンの Backglance では使えません。Backglance {v} 以降に更新してください。"
         ),
-        ("ja", None) => "このコンピューターのデータベースは新しいバージョンの Hindsight でアップグレードされたため、\
-                         このバージョンの Hindsight では使えません。最新バージョンの Hindsight に更新してください。"
+        ("ja", None) => "このコンピューターのデータベースは新しいバージョンの Backglance でアップグレードされたため、\
+                         このバージョンの Backglance では使えません。最新バージョンの Backglance に更新してください。"
             .to_string(),
         ("pt", Some(v)) => format!(
-            "O banco de dados deste computador foi atualizado por uma versão mais nova do Hindsight, \
-             e esta versão do Hindsight não oferece mais suporte a ele. Atualize para o Hindsight {v} ou posterior."
+            "O banco de dados deste computador foi atualizado por uma versão mais nova do Backglance, \
+             e esta versão do Backglance não oferece mais suporte a ele. Atualize para o Backglance {v} ou posterior."
         ),
-        ("pt", None) => "O banco de dados deste computador foi atualizado por uma versão mais nova do Hindsight, \
-                         e esta versão do Hindsight não oferece mais suporte a ele. \
-                         Atualize para a versão mais recente do Hindsight."
+        ("pt", None) => "O banco de dados deste computador foi atualizado por uma versão mais nova do Backglance, \
+                         e esta versão do Backglance não oferece mais suporte a ele. \
+                         Atualize para a versão mais recente do Backglance."
             .to_string(),
         ("es", Some(v)) => format!(
-            "La base de datos de este equipo fue actualizada por una versión más reciente de Hindsight, \
-             y esta versión de Hindsight ya no la admite. Actualiza a Hindsight {v} o posterior."
+            "La base de datos de este equipo fue actualizada por una versión más reciente de Backglance, \
+             y esta versión de Backglance ya no la admite. Actualiza a Backglance {v} o posterior."
         ),
-        ("es", None) => "La base de datos de este equipo fue actualizada por una versión más reciente de Hindsight, \
-                         y esta versión de Hindsight ya no la admite. \
-                         Actualiza a la versión más reciente de Hindsight."
+        ("es", None) => "La base de datos de este equipo fue actualizada por una versión más reciente de Backglance, \
+                         y esta versión de Backglance ya no la admite. \
+                         Actualiza a la versión más reciente de Backglance."
             .to_string(),
         (_, Some(v)) => format!(
-            "The database on this computer was upgraded by a newer version of Hindsight, \
-             and this version of Hindsight no longer supports it. Update to Hindsight {v} or later."
+            "The database on this computer was upgraded by a newer version of Backglance, \
+             and this version of Backglance no longer supports it. Update to Backglance {v} or later."
         ),
-        (_, None) => "The database on this computer was upgraded by a newer version of Hindsight, \
-                      and this version of Hindsight no longer supports it. \
-                      Update to the latest version of Hindsight."
+        (_, None) => "The database on this computer was upgraded by a newer version of Backglance, \
+                      and this version of Backglance no longer supports it. \
+                      Update to the latest version of Backglance."
             .to_string(),
     }
 }
@@ -605,7 +605,7 @@ fn install_tray_icon(app: &mut App) -> tauri::Result<()> {
         .icon(tray_icon.clone())
         // 非 macOS 平台此标志被忽略
         .icon_as_template(as_template)
-        .tooltip("Hindsight")
+        .tooltip("Backglance")
         .menu(&menu)
         // 左键不弹菜单（留给 toggle 显隐）；菜单只在右键 / macOS 上 showMenu 时弹
         .show_menu_on_left_click(false)
@@ -802,43 +802,43 @@ mod tests {
         let v = Some("0.13.0");
         assert_eq!(
             newer_database_message("zh", v),
-            "本机数据库被更新版本的 Hindsight 升级过，当前版本的 Hindsight 已经不支持本机数据库，\
-             请更新到 0.13.0 版本以上的 Hindsight。"
+            "本机数据库被更新版本的 Backglance 升级过，当前版本的 Backglance 已经不支持本机数据库，\
+             请更新到 0.13.0 版本以上的 Backglance。"
         );
         assert_eq!(
             newer_database_message("zh", None),
-            "本机数据库被更新版本的 Hindsight 升级过，当前版本的 Hindsight 已经不支持本机数据库，\
-             请更新到最新版本的 Hindsight。"
+            "本机数据库被更新版本的 Backglance 升级过，当前版本的 Backglance 已经不支持本机数据库，\
+             请更新到最新版本的 Backglance。"
         );
         assert_eq!(
             newer_database_message("tw", v),
-            "本機資料庫已被較新版本的 Hindsight 升級，目前版本的 Hindsight 已不支援本機資料庫，\
-             請更新到 0.13.0 以上版本的 Hindsight。"
+            "本機資料庫已被較新版本的 Backglance 升級，目前版本的 Backglance 已不支援本機資料庫，\
+             請更新到 0.13.0 以上版本的 Backglance。"
         );
         assert_eq!(
             newer_database_message("en", v),
-            "The database on this computer was upgraded by a newer version of Hindsight, \
-             and this version of Hindsight no longer supports it. Update to Hindsight 0.13.0 or later."
+            "The database on this computer was upgraded by a newer version of Backglance, \
+             and this version of Backglance no longer supports it. Update to Backglance 0.13.0 or later."
         );
         assert_eq!(
             newer_database_message("en", None),
-            "The database on this computer was upgraded by a newer version of Hindsight, \
-             and this version of Hindsight no longer supports it. Update to the latest version of Hindsight."
+            "The database on this computer was upgraded by a newer version of Backglance, \
+             and this version of Backglance no longer supports it. Update to the latest version of Backglance."
         );
         assert_eq!(
             newer_database_message("ja", v),
-            "このコンピューターのデータベースは新しいバージョンの Hindsight でアップグレードされたため、\
-             このバージョンの Hindsight では使えません。Hindsight 0.13.0 以降に更新してください。"
+            "このコンピューターのデータベースは新しいバージョンの Backglance でアップグレードされたため、\
+             このバージョンの Backglance では使えません。Backglance 0.13.0 以降に更新してください。"
         );
         assert_eq!(
             newer_database_message("pt", v),
-            "O banco de dados deste computador foi atualizado por uma versão mais nova do Hindsight, \
-             e esta versão do Hindsight não oferece mais suporte a ele. Atualize para o Hindsight 0.13.0 ou posterior."
+            "O banco de dados deste computador foi atualizado por uma versão mais nova do Backglance, \
+             e esta versão do Backglance não oferece mais suporte a ele. Atualize para o Backglance 0.13.0 ou posterior."
         );
         assert_eq!(
             newer_database_message("es", v),
-            "La base de datos de este equipo fue actualizada por una versión más reciente de Hindsight, \
-             y esta versión de Hindsight ya no la admite. Actualiza a Hindsight 0.13.0 o posterior."
+            "La base de datos de este equipo fue actualizada por una versión más reciente de Backglance, \
+             y esta versión de Backglance ya no la admite. Actualiza a Backglance 0.13.0 o posterior."
         );
         for lang in ["tw", "ja", "pt", "es"] {
             let latest = newer_database_message(lang, None);

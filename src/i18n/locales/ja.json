@@ -424,7 +424,7 @@
         "reveal": "ファイルを表示",
         "error": "エクスポートに失敗しました：{{message}}",
         "file": {
-          "title": "Hindsight 使用統計（{{start}} 〜 {{end}}）",
+          "title": "Backglance 使用統計（{{start}} 〜 {{end}}）",
           "metaExportedAt": "エクスポート日時：{{time}}",
           "metaRange": "集計範囲：{{start}} 〜 {{end}}",
           "metaNote": "週次 / 月次は暦の週（月〜日）/ 月全体で集計するため、選択範囲をはみ出すことがあります。アプリ表は Top {{n}} のみ。",
@@ -467,7 +467,7 @@
           "colDuration": "時間",
           "colSuperCategory": "グループ",
           "colShare": "割合",
-          "ovTitle": "Hindsight 使用統計",
+          "ovTitle": "Backglance 使用統計",
           "ovRange": "統計範囲",
           "ovDevice": "デバイス範囲",
           "ovExported": "エクスポート日時",
@@ -578,30 +578,30 @@
   },
   "components": {
     "gnomeExtension": {
-      "off": "Hindsight の GNOME 拡張機能がオフになっています。",
+      "off": "Backglance の GNOME 拡張機能がオフになっています。",
       "enable": "拡張機能をオンにする",
       "enabling": "オンにしています…",
       "needsRelogin": "GNOME 拡張機能を有効にするには、一度ログアウトして再ログインしてみてください。",
-      "missing": "Hindsight の GNOME 拡張機能が見つかりません。Hindsight を再インストールしてみてください。",
+      "missing": "Backglance の GNOME 拡張機能が見つかりません。Backglance を再インストールしてみてください。",
       "allOff": "GNOME ですべての拡張機能がオフになっています。「拡張機能」または「Extension Manager」アプリで、拡張機能をオンに戻してください。",
-      "unsupported": "この GNOME のバージョンでは Hindsight の拡張機能を使えません。GNOME 46 以降にアップデートしてください。",
-      "failed": "Hindsight の GNOME 拡張機能でエラーが起きました。一度ログアウトして再ログインしてみてください。",
+      "unsupported": "この GNOME のバージョンでは Backglance の拡張機能を使えません。GNOME 46 以降にアップデートしてください。",
+      "failed": "Backglance の GNOME 拡張機能でエラーが起きました。一度ログアウトして再ログインしてみてください。",
       "enableFailed": "オンにできませんでした：{{msg}}"
     },
     "memoryStatus": {
       "offTitle": "画面メモリは一時的に利用できません",
-      "newerTitle": "Hindsight のアップデートが必要です",
+      "newerTitle": "Backglance のアップデートが必要です",
       "effect": "復旧するまで画面テキストの記録・検索・チャットは停止します。その他の統計には影響しません。",
       "body": {
-        "diskFullOpen": "ディスクの空き容量が不足しているため、画面メモリデータを開けませんでした。空き容量を確保してから Hindsight を再起動してください。",
-        "diskFullMigrate": "ディスクの空き容量が不足しているため、画面メモリのアップグレードに失敗しました。空き容量を確保してから Hindsight を再起動してください。",
-        "busy": "画面メモリデータが他のプロセスで使用中です。他の Hindsight ウィンドウを閉じてから再起動してください。",
-        "corrupt": "画面メモリデータファイルが破損しているため読み込めません。Hindsight を再起動しても解決しない場合は、詳細を添えてお問い合わせください。",
-        "ioError": "画面メモリデータの読み書き中にエラーが発生しました。Hindsight を再起動しても解決しない場合は、詳細を添えてお問い合わせください。",
-        "newer": "画面メモリデータは Hindsight {{version}} でアップグレードされており、このバージョンでは読み込めません。{{version}} 以降にアップデートしてください。",
-        "newerUnknown": "画面メモリデータはより新しいバージョンの Hindsight でアップグレードされており、このバージョンでは読み込めません。Hindsight をアップデートしてください。"
+        "diskFullOpen": "ディスクの空き容量が不足しているため、画面メモリデータを開けませんでした。空き容量を確保してから Backglance を再起動してください。",
+        "diskFullMigrate": "ディスクの空き容量が不足しているため、画面メモリのアップグレードに失敗しました。空き容量を確保してから Backglance を再起動してください。",
+        "busy": "画面メモリデータが他のプロセスで使用中です。他の Backglance ウィンドウを閉じてから再起動してください。",
+        "corrupt": "画面メモリデータファイルが破損しているため読み込めません。Backglance を再起動しても解決しない場合は、詳細を添えてお問い合わせください。",
+        "ioError": "画面メモリデータの読み書き中にエラーが発生しました。Backglance を再起動しても解決しない場合は、詳細を添えてお問い合わせください。",
+        "newer": "画面メモリデータは Backglance {{version}} でアップグレードされており、このバージョンでは読み込めません。{{version}} 以降にアップデートしてください。",
+        "newerUnknown": "画面メモリデータはより新しいバージョンの Backglance でアップグレードされており、このバージョンでは読み込めません。Backglance をアップデートしてください。"
       },
-      "restart": "Hindsight を再起動",
+      "restart": "Backglance を再起動",
       "restartFailed": "再起動できませんでした：{{msg}}",
       "details": "詳細",
       "hideDetails": "閉じる",
@@ -1234,7 +1234,7 @@
         "headline": "NVIDIA CUDA が検出されませんでした。",
         "prefix": " ローカル LLM を CPU で実行すると非常に低速です。先に",
         "linkText": " NVIDIA から CUDA Toolkit をインストール",
-        "suffix": " することをおすすめします (≥ 12.4)。再起動後、Hindsight は自動的に GPU 対応版に切り替わります。"
+        "suffix": " することをおすすめします (≥ 12.4)。再起動後、Backglance は自動的に GPU 対応版に切り替わります。"
       },
       "uninstallConfirm": "ローカル AI エンジンをアンインストールしますか? モデルファイルには影響しません。",
       "uninstallConfirmTitle": "ローカル AI エンジンをアンインストールしますか?",
@@ -1885,7 +1885,7 @@
       "export": {
         "frontmatterTitle": "日次レポート — {{dateLabel}}",
         "heading": "日次レポート — {{dateLabel}} · {{date}}",
-        "intro": "Hindsight AI による生成 · {{summary}}",
+        "intro": "Backglance AI による生成 · {{summary}}",
         "segmentsCount": "{{count}} 帯",
         "okCount": "生成済み {{count}}",
         "skipCount": "スキップ {{count}}",
@@ -2084,8 +2084,8 @@
     "install": {
       "title": "「{{name}}」をインストールしますか？",
       "trustTitle": "{{author}} を信頼しますか？",
-      "notOfficial": "{{name}} は Hindsight 公式のプラグインではありません。作者は {{author}} です。",
-      "notFromMarket": "{{name}} はプラグインマーケットからダウンロードしたものではなく、Hindsight の審査を受けていません。",
+      "notOfficial": "{{name}} は Backglance 公式のプラグインではありません。作者は {{author}} です。",
+      "notFromMarket": "{{name}} はプラグインマーケットからダウンロードしたものではなく、Backglance の審査を受けていません。",
       "leakRisk": "このプラグインは、個人情報の漏えいなどにつながるおそれがあります。",
       "trustOnly": "よく確かめて、作者を信頼できる場合にのみインストールしてください。",
       "confirm": "信頼してインストール",

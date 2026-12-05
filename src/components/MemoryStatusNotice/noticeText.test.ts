@@ -33,7 +33,7 @@ function show(f: MemoryFailure) {
 // 版本更新：标题换成「需要更新」，正文写出要装的版本
 it("names the version to install when a newer version upgraded the database", () => {
   const { title, body } = show({ ...failure("newer", "open"), appVersion: "0.14.0" });
-  expect(title).toBe("需要更新 Hindsight");
+  expect(title).toBe("需要更新 Backglance");
   expect(body).toContain("更新至 0.14.0 或更高版本");
 });
 

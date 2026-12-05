@@ -12,7 +12,7 @@ use crate::storage::{DbError, DbResult, SqliteResultExt};
 /// The database has a newer layout version than this program knows.
 #[derive(Debug, thiserror::Error)]
 #[error(
-    "the database has layout version {found}, newer than {supported}; it needs Hindsight {} or later",
+    "the database has layout version {found}, newer than {supported}; it needs Backglance {} or later",
     .app_version.as_deref().unwrap_or("?")
 )]
 pub struct NewerLayout {

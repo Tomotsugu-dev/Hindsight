@@ -5,7 +5,7 @@ Overview: [Plugin backend architecture](plugins-architecture.md).
 **This doc designs**: where plugins come from. It covers four things:
 
 - how plugin authors publish a plugin;
-- where Hindsight finds plugins and downloads them;
+- where Backglance finds plugins and downloads them;
 - how to make sure downloaded files were not changed, and that plugin ids are unique;
 - where the download counts come from, and how the market page sorts and filters plugins.
 
@@ -15,14 +15,14 @@ Overview: [Plugin backend architecture](plugins-architecture.md).
 flowchart LR
   A["Plugin author"] -->|"releases,<br/>uploads the zip"| REL[("Author's repo<br/>Releases")]
   A -->|"opens a PR<br/>adding a record"| IDX[("Official repo<br/>plugins.json")]
-  O["Hindsight maintainer"] -->|"reviews and<br/>merges the PR"| IDX
+  O["Backglance maintainer"] -->|"reviews and<br/>merges the PR"| IDX
 ```
 
 **Installing**
 
 ```mermaid
 sequenceDiagram
-  participant H as Hindsight<br/>market page
+  participant H as Backglance<br/>market page
   participant I as Official repo main<br/>plugins.json
   participant S as Official repo stats<br/>downloads.json
   participant R as Author's repo<br/>Releases
@@ -38,7 +38,7 @@ sequenceDiagram
 
 - The official repo holds only the list file `plugins.json` and the plugin icons `icons/<id>.png`. It holds no plugin code. The zip lives in the Releases of the author's own repo.
 - The market page reads icons from the official repo, not from the authors' servers. Otherwise, opening the market page would send a request to every author's server. After install, the plugin uses `icon.png` from its package. PR review checks that the two are the same image.
-- The official repo is separate from the main Hindsight repo. Publishing PRs do not mix with app code and do not run the main repo's CI.
+- The official repo is separate from the main Backglance repo. Publishing PRs do not mix with app code and do not run the main repo's CI.
 - PR review keeps plugin ids unique.
 - The market page reads the list once when the user opens it. It does not fetch the list in the background on a timer.
 - If the list cannot be read (no network, a 10-second timeout, or a format it does not know), the "Downloadable" column shows the reason. The "Installed" and local zip columns are shown as usual.
@@ -80,8 +80,8 @@ The outer level is the format version. `plugins` has one record per plugin, and 
 }
 ```
 
-- `format_version` is the version of this file's structure. Hindsight reads it first. If it does not know the version, it reports an error and does not parse the plugins.
-- If the entry of one plugin cannot be parsed (a field is missing or has the wrong type), Hindsight skips that plugin and still shows the others. Hindsight 0.10.2 and older report an error for the whole file and cannot open the market, so check the format of a PR before it is merged.
+- `format_version` is the version of this file's structure. Backglance reads it first. If it does not know the version, it reports an error and does not parse the plugins.
+- If the entry of one plugin cannot be parsed (a field is missing or has the wrong type), Backglance skips that plugin and still shows the others. Backglance 0.10.2 and older report an error for the whole file and cannot open the market, so check the format of a PR before it is merged.
 - `description` holds the description in each language. The keys are the language codes of the interface: `zh-CN`, `zh-TW`, `en`, `ja`, `pt-BR` and `es`. The market page shows the interface language. Without it, it shows `en`; without `en`, the first language by code.
 - When a plugin with the same `id` has a new version, the author opens a PR that adds a record to `versions`. Old versions can be kept.
 - Each version has its own `permissions` and `storage_mb`, because different versions may ask for different ones. `storage_mb` is the disk space, in MB, that the plugin asks for its own database. A plugin that uses no database leaves it out, like 0.1.0 above. The market page shows the permissions and disk space of that version before the download. What the user approved is passed to the install and stored in the plugins table (see [① Installing plugins](install.md)).
@@ -100,8 +100,8 @@ hindsight-plugins counts the downloads of each plugin once a day and writes them
 }
 ```
 
-- Hindsight does not ask the GitHub API itself: requests without a login get only 60 per hour per IP.
-- If Hindsight cannot read this file, the market still opens. It shows no download counts and keeps the order of plugins.json.
+- Backglance does not ask the GitHub API itself: requests without a login get only 60 per hour per IP.
+- If Backglance cannot read this file, the market still opens. It shows no download counts and keeps the order of plugins.json.
 
 ## The three columns of the market page
 

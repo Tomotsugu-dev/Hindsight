@@ -15,7 +15,7 @@
 flowchart TB
   subgraph BG["插件后台窗口：一个进程"]
     subgraph MAIN["主线程：所有 iframe 共用"]
-      R["转发层<br/>Hindsight 的 JS"]
+      R["转发层<br/>Backglance 的 JS"]
       L1["iframe：hindsight-focus<br/>启动器"]
       L2["iframe：pomodoro<br/>启动器"]
     end
@@ -27,8 +27,8 @@ flowchart TB
 ```
 
 - **每个插件一个 Worker**：所有 iframe 共用一条主线程，一个插件卡死，全部停。Worker 是单独的线程，卡死的那个可以单独结束。
-- **每个插件一个 iframe**（页面里嵌的另一个页面）：Worker 只能用同来源的脚本开。iframe 开在插件自己的来源下，插件之间、插件和 Hindsight 的存储就是分开的，CSP 也用插件文件读取模块交出的那份。
-- **插件的启动器由 Hindsight 提供**：它在共用的主线程上，所以不能放作者的代码。它只开 Worker、转发消息、结束 Worker。
+- **每个插件一个 iframe**（页面里嵌的另一个页面）：Worker 只能用同来源的脚本开。iframe 开在插件自己的来源下，插件之间、插件和 Backglance 的存储就是分开的，CSP 也用插件文件读取模块交出的那份。
+- **插件的启动器由 Backglance 提供**：它在共用的主线程上，所以不能放作者的代码。它只开 Worker、转发消息、结束 Worker。
 - **心跳**：启动器每 10 秒 ping 一次 Worker，连续两次没回就结束它。插件后台是隐藏的，死循环时用户看不出是哪个插件在占 CPU。
 - **不用一个插件一个窗口**：一个窗口一个进程，内存多好几倍；窗口的主页面还会被 Tauri 注入调用接口和密钥。
 
@@ -50,7 +50,7 @@ sequenceDiagram
   M-->>H: hindsight-focus<br/>0.1.0
   H->>L: 建一个 iframe<br/>开在 hindsight-focus<br/>自己的来源
   L->>F: 要启动器
-  F-->>L: Hindsight 自带的<br/>启动器 + CSP
+  F-->>L: Backglance 自带的<br/>启动器 + CSP
   L->>F: new Worker<br/>要 background.js
   F-->>L: 插件库里的<br/>background.js + CSP
   Note over L: background.js<br/>在 Worker 线程里运行
@@ -63,18 +63,18 @@ sequenceDiagram
 ```mermaid
 flowchart TB
   subgraph MW["主窗口"]
-    H1["Hindsight 的页面<br/>转发层"]
+    H1["Backglance 的页面<br/>转发层"]
     P1["iframe：专注的页面<br/>插件自己的来源"]
   end
   subgraph PW["番茄钟的独立窗口"]
-    H2["Hindsight 的页面<br/>转发层"]
+    H2["Backglance 的页面<br/>转发层"]
     P2["iframe：番茄钟的页面<br/>插件自己的来源"]
   end
   P1 -->|"hindsight.call()"| H1
   P2 -->|"hindsight.call()"| H2
 ```
 
-- **插件页面放在 Hindsight 页面里的 iframe 里**：iframe 开在插件自己的来源下，碰不到 Tauri 注入在 Hindsight 页面上的调用接口，存储也和 Hindsight 分开。请求交给外层的转发层，转发层按消息来自哪个 iframe 认出是哪个插件。
+- **插件页面放在 Backglance 页面里的 iframe 里**：iframe 开在插件自己的来源下，碰不到 Tauri 注入在 Backglance 页面上的调用接口，存储也和 Backglance 分开。请求交给外层的转发层，转发层按消息来自哪个 iframe 认出是哪个插件。
 - **嵌进主窗口和放进独立窗口，是同一个插件页面**：只有外层不一样，作者不用写两套。
 
 ## 实现细节
@@ -84,7 +84,7 @@ flowchart TB
 - 插件 id 放在主机名里，不同插件的网页来源不同。末尾加 `.localhost`：Windows 上网址会被改写成 `http://hindsight-plugin.hindsight-focus.localhost/…`，以 `.localhost` 结尾的才算安全上下文。
 - 文件路径要限制在网址里那个版本文件夹（`<id>/<版本>/`）里，挡掉 `../` 这类往上跳的路径。
 - 插件后台用到四个文件，网址都在 `hindsight-plugin://<插件 id>.localhost/<版本>/` 下：
-  - Hindsight 写的三个写在 Rust 里，插件文件读取模块看到这三个名字直接返回，不读插件库：
+  - Backglance 写的三个写在 Rust 里，插件文件读取模块看到这三个名字直接返回，不读插件库：
     1. `_launcher.html`、`_launcher.js`：启动器，（CSP 不许内联脚本，所以分成两个文件）。
     2. `_worker.js`：定义 `hindsight.call()`，再加载 `background.js`。
   - `background.js`：插件作者写的脚本。

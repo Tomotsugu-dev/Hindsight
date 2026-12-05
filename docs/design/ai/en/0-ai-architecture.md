@@ -18,7 +18,7 @@ This document only covers the main structure: which differences to hide, how man
 | [Tools](tools/0-overview.md) | Tools the model can call: how one call runs, the shared rules, and what each tool looks up |
 | [Daily report](1-daily-report.md) | How one daily report runs, the material the model reads (#245), and two methods for writing a daily report with tools |
 | [Apple FM](4-apple-fm.md) | Local Apple Foundation Models (#247) |
-| [MCP server](1-mcp-server.md) | Let an external Agent read Hindsight's data and write a daily report back (#259) |
+| [MCP server](1-mcp-server.md) | Let an external Agent read Backglance's data and write a daily report back (#259) |
 | [Screen reader](3-screen-reader.md) | Use a model to read screenshots. Only the interface is kept (#16) |
 
 ---
@@ -155,7 +155,7 @@ Each AI feature that the user uses is one entry point:
 | Daily report, weekly report | Write one day or one week of activity as a summary | [Daily report](1-daily-report.md) |
 | Chat | Answer the user's questions about their own activity | [Methods](2-methods.md) |
 | AI settings | Manage models, choose a model, advanced settings | [Model selection and configuration](3-settings.md) |
-| MCP server | Let an external Agent look up Hindsight's data and write a daily report back | [MCP server](1-mcp-server.md) |
+| MCP server | Let an external Agent look up Backglance's data and write a daily report back | [MCP server](1-mcp-server.md) |
 
 ### 3.2 Methods
 

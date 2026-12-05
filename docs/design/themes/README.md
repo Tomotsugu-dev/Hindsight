@@ -1,6 +1,6 @@
-# Hindsight themes
+# Backglance themes
 
-A theme changes how Hindsight looks. It is a folder with two files:
+A theme changes how Backglance looks. It is a folder with two files:
 
 | File | Required | What it does |
 |---|---|---|
@@ -11,7 +11,7 @@ A theme changes how Hindsight looks. It is a folder with two files:
 
 ## Install a theme
 
-In Hindsight, open **Settings → Appearance → Custom themes**.
+In Backglance, open **Settings → Appearance → Custom themes**.
 
 - **Get themes**: opens the [theme website](https://hindsight.kyosweb.com/themes/) in your browser. Download a theme there and unzip it, then import it.
 - **Import theme**: pick the theme's `theme.json`. If the same folder has a `theme.css`, it is imported too. A theme with the same id is replaced.
@@ -19,9 +19,9 @@ In Hindsight, open **Settings → Appearance → Custom themes**.
 
 The themes folder is `themes/` in the data folder. By default this is `~/Library/Application Support/Hindsight/themes/` on macOS and `%APPDATA%\Hindsight\themes\` on Windows.
 
-When you switch back to Hindsight, it reads the themes folder again. If you edit the theme that is in use, the window shows your changes then. This is the fastest way to work on a theme: edit the files in the themes folder, then switch back to Hindsight.
+When you switch back to Backglance, it reads the themes folder again. If you edit the theme that is in use, the window shows your changes then. This is the fastest way to work on a theme: edit the files in the themes folder, then switch back to Backglance.
 
-A theme that cannot be read is still listed, with the reason. If the theme in use breaks or is removed, Hindsight shows Minimal until the theme is fixed.
+A theme that cannot be read is still listed, with the reason. If the theme in use breaks or is removed, Backglance shows Minimal until the theme is fixed.
 
 ## theme.json
 
@@ -32,7 +32,7 @@ A theme that cannot be read is still listed, with the reason. If the theme in us
   "id": "harbor",
   "name": "Harbor",
   "version": "1.0.0",
-  "author": "Hindsight",
+  "author": "Backglance",
   "description": { "en": "Slate blue on cool grey.", "zh-CN": "冷灰底色，石板蓝点缀。" },
   "layout": "card",
   "mode": "light",
@@ -50,13 +50,13 @@ A theme that cannot be read is still listed, with the reason. If the theme in us
 | `name` | Yes | At most 64 characters, and not only spaces |
 | `version` | Yes | Three numbers, for example `1.0.0` |
 | `author` | No | At most 64 characters |
-| `description` | No | Language code → text, for example `"en"`, `"zh-CN"`, `"zh-TW"`, `"ja"`, `"es"`, `"pt-BR"`. Hindsight shows the interface language, then `en`, then the first language by code |
+| `description` | No | Language code → text, for example `"en"`, `"zh-CN"`, `"zh-TW"`, `"ja"`, `"es"`, `"pt-BR"`. Backglance shows the interface language, then `en`, then the first language by code |
 | `layout` | No | `card` (default) or `flat`. `flat` removes the shadows of cards, and has smaller corners and lighter text |
 | `mode` | No | `light` (default) or `dark`. Charts follow it |
 | `tokens` | No | Public variable → CSS value. See below |
-| `$schema` | No | Lets your editor check the file. Hindsight ignores it |
+| `$schema` | No | Lets your editor check the file. Backglance ignores it |
 
-Hindsight ignores fields it does not know. A newer version of Hindsight can add fields, and older versions can still use the theme.
+Backglance ignores fields it does not know. A newer version of Backglance can add fields, and older versions can still use the theme.
 
 ### Public variables
 
@@ -97,7 +97,7 @@ A theme starts from the colors of the Default theme. With `"mode": "dark"`, it s
 
 ## theme.css
 
-`theme.css` comes after all of Hindsight's own CSS, so a rule in it wins over a built-in rule with the same specificity. The variables in `theme.json` win over `theme.css`.
+`theme.css` comes after all of Backglance's own CSS, so a rule in it wins over a built-in rule with the same specificity. The variables in `theme.json` win over `theme.css`.
 
 Use these names in selectors. They do not change between versions:
 
@@ -126,7 +126,7 @@ Do not use class names. They look like `._item_1jwc4_1` and change with every ve
 Limits of the main window:
 
 - `@import` is ignored. Put all the CSS in `theme.css`.
-- Fonts from the internet are blocked. Images from the internet are blocked too, except from two hosts that Hindsight uses for icons. Put a font or an image in `theme.css` as a `data:` URL, or use a font that is installed on the computer.
+- Fonts from the internet are blocked. Images from the internet are blocked too, except from two hosts that Backglance uses for icons. Put a font or an image in `theme.css` as a `data:` URL, or use a font that is installed on the computer.
 - `theme.json` can be at most 64 KB, and `theme.css` at most 512 KB. Both must be UTF-8.
 
 ## Safety
@@ -135,7 +135,7 @@ Limits of the main window:
 
 ## Compatibility
 
-The public variables and the `data-part` names are a promise: Hindsight keeps their names, so themes that use them keep working. Everything else on the page can change in any version.
+The public variables and the `data-part` names are a promise: Backglance keeps their names, so themes that use them keep working. Everything else on the page can change in any version.
 
 ## Share a theme
 

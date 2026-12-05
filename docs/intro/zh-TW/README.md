@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../readme-banner-dark.png">
-    <img src="../readme-banner.png" alt="Hindsight — 本機優先的活動日誌與 AI 復盤工具" width="100%">
+    <img src="../readme-banner.png" alt="Backglance — 本機優先的活動日誌與 AI 復盤工具" width="100%">
   </picture>
 </p>
 <p align="center">
@@ -51,7 +51,7 @@
   <video src="https://github.com/user-attachments/assets/ce2ec848-a095-4c07-afac-c1b764f4862b" controls muted autoplay loop playsinline width="800"></video>
 </p>
 <p align="center">
-  <sub><b>軟體預覽</b> · 1 分鐘看清 Hindsight 的核心互動</sub>
+  <sub><b>軟體預覽</b> · 1 分鐘看清 Backglance 的核心互動</sub>
 </p>
 
 <p align="center">
@@ -144,5 +144,5 @@ makepkg -si
 <p align="center">
   本專案基於 <a href="../../../LICENSE"><b>GPL 3.0</b></a> 開源，可依協議條款使用、修改與散布。<br/>
   舊版 MIT 授權與第三方授權的說明請見<a href="../../../CONTRIBUTING.md#license">貢獻指南</a>。<br/>
-  <sub>© 2026 Hindsight 貢獻者</sub>
+  <sub>© 2026 Backglance 貢獻者</sub>
 </p>

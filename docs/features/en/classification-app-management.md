@@ -8,11 +8,11 @@
 
 ## Overview
 
-Hindsight organizes your computer usage into three levels: super-categories, categories, and apps. Assign categories to websites and apps to group their usage time.
+Backglance organizes your computer usage into three levels: super-categories, categories, and apps. Assign categories to websites and apps to group their usage time.
 
 ## Super-categories, Categories, and Apps
 
-Hindsight organizes and summarizes your time at three levels:
+Backglance organizes and summarizes your time at three levels:
 
 - **Super-category**: A broad area of life or work, such as “Work” or “Entertainment”.
 - **Category**: A specific activity type, such as Coding, Office, Social, or Games. Each category belongs to a super-category and groups app usage in statistics.

@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "hindsight",
+        "title": "Backglance",
         "width": 960,
         "height": 720,
         "minWidth": 960,

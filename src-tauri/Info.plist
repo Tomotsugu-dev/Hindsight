@@ -15,8 +15,8 @@
 <plist version="1.0">
 <dict>
     <key>NSAppleEventsUsageDescription</key>
-    <string>Hindsight needs to read the current tab URL from your browser to apply privacy filters (skip screenshots on banking / login pages). URLs are evaluated locally and never leave your device.</string>
+    <string>Backglance needs to read the current tab URL from your browser to apply privacy filters (skip screenshots on banking / login pages). URLs are evaluated locally and never leave your device.</string>
     <key>NSScreenCaptureUsageDescription</key>
-    <string>Hindsight captures your focused app window so the local AI can summarize what you've been working on. Screenshots stay on your device and are never uploaded.</string>
+    <string>Backglance captures your focused app window so the local AI can summarize what you've been working on. Screenshots stay on your device and are never uploaded.</string>
 </dict>
 </plist>

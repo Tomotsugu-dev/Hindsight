@@ -1,6 +1,6 @@
 # 主题市场
 
-主题文件的格式见 [Hindsight themes](../README.md)。
+主题文件的格式见 [Backglance themes](../README.md)。
 
 **本文旨在设计**：官网 `/themes/` 上的主题从哪里来，每个文件有哪些字段。
 
@@ -143,4 +143,4 @@ harbor-1.0.0.zip
   - zip 里没有 `<id>/theme.json`，或者 theme.json 的 `id`、`version` 和 themes.json 的不一样；
   - theme.json 超过 64 KB，或者 theme.css 超过 512 KB。
 - 一个仓库都读不到时（多半是网络断了），机器人什么都不写，网站继续显示上一次的。
-- 机器人只查网站显示要用的字段。完整的检查在审 PR 时做：用 Hindsight 导入一次这个 zip。
+- 机器人只查网站显示要用的字段。完整的检查在审 PR 时做：用 Backglance 导入一次这个 zip。

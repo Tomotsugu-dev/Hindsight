@@ -6,7 +6,7 @@
 
 ## Descripción general
 
-Hindsight permite encontrar con palabras clave textos de páginas web, fragmentos de documentos o una frase cuyo origen hayas olvidado.
+Backglance permite encontrar con palabras clave textos de páginas web, fragmentos de documentos o una frase cuyo origen hayas olvidado.
 
 ## Buscar y revisar
 

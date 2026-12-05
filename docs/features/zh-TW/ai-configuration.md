@@ -8,11 +8,11 @@
 
 ## 功能概述
 
-Hindsight 支援設定本機模型和雲端 API，在總結與對話中使用生成式大型語言模型。
+Backglance 支援設定本機模型和雲端 API，在總結與對話中使用生成式大型語言模型。
 
 ## 本機模型
 
-本機模型在你的電腦上執行。Hindsight 會依你的電腦協助完成設定：
+本機模型在你的電腦上執行。Backglance 會依你的電腦協助完成設定：
 
 1. **自動匹配引擎**：進入「AI 設定 → 引擎」，按一下下載即可。系統會自動辨識硬體（如 Mac Metal 或 NVIDIA CUDA），下載最適合的加速引擎，不需手動安裝驅動程式。
 2. **一鍵下載推薦模型**：進入「AI 設定 → 模型」，依需求下載推薦模型即可。
@@ -32,7 +32,7 @@ Hindsight 支援設定本機模型和雲端 API，在總結與對話中使用生
 
 ## 總結報告相關設定
 
-Hindsight 會依這些設定產生總結報告。
+Backglance 會依這些設定產生總結報告。
 
 <p align="center">
     <img src="./imgs/ai-configuration/summary-settings.png" alt="AI 設定-時段劃分與過濾">

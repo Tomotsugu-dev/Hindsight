@@ -61,14 +61,14 @@ it("offers an update check, not a restart, when a newer version upgraded the dat
   status = off("newer");
   const html = render();
   expect(html).toContain("检查更新");
-  expect(html).not.toContain("重启 Hindsight</");
+  expect(html).not.toContain("重启 Backglance</");
 });
 
-// 其它原因给「重启 Hindsight」
+// 其它原因给「重启 Backglance」
 it("offers a restart for the other reasons", () => {
   status = off("busy");
   const html = render();
-  expect(html).toContain("重启 Hindsight");
+  expect(html).toContain("重启 Backglance");
   expect(html).not.toContain("检查更新");
 });
 

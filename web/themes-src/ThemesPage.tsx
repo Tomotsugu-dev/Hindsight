@@ -39,7 +39,7 @@ export function ThemesPage() {
   }, []);
 
   useEffect(() => {
-    document.title = `${s.title} · Hindsight`;
+    document.title = `${s.title} · Backglance`;
     load();
   }, [load, s.title]);
 
@@ -136,7 +136,7 @@ function TopLine() {
       <div className="page topline-inner">
         <a href={home} className="brand">
           <img src={LOGO} alt="" width={28} height={28} />
-          <span>Hindsight</span>
+          <span>Backglance</span>
         </a>
         <nav className="topline-links" aria-label={s.navLabel}>
           <a href={`${home}#features`}>{s.navFeatures}</a>
@@ -183,8 +183,8 @@ function Footer() {
     <footer className="foot">
       <div className="page foot-grid">
         <div className="foot-brand">
-          <p className="foot-name">Hindsight</p>
-          <p>© 2026 Hindsight contributors · GPL 3.0</p>
+          <p className="foot-name">Backglance</p>
+          <p>© 2026 Backglance contributors · GPL 3.0</p>
         </div>
         <ul>
           <li>

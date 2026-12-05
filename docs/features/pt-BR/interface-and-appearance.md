@@ -8,7 +8,7 @@
 
 ## Visão geral
 
-O Hindsight permite mudar o idioma e o tema da interface, iniciar com o sistema e continuar em segundo plano após fechar a janela.
+O Backglance permite mudar o idioma e o tema da interface, iniciar com o sistema e continuar em segundo plano após fechar a janela.
 
 ## Idioma da interface
 
@@ -18,7 +18,7 @@ Ao mudar o idioma da interface, o idioma dos prompts usados nos resumos de IA ta
 
 ## Temas
 
-O Hindsight oferece quatro temas: Padrão, Minimalista, Plano e espaçoso e Escuro.
+O Backglance oferece quatro temas: Padrão, Minimalista, Plano e espaçoso e Escuro.
 
 O tema Plano e espaçoso usa fundo branco, espaço generoso e divisórias sutis e pode ser selecionado em “Ajustes → Aparência”.
 
@@ -33,9 +33,9 @@ O tema Plano e espaçoso usa fundo branco, espaço generoso e divisórias sutis 
 
 ## Inicialização e fechamento
 
-- **Iniciar com o sistema:** executa o Hindsight automaticamente após o login e começa a registrar.
-- **Inicialização silenciosa:** com “Mostrar janela principal na inicialização” desativado, o Hindsight inicia em segundo plano com o sistema, sem abrir a janela principal.
-- **Minimizar para a bandeja do sistema ao fechar:** quando ativado, o botão de fechar apenas recolhe a janela. O Hindsight continua registrando em segundo plano e pode ser reaberto ou encerrado pelo ícone da bandeja.
+- **Iniciar com o sistema:** executa o Backglance automaticamente após o login e começa a registrar.
+- **Inicialização silenciosa:** com “Mostrar janela principal na inicialização” desativado, o Backglance inicia em segundo plano com o sistema, sem abrir a janela principal.
+- **Minimizar para a bandeja do sistema ao fechar:** quando ativado, o botão de fechar apenas recolhe a janela. O Backglance continua registrando em segundo plano e pode ser reaberto ou encerrado pelo ícone da bandeja.
 
 ## Comportamento padrão
 
