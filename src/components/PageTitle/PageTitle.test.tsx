@@ -40,3 +40,26 @@ describe("PageTitle", () => {
     expect(html).toContain('<h1 class="title">标题</h1>');
   });
 });
+
+// 侧栏图标没颜色的主题里，图标块也没颜色：两边按同一个选择器上色
+const styles = import.meta.glob<string>(
+  ["./PageTitle.module.css", "../Sidebar/NavItem.module.css"],
+  { query: "?raw", import: "default", eager: true },
+);
+
+/** 样式表里规则体用到 colorVar 作文字色的那些规则的选择器 */
+function selectorsColoredBy(css: string, colorVar: string): string[] {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  return [...plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, , body]) => new RegExp(`(^|[;\\s])color:\\s*var\\(${colorVar}\\)`).test(body))
+    .map(([, selector]) => selector.trim());
+}
+
+describe("图标块什么时候有颜色", () => {
+  it("和侧栏图标一样，只在给侧栏图标上色的主题里", () => {
+    const sidebar = selectorsColoredBy(styles["../Sidebar/NavItem.module.css"], "--icon-color");
+    const page = selectorsColoredBy(styles["./PageTitle.module.css"], "--page-color");
+    expect(sidebar).toEqual([':global([data-theme="default"]) .icon']);
+    expect(page).toEqual(sidebar);
+  });
+});

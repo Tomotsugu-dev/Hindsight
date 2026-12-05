@@ -5,7 +5,8 @@
   min-width: 0;
 }
 
-/* Same box as the icon next to a Section title. It keeps its size in compact mode */
+/* Same box as the icon next to a Section title. It keeps its size in compact mode.
+   Neutral, like the sidebar icons in most themes */
 .icon {
   display: inline-flex;
   align-items: center;
@@ -14,12 +15,13 @@
   width: 40px;
   height: 40px;
   border-radius: var(--radius-md);
-  background: color-mix(in oklab, var(--page-color) 13%, transparent);
-  color: var(--page-color);
+  background: var(--fill-default);
+  color: var(--text-strong);
 }
 
-/* On a dark background the page colors look dim, so mix in some white */
-:global([data-mode="dark"]) .icon {
-  background: color-mix(in oklab, var(--page-color) 22%, transparent);
-  color: color-mix(in oklab, var(--page-color) 70%, white);
+/* The page color shows only where the sidebar icons have their colors: same selector as in
+   NavItem.module.css */
+:global([data-theme="default"]) .icon {
+  background: color-mix(in oklab, var(--page-color) 13%, transparent);
+  color: var(--page-color);
 }
