@@ -58,8 +58,15 @@
   white-space: nowrap;
 }
 
+/* The menu is as wide as the button, so the hidden labels size the button for the menu: they use
+   the font of .item, and add the width an .item takes around its text (padding, gap, check icon)
+   beyond what the button takes around its label (padding, gap, arrow) */
 .labelMeasure {
   grid-area: 1 / 1;
+  padding-right: calc(6px * var(--density) + 1px * var(--font-scale));
+  font-size: calc(var(--font-size-body) * var(--font-scale));
+  font-weight: var(--font-weight-500);
+  letter-spacing: -0.005em;
   white-space: nowrap;
   visibility: hidden;
   pointer-events: none;
