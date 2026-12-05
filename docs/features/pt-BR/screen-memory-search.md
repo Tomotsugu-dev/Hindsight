@@ -6,7 +6,7 @@
 
 ## Visão geral
 
-O Hindsight permite encontrar, por palavras-chave, textos de páginas e documentos que você viu, ou uma frase cuja origem esqueceu.
+O Backglance permite encontrar, por palavras-chave, textos de páginas e documentos que você viu, ou uma frase cuja origem esqueceu.
 
 ## Pesquisar e rever
 

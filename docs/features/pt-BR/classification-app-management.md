@@ -8,11 +8,11 @@
 
 ## Visão geral
 
-O Hindsight organiza e contabiliza o uso do computador em três níveis: supercategorias, categorias e aplicativos. Você pode atribuir categorias a sites e aplicativos para agrupar o tempo de uso.
+O Backglance organiza e contabiliza o uso do computador em três níveis: supercategorias, categorias e aplicativos. Você pode atribuir categorias a sites e aplicativos para agrupar o tempo de uso.
 
 ## Supercategorias, categorias e aplicativos
 
-O Hindsight organiza e contabiliza seu tempo em três níveis:
+O Backglance organiza e contabiliza seu tempo em três níveis:
 
 - **Supercategorias:** áreas gerais da vida ou do trabalho, como “Trabalho” e “Entretenimento”.
 - **Categorias:** tipos específicos de atividade, como Programação, Escritório, Social e Jogos. Cada categoria pertence a uma supercategoria e reúne o uso de aplicativos nas estatísticas.

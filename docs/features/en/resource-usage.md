@@ -1,6 +1,6 @@
 # Resource Usage
 
-Hindsight’s memory and CPU usage mainly depend on three things: whether screenshots are enabled, whether background OCR is enabled, and whether the main window is being displayed.
+Backglance’s memory and CPU usage mainly depend on three things: whether screenshots are enabled, whether background OCR is enabled, and whether the main window is being displayed.
 
 - [Windows results](#windows-results)
 - [macOS results](#macos-results)
@@ -43,11 +43,11 @@ Hindsight’s memory and CPU usage mainly depend on three things: whether screen
 
 ## Test conditions
 
-- Windows: desktop PC with an AMD Ryzen 9 9950X3D, 64 GB memory, Windows 11 Pro, Hindsight 0.9.4, and a screenshot interval of 30 seconds. During the test, text was typed automatically in Notepad, with the active app switching between Notepad, File Explorer, and Calculator.
-- macOS: MacBook Air with Apple M5, 24 GB memory, macOS 27, plugged in, running Hindsight 0.9.3 with a screenshot interval of 30 seconds. During the test, text was typed automatically in TextEdit.
+- Windows: desktop PC with an AMD Ryzen 9 9950X3D, 64 GB memory, Windows 11 Pro, Backglance 0.9.4, and a screenshot interval of 30 seconds. During the test, text was typed automatically in Notepad, with the active app switching between Notepad, File Explorer, and Calculator.
+- macOS: MacBook Air with Apple M5, 24 GB memory, macOS 27, plugged in, running Backglance 0.9.3 with a screenshot interval of 30 seconds. During the test, text was typed automatically in TextEdit.
 - The active app was switched every 10–25 seconds.
 - Each configuration ran for 2 minutes before measurements were taken for 5 minutes.
-- Hindsight was restarted before each configuration. Memory usage may be higher after a long continuous run.
+- Backglance was restarted before each configuration. Memory usage may be higher after a long continuous run.
 
 These figures reflect the devices and usage patterns tested here; results will vary on other computers.
 
@@ -73,7 +73,7 @@ These figures reflect the devices and usage patterns tested here; results will v
 
 | Process | When it runs | Average memory (peak) | Average CPU |
 | --- | --- | --- | --- |
-| Hindsight main process | Always | About 17 MB (28 MB) | 1.8%–2.4% with screenshots enabled; about 0.3% when disabled |
+| Backglance main process | Always | About 17 MB (28 MB) | 1.8%–2.4% with screenshots enabled; about 0.3% when disabled |
 | Text recognition process | When background OCR is enabled | About 255 MB (270 MB) | 0.9%–1.0% |
 | Main window web processes (7 in total) | Always | 127–129 MB (137 MB) with the window open; 7–9 MB (12 MB) when closed | 1.3%–1.7% with the window open; about 0 when closed |
 
@@ -109,7 +109,7 @@ These figures reflect the devices and usage patterns tested here; results will v
 
 | Process | When it runs | Average memory (peak) | Average CPU |
 | --- | --- | --- | --- |
-| Hindsight main process | Always | 34–44 MB (50 MB) | 1.5%–1.8% with the main window open; 0.2%–0.7% when closed |
+| Backglance main process | Always | 34–44 MB (50 MB) | 1.5%–1.8% with the main window open; 0.2%–0.7% when closed |
 | Text recognition process | When background OCR is enabled | 66–78 MB (166 MB) | 0.6%–0.8% |
 | Main window web content process | When the main window is open | 118–122 MB (186 MB) | About 1.9% |
 | Main window graphics process | Always | 18–21 MB (75 MB) when open; about 1.5 MB when closed | About 0.3% when open; 0 when closed |

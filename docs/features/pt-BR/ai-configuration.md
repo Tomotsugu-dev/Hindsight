@@ -8,11 +8,11 @@
 
 ## Visão geral
 
-O Hindsight permite configurar modelos locais e APIs na nuvem para usar modelos de linguagem generativos nos resumos e no Chat.
+O Backglance permite configurar modelos locais e APIs na nuvem para usar modelos de linguagem generativos nos resumos e no Chat.
 
 ## Modelos locais
 
-Os modelos locais rodam no seu computador. O Hindsight ajuda a configurá-los de acordo com o hardware:
+Os modelos locais rodam no seu computador. O Backglance ajuda a configurá-los de acordo com o hardware:
 
 1. **Mecanismo adequado automaticamente:** em “Ajustes IA → Mecanismo”, clique para baixar. O sistema identifica o hardware, como Mac Metal ou NVIDIA CUDA, e baixa o mecanismo de aceleração mais adequado, sem exigir instalação manual de drivers.
 2. **Modelos recomendados com um clique:** em “Ajustes IA → Modelos”, baixe um modelo recomendado conforme suas necessidades.
@@ -32,7 +32,7 @@ Os serviços na nuvem recebem apenas texto, nunca imagens das capturas de tela.
 
 ## Ajustes dos relatórios
 
-O Hindsight usa estes ajustes para gerar relatórios.
+O Backglance usa estes ajustes para gerar relatórios.
 
 <p align="center">
     <img src="./imgs/ai-configuration/summary-settings.png" alt="Ajustes IA — segmentos de tempo e filtros">

@@ -7,11 +7,11 @@
 
 ## Visão geral
 
-O Hindsight sincroniza registros de atividade, configurações de aplicativos e outros dados entre dispositivos, reunindo um histórico completo do uso do computador em diferentes sistemas e aparelhos.
+O Backglance sincroniza registros de atividade, configurações de aplicativos e outros dados entre dispositivos, reunindo um histórico completo do uso do computador em diferentes sistemas e aparelhos.
 
 ## Protocolos compatíveis
 
-O Hindsight oferece os seguintes protocolos de sincronização:
+O Backglance oferece os seguintes protocolos de sincronização:
 
 - **WebDAV:** sincronização por um servidor WebDAV, próprio ou de terceiros, como Nextcloud ou Nutstore.
 - **Google Drive:** sincronização pelo Google Drive para quem tem uma conta Google.

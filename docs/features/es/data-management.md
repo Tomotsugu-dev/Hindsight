@@ -7,7 +7,7 @@
 
 ## Descripción general
 
-Hindsight permite ajustar la retención de los datos y exportar estadísticas en varios formatos para analizarlas después.
+Backglance permite ajustar la retención de los datos y exportar estadísticas en varios formatos para analizarlas después.
 
 ## Exportación de datos
 

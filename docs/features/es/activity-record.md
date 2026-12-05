@@ -11,7 +11,7 @@
 
 ## Descripción general
 
-Hindsight registra automáticamente la actividad en primer plano y su duración, y ofrece estadísticas diarias, semanales, mensuales e históricas. Las estadísticas de tiempo básicas no requieren capturas de pantalla; las capturas y el OCR son opcionales.
+Backglance registra automáticamente la actividad en primer plano y su duración, y ofrece estadísticas diarias, semanales, mensuales e históricas. Las estadísticas de tiempo básicas no requieren capturas de pantalla; las capturas y el OCR son opcionales.
 
 ## Estadísticas
 

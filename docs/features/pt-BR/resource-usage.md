@@ -1,6 +1,6 @@
 # Uso de recursos
 
-O uso de memória e CPU do Hindsight depende principalmente de três fatores: se as capturas de tela estão ativadas, se o OCR contínuo está ativado e se a janela principal está sendo exibida.
+O uso de memória e CPU do Backglance depende principalmente de três fatores: se as capturas de tela estão ativadas, se o OCR contínuo está ativado e se a janela principal está sendo exibida.
 
 - [Resultados no Windows](#resultados-no-windows)
 - [Resultados no macOS](#resultados-no-macos)
@@ -43,11 +43,11 @@ O uso de memória e CPU do Hindsight depende principalmente de três fatores: se
 
 ## Condições do teste
 
-- Windows: computador de mesa com AMD Ryzen 9 9950X3D, 64 GB de memória, Windows 11 Pro, Hindsight 0.9.4 e intervalo entre capturas de 30 segundos. Durante o teste, o texto foi digitado automaticamente no Bloco de Notas, alternando entre o Bloco de Notas, o Explorador de Arquivos e a Calculadora.
-- macOS: MacBook Air com Apple M5, 24 GB de memória, macOS 27, conectado à tomada, com Hindsight 0.9.3 e intervalo entre capturas de 30 segundos. Durante o teste, o texto foi digitado automaticamente no TextEdit.
+- Windows: computador de mesa com AMD Ryzen 9 9950X3D, 64 GB de memória, Windows 11 Pro, Backglance 0.9.4 e intervalo entre capturas de 30 segundos. Durante o teste, o texto foi digitado automaticamente no Bloco de Notas, alternando entre o Bloco de Notas, o Explorador de Arquivos e a Calculadora.
+- macOS: MacBook Air com Apple M5, 24 GB de memória, macOS 27, conectado à tomada, com Backglance 0.9.3 e intervalo entre capturas de 30 segundos. Durante o teste, o texto foi digitado automaticamente no TextEdit.
 - O aplicativo ativo foi alternado a cada 10–25 segundos.
 - Cada configuração foi executada por 2 minutos antes de uma medição de 5 minutos.
-- O Hindsight foi reiniciado antes do teste de cada configuração. Após muito tempo de execução contínua, o uso de memória pode ficar acima dos valores da tabela.
+- O Backglance foi reiniciado antes do teste de cada configuração. Após muito tempo de execução contínua, o uso de memória pode ficar acima dos valores da tabela.
 
 Os números representam os dispositivos e as condições de uso destes testes; os resultados podem variar em outros computadores.
 
@@ -73,7 +73,7 @@ Os números representam os dispositivos e as condições de uso destes testes; o
 
 | Processo | Quando é executado | Memória média (pico) | CPU média |
 | --- | --- | --- | --- |
-| Processo principal do Hindsight | Sempre | Cerca de 17 MB (28 MB) | 1,8%–2,4% com as capturas ativadas; cerca de 0,3% com as capturas desativadas |
+| Processo principal do Backglance | Sempre | Cerca de 17 MB (28 MB) | 1,8%–2,4% com as capturas ativadas; cerca de 0,3% com as capturas desativadas |
 | Processo de reconhecimento de texto | Quando o OCR contínuo está ativado | Cerca de 255 MB (270 MB) | 0,9%–1,0% |
 | Processos web da janela principal (7 no total) | Sempre | 127–129 MB (137 MB) com a janela aberta; 7–9 MB (12 MB) com a janela fechada | 1,3%–1,7% com a janela aberta; aproximadamente 0 com a janela fechada |
 
@@ -109,7 +109,7 @@ Os números representam os dispositivos e as condições de uso destes testes; o
 
 | Processo | Quando é executado | Memória média (pico) | CPU média |
 | --- | --- | --- | --- |
-| Processo principal do Hindsight | Sempre | 34–44 MB (50 MB) | 1,5%–1,8% com a janela aberta; 0,2%–0,7% fechada |
+| Processo principal do Backglance | Sempre | 34–44 MB (50 MB) | 1,5%–1,8% com a janela aberta; 0,2%–0,7% fechada |
 | Processo de reconhecimento de texto | Quando o OCR contínuo está ativado | 66–78 MB (166 MB) | 0,6%–0,8% |
 | Processo de conteúdo web da janela principal | Quando a janela principal está aberta | 118–122 MB (186 MB) | Cerca de 1,9% |
 | Processo gráfico da janela principal | Sempre | 18–21 MB (75 MB) aberta; cerca de 1,5 MB fechada | Cerca de 0,3% aberta; 0 fechada |

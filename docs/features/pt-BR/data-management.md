@@ -7,7 +7,7 @@
 
 ## Visão geral
 
-O Hindsight permite definir prazos de retenção e exportar estatísticas em vários formatos para análise posterior.
+O Backglance permite definir prazos de retenção e exportar estatísticas em vários formatos para análise posterior.
 
 ## Exportação de dados
 

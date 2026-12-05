@@ -7,11 +7,11 @@
 
 ## Descripción general
 
-La sincronización en la nube de Hindsight comparte registros de actividad, ajustes de aplicaciones y otros datos entre dispositivos, para reunir el uso del ordenador en distintas plataformas y equipos.
+La sincronización en la nube de Backglance comparte registros de actividad, ajustes de aplicaciones y otros datos entre dispositivos, para reunir el uso del ordenador en distintas plataformas y equipos.
 
 ## Protocolos compatibles
 
-Hindsight admite estos protocolos de sincronización:
+Backglance admite estos protocolos de sincronización:
 
 - **WebDAV:** Sincronización mediante un servidor WebDAV, propio o de terceros, como Nextcloud o Nutstore.
 - **Google Drive:** Sincronización mediante Google Drive para usuarios con una cuenta de Google.
