@@ -30,6 +30,7 @@ import {
 } from "../../components/AppDetailDrawer/AppDetailDrawer";
 import { ViewToggle } from "../../components/ViewToggle/ViewToggle";
 import { PieView } from "../../components/PieView/PieView";
+import { PageTitle } from "../../components/PageTitle/PageTitle";
 import {
   getBarLevel,
   getPieDepth,
@@ -236,7 +237,7 @@ export default function WeekPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <h1 className={styles.title}>{t("week.title")}</h1>
+        <PageTitle className={styles.title}>{t("week.title")}</PageTitle>
         <p className={styles.meta}>
           {t("week.meta", {
             range: fmtRange(days),

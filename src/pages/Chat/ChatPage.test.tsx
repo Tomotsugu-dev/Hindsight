@@ -2,8 +2,10 @@
 import i18next from "i18next";
 import { renderToStaticMarkup } from "react-dom/server";
 import { I18nextProvider, initReactI18next } from "react-i18next";
+import { MemoryRouter } from "react-router-dom";
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import type { MemoryStatus } from "../../api/hindsight";
+import { ROUTES } from "../../config/nav";
 import zhCN from "../../i18n/locales/zh-CN.json";
 
 let status: MemoryStatus | null = null;
@@ -39,11 +41,14 @@ beforeEach(() => {
   status = { state: "ready" };
 });
 
+// 页面在应用里总在路由里面，标题旁的图标块按路径找侧栏项
 function render() {
   return renderToStaticMarkup(
-    <I18nextProvider i18n={i18n}>
-      <ChatPage />
-    </I18nextProvider>,
+    <MemoryRouter initialEntries={[ROUTES.chat]}>
+      <I18nextProvider i18n={i18n}>
+        <ChatPage />
+      </I18nextProvider>
+    </MemoryRouter>,
   );
 }
 
