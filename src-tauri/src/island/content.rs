@@ -220,7 +220,7 @@ fn closed(raw: RawClosed) -> Result<ClosedContent, Error> {
     if left.is_none() && right.is_none() {
         return Err(invalid(
             "closed",
-            "nothing in it can be shown by this version of Hindsight",
+            "nothing in it can be shown by this version of Backglance",
         ));
     }
     Ok(ClosedContent { left, right })
@@ -653,7 +653,7 @@ mod tests {
         // 两边都不认识：岛上什么都没有，鼠标移不上去
         assert_eq!(
             error(json!({ "closed": { "left": { "type": "chart" }, "right": { "type": "map" } } })),
-            "closed: nothing in it can be shown by this version of Hindsight"
+            "closed: nothing in it can be shown by this version of Backglance"
         );
         // 只有一边不认识：照常显示另一边
         let content =
