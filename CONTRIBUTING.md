@@ -1,6 +1,6 @@
-# Contributing to Hindsight
+# Contributing to Backglance
 
-Thank you for helping improve Hindsight. Hindsight records sensitive activity
+Thank you for helping improve Backglance. Backglance records sensitive activity
 data and runs on Windows, macOS and Linux. Contributions must therefore be easy
 to review, safe for existing users, and explicit about their trade-offs.
 
@@ -70,7 +70,7 @@ use or show no self-review will be closed.
 
 ### Protect user privacy
 
-- Never commit data from your own Hindsight, such as its database, screenshots,
+- Never commit data from your own Backglance, such as its database, screenshots,
   window titles or logs: it often names other people, and it stays in the git
   history.
 - Never log window titles, URLs, OCR text, tokens, or OAuth responses at `info`
@@ -87,13 +87,13 @@ use or show no self-review will be closed.
 - Never edit a database migration included in a release; add a new migration.
   A migration newly introduced by an unmerged pull request may still be revised
   during that pull request.
-- One user's devices may run different Hindsight versions and sync with each
+- One user's devices may run different Backglance versions and sync with each
   other. In synced files, add new fields as optional, and never rename or remove
   existing ones.
 
 ### Respect every supported platform
 
-Hindsight runs on Windows, macOS and Linux. Keep platform-specific code behind a
+Backglance runs on Windows, macOS and Linux. Keep platform-specific code behind a
 `cfg` check, and think about how the change behaves on each system. CI runs the
 tests on macOS and Linux. On Windows it only checks that they compile, so test
 Windows behavior on a Windows machine.
@@ -159,15 +159,16 @@ Only the maintainer merges pull requests.
 
 ## License
 
-Hindsight is licensed under the GNU General Public License, version 3 only
+Backglance is licensed under the GNU General Public License, version 3 only
 (`GPL-3.0-only`); see [LICENSE](LICENSE). Contributions are accepted under that
 license unless a separate license is explicitly documented. Third-party code
 and assets retain their respective licenses and notices.
 
-Hindsight was previously distributed under MIT. Previously published MIT
-versions retain their original permissions. The original notice below is
-retained for portions received under MIT and included in this distribution;
-it does not offer an MIT license for new GPL-licensed contributions.
+Backglance was previously called Hindsight and was distributed under MIT.
+Previously published MIT versions retain their original permissions. The
+original notice below is retained for portions received under MIT and included
+in this distribution; it does not offer an MIT license for new GPL-licensed
+contributions.
 
 <details>
 <summary>Original MIT copyright and permission notice</summary>
