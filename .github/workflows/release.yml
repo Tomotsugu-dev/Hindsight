@@ -5,15 +5,15 @@
 #   或在 GitHub Actions 页手动 run（workflow_dispatch）
 #
 # 产物：同一个 release tag 下：
-#   - hindsight_X.Y.Z_universal.dmg            （macOS 通用）
-#   - hindsight_X.Y.Z_universal.app.tar.gz     （macOS updater 包）
-#   - hindsight_X.Y.Z_universal.app.tar.gz.sig
-#   - hindsight_X.Y.Z_x64-setup.exe            （Windows）
-#   - hindsight_X.Y.Z_x64-setup.exe.sig
-#   - hindsight_X.Y.Z_amd64.deb                （Linux，也是 updater 包）
-#   - hindsight_X.Y.Z_amd64.deb.sig
-#   - hindsight-X.Y.Z-1.x86_64.rpm             （Linux，也是 updater 包）
-#   - hindsight-X.Y.Z-1.x86_64.rpm.sig
+#   - Backglance_X.Y.Z_universal.dmg           （macOS 通用）
+#   - Backglance_X.Y.Z_universal.app.tar.gz    （macOS updater 包）
+#   - Backglance_X.Y.Z_universal.app.tar.gz.sig
+#   - Backglance_X.Y.Z_x64-setup.exe           （Windows）
+#   - Backglance_X.Y.Z_x64-setup.exe.sig
+#   - Backglance_X.Y.Z_amd64.deb               （Linux，也是 updater 包）
+#   - Backglance_X.Y.Z_amd64.deb.sig
+#   - Backglance-X.Y.Z-1.x86_64.rpm            （Linux，也是 updater 包）
+#   - Backglance-X.Y.Z-1.x86_64.rpm.sig
 #   - latest.json                              （updater manifest，自动合并 platforms）
 
 name: Release

@@ -3,11 +3,14 @@
   "bundle": {
     "linux": {
       "deb": {
+        "conflicts": ["hindsight"],
+        "replaces": ["hindsight"],
         "files": {
           "/usr/share/gnome-shell/extensions/hindsight-focus@tomotsugu-dev.github.com": "linux/gnome-extension/hindsight-focus@tomotsugu-dev.github.com"
         }
       },
       "rpm": {
+        "obsoletes": ["hindsight"],
         "files": {
           "/usr/share/gnome-shell/extensions/hindsight-focus@tomotsugu-dev.github.com": "linux/gnome-extension/hindsight-focus@tomotsugu-dev.github.com"
         }

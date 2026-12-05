@@ -59,6 +59,10 @@ pub fn run() {
     )
     .try_init();
 
+    // macOS: migrate a pre-rebrand `.app` bundle before single-instance checks because relaunching
+    // exits this process and an already-running old bundle would otherwise intercept the launch.
+    platform::rename_migration::migrate_app_bundle();
+
     // 防孤儿子进程：Windows Job Object 把所有 spawn 出来的 child 绑到本进程上，
     // Hindsight 死（panic / Ctrl+C / taskkill）→ OS 内核同步杀光所有 child，
     // 不再依赖 RunEvent::Exit 钩子。Linux / macOS 是 no-op。
@@ -80,6 +84,18 @@ pub fn run() {
     let multi_instance_test = std::env::var("HINDSIGHT_MULTI_INSTANCE")
         .map(|v| !v.trim().is_empty())
         .unwrap_or(false);
+    // macOS uses AppleScript login items instead of LaunchAgent so System Settings lists the app
+    // name and icon under "Open at Login" rather than the code-signing developer name under
+    // "Allow in the Background" (legacy LaunchAgents are removed by
+    // `bootstrap::migrate_autostart_launch_agent`).
+    // Windows Run entries pass `AUTOSTART_ARG` to detect login launches; macOS login items do not
+    // pass arguments (see `platform::launched_by_autostart`).
+    let autostart = tauri_plugin_autostart::Builder::new()
+        .args([platform::AUTOSTART_ARG])
+        .app_name(platform::autostart_name());
+    #[cfg(target_os = "macos")]
+    let autostart = autostart.macos_launcher(tauri_plugin_autostart::MacosLauncher::AppleScript);
+
     let mut builder = tauri::Builder::default();
     if !multi_instance_test {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
@@ -99,17 +115,7 @@ pub fn run() {
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        // macOS 用 AppleScript 模式（System Events 登录项）而不是 LaunchAgent：
-        // Ventura+ 把 LaunchAgent 归进「设置 → 通用 → 登录项 → 允许在后台」，
-        // 且那一栏按代码签名的开发者名分组显示（用户看到的是 "Youyan Xu" 而不是
-        // Hindsight）。登录项模式显示 app 名 + 图标，在「登录时打开」一栏。
-        // 老安装的 LaunchAgent plist 由 bootstrap::migrate_autostart_launch_agent 清理。
-        // The Windows Run entry carries AUTOSTART_ARG so a launch at login can be
-        // recognized. macOS login items do not pass it; see platform::launched_by_autostart.
-        .plugin(tauri_plugin_autostart::init(
-            tauri_plugin_autostart::MacosLauncher::AppleScript,
-            Some(vec![platform::AUTOSTART_ARG]),
-        ))
+        .plugin(autostart.build())
         .plugin(plugins::navigation::guard())
         // Plugin file reader, see plugins::file_reader. Files are read on another thread so the
         // UI does not freeze
@@ -146,6 +152,10 @@ pub fn run() {
 
             // macOS：老版本 LaunchAgent 自启迁移到登录项（显示 app 名）；无 plist 时 no-op
             bootstrap::migrate_autostart_launch_agent(&handle);
+
+            // Linux: restore the GNOME dock favorite after the `.desktop` filename changed. Runs
+            // `gsettings` off the main thread.
+            tauri::async_runtime::spawn_blocking(platform::rename_migration::migrate_dock_favorite);
 
             // ort load-dynamic 找 onnxruntime DLL 用（OCR 引擎依赖）。
             // 必须在任何 ONNX session 创建之前完成。
@@ -196,6 +206,15 @@ pub fn run() {
                 }
 
                 allow_screenshot_dir(&handle, &cfg.screenshot_path);
+
+                // Migrate any autostart entry left under the previous app name. Runs off the main
+                // thread because macOS queries System Events.
+                if cfg.auto_start {
+                    let handle = handle.clone();
+                    tauri::async_runtime::spawn_blocking(move || {
+                        platform::rename_migration::migrate_autostart(&handle)
+                    });
+                }
 
                 // Windows 自启动自愈:HKCU Run 项在旧版卸载(双装迁移清理)时会被
                 // 连带删除,而它原本只在用户切设置开关时写入。设置说开就每次启动

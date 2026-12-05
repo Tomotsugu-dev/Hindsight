@@ -28,7 +28,11 @@ import win32pdh
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ.get('BENCH_OUT', os.path.join(HERE, 'run'))
-APP = os.path.expandvars(r'%LOCALAPPDATA%\hindsight\hindsight.exe')
+# An install from before the rename keeps its old folder when it updates
+APP = next((p for p in (os.path.expandvars(rf'%LOCALAPPDATA%\{folder}\hindsight.exe')
+                        for folder in ('Backglance', 'hindsight'))
+            if os.path.exists(p)),
+           os.path.expandvars(r'%LOCALAPPDATA%\Backglance\hindsight.exe'))
 DATA = os.path.expandvars(r'%APPDATA%\Hindsight')
 DB = glob.glob(DATA + r'\hindsight.*.sqlite')[0]
 MEMDB = glob.glob(DATA + r'\hindsight-memory.*.sqlite')[0]

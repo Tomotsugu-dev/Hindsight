@@ -1,5 +1,6 @@
 //! 平台特定的系统集成。
 
+pub mod rename_migration;
 mod window_fit;
 
 pub use window_fit::fit_main_window;
@@ -159,8 +160,47 @@ pub const NOTIFICATION_SOUND: Option<&str> = Some("Default");
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
 pub const NOTIFICATION_SOUND: Option<&str> = None;
 
+/// Application display name; must match `productName` in `tauri.conf.json`.
+pub(crate) const PRODUCT_NAME: &str = "Backglance";
+
 /// Auto start argument for Windows platform.
 pub const AUTOSTART_ARG: &str = "--autostart";
+
+/// Returns the application name used for autostart registration.
+///
+/// On macOS, System Events derives a login item's read-only `name` from the `.app` bundle name,
+/// whereas `tauri-plugin-autostart` looks up entries by the configured name. Return the running
+/// bundle (or binary) stem on macOS and [`PRODUCT_NAME`] elsewhere.
+pub fn autostart_name() -> String {
+    #[cfg(target_os = "macos")]
+    if let Some(name) = canonical_exe()
+        .map(|exe| app_bundle_of(&exe).unwrap_or(exe))
+        .and_then(|item| item.file_stem()?.to_str().map(str::to_owned))
+    {
+        return name;
+    }
+    PRODUCT_NAME.to_owned()
+}
+
+/// Returns the canonical path of the current executable, matching `tauri-plugin-autostart`.
+#[cfg(target_os = "macos")]
+pub(super) fn canonical_exe() -> Option<std::path::PathBuf> {
+    std::env::current_exe().ok()?.canonicalize().ok()
+}
+
+/// Returns the enclosing `.app` bundle path for `exe`.
+///
+/// Uses the same rule as `tauri-plugin-autostart`: `.app/` must appear exactly once in the path.
+#[cfg(any(target_os = "macos", test))]
+pub(super) fn app_bundle_of(exe: &std::path::Path) -> Option<std::path::PathBuf> {
+    let path = exe.to_str()?;
+    let mut parts = path.split(".app/");
+    let bundle = parts.next()?;
+    match (parts.next(), parts.next()) {
+        (Some(_), None) => Some(std::path::PathBuf::from(format!("{bundle}.app"))),
+        _ => None,
+    }
+}
 
 /// Returns whether this process was launched as a macOS login item.
 ///

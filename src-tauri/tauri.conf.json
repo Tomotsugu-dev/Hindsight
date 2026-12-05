@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "hindsight",
+  "productName": "Backglance",
   "version": "0.13.2",
   "identifier": "com.tomotsugu.hindsight",
   "build": {

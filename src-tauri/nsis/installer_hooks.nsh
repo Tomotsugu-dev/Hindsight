@@ -1,39 +1,91 @@
-; Hindsight NSIS installer hooks.
-; Tauri inserts these macros inside the auto-generated Section "Uninstall"
-; (run via !ifmacrodef so missing hooks are silently skipped).
+; NSIS installer hooks for Backglance. Tauri's template inserts each macro defined here at the
+; start or end of its install or uninstall section.
 
-; 安装写文件之前：把在跑的 hindsight.exe 杀掉。Hindsight 是托盘常驻应用，
-; 覆盖安装（升级）时旧进程握着 hindsight.exe 的文件锁，NSIS 写入会报
-; "Error opening file for writing"。Tauri 模板自带的"关闭运行中应用"检测
-; 对托盘应用不可靠，这里强杀兜底。
+; The app name before the rename. The executable keeps this name.
+!define OLD_NAME "hindsight"
+!define OLD_UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\hindsight"
+
+; Reads the folder of the install from before the rename into $R0, or "" if there is none.
+!macro ReadOldInstallDir
+    ClearErrors
+    ReadRegStr $R0 HKCU "${OLD_UNINSTKEY}" "InstallLocation"
+    ; The template writes it in quotes
+    StrCpy $R1 $R0 1
+    ${If} $R1 == '"'
+        StrCpy $R0 $R0 -1 1
+    ${EndIf}
+!macroend
+
+; If the shortcut hindsight.lnk in `dir` opens the executable in `old_dir`, renames it to the
+; app name. If the template already made a shortcut with the new name, deletes the old one instead.
+!macro MoveOldShortcut dir old_dir
+    !insertmacro IsShortcutTarget "${dir}\${OLD_NAME}.lnk" "${old_dir}\${MAINBINARYNAME}.exe"
+    Pop $0
+    ${If} $0 = 1
+        ${If} ${FileExists} "${dir}\${PRODUCTNAME}.lnk"
+            Delete "${dir}\${OLD_NAME}.lnk"
+        ${Else}
+            Rename "${dir}\${OLD_NAME}.lnk" "${dir}\${PRODUCTNAME}.lnk"
+            !insertmacro SetShortcutTarget "${dir}\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+        ${EndIf}
+    ${EndIf}
+!macroend
+
+; Before the install writes files: stops the running hindsight.exe. The app stays in the tray, so
+; during an upgrade the old process keeps hindsight.exe locked and NSIS fails with
+; "Error opening file for writing". The template's own check for a running app does not work
+; well for tray apps, so this kills it.
 !macro NSIS_HOOK_PREINSTALL
     DetailPrint "Stopping hindsight.exe before install..."
     nsExec::Exec '"taskkill" /F /IM hindsight.exe /T'
     Sleep 1000
 
-    ; ── 迁移清理：历史版本 installMode 是 "both"，可能存在“所有用户”(per-machine,
-    ; Program Files) 安装与本 per-user 安装并存。两份并存时更新器只更新其一、
-    ; 快捷方式却可能指向另一份——用户“更新完重开还是旧版本”。这里发现 HKLM
-    ; 残留就静默运行它的卸载器（需要一次 UAC 确认；拒绝则跳过并提示手动卸载）。
-    ; 卸载器的“是否删除用户数据”弹窗带 /SD IDNO，静默模式自动选“否”；
-    ; 数据库/截图都在 %APPDATA%\hindsight，不在安装目录，绝不受影响。
+    ; Remove an old all-users install. Older versions used installMode "both", so an all-users
+    ; install in Program Files can sit beside this per-user install. The updater then updates only
+    ; one of them, while a shortcut can open the other, and the user still sees the old version.
+    ; If HKLM has one, runs its uninstaller silently. This asks for UAC once; if the user
+    ; declines, skips it and asks them to uninstall it by hand.
+    ; The uninstaller's "delete user data?" question uses /SD IDNO, so silent mode answers No.
+    ; The database and screenshots are in %APPDATA%\hindsight, not in the install folder.
     ClearErrors
     ReadRegStr $0 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\hindsight" "UninstallString"
     IfErrors machine_copy_done
     StrCmp $0 "" machine_copy_done
     DetailPrint "Removing legacy all-users installation..."
-    ; UninstallString 形如 "C:\Program Files\hindsight\uninstall.exe"（带引号），
-    ; ShellExecute 的 file 参数不吃引号，剥掉首尾各一个字符
+    ; UninstallString looks like "C:\Program Files\hindsight\uninstall.exe", with quotes.
+    ; ShellExecute does not accept quotes in its file argument, so drop the first and last character
     StrCpy $1 $0 "" 1
     StrCpy $1 $1 -1
     ClearErrors
     ExecShellWait "runas" "$1" "/S"
     IfErrors 0 +2
     DetailPrint "Legacy copy NOT removed (elevation declined). Please uninstall the old 'hindsight' under Program Files manually."
-    ; 卸载器会自我复制到临时目录后立即返回，留 2s 让它删完全机快捷方式，
-    ; 再让本安装继续写当前用户快捷方式，避免先写后删的交错
+    ; The uninstaller copies itself to a temp folder and returns at once. Wait 2 s so it deletes
+    ; the all-users shortcuts before this install writes the current user's shortcuts
     Sleep 2000
     machine_copy_done:
+
+    ; Installed before the rename: install over it, in its folder. The executable path stays the
+    ; same, so its autostart entry and taskbar pins still open the app
+    !insertmacro ReadOldInstallDir
+    ${If} $R0 != ""
+    ${AndIf} ${FileExists} "$R0\${MAINBINARYNAME}.exe"
+        DetailPrint "Updating the install in $R0..."
+        StrCpy $INSTDIR $R0
+        SetOutPath $INSTDIR
+    ${EndIf}
+!macroend
+
+; After the install: gives the shortcuts of the install from before the rename the new name.
+; This install has written its own "Installed apps" entry, so deletes the old one.
+!macro NSIS_HOOK_POSTINSTALL
+    !insertmacro ReadOldInstallDir
+    ${If} $R0 != ""
+        !insertmacro MoveOldShortcut "$SMPROGRAMS" "$R0"
+        !insertmacro MoveOldShortcut "$DESKTOP" "$R0"
+        DeleteRegKey HKCU "${OLD_UNINSTKEY}"
+        DeleteRegKey HKCU "Software\${MANUFACTURER}\${OLD_NAME}"
+    ${EndIf}
 !macroend
 
 ; 卸载主流程开始前：把 hindsight.exe 杀掉，避免它握着安装目录里的可执行文件
@@ -45,12 +97,19 @@
     Sleep 1000
 !macroend
 
-; 主流程把程序文件 / 注册表 / 快捷方式都删完后：问用户是否同时清掉用户数据。
-; - SetShellVarContext current 让 $APPDATA 解析为当前用户的 AppData\Roaming
-;   (安装是 perMachine 时 SHCTX 默认 all_users，$APPDATA 会变成 ProgramData)
-; - /SD IDNO 让 silent uninstall 默认选 No，避免 msiexec /qn 等场景自动删数据
-; - 选 Yes 走 RMDir /r 递归删 %APPDATA%\hindsight
+; After the uninstall has deleted the program files, registry entries and shortcuts.
 !macro NSIS_HOOK_POSTUNINSTALL
+    ; An autostart entry under the old name that the app did not move. The template deletes only
+    ; the one under the new name
+    ${If} $UpdateMode <> 1
+        DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${OLD_NAME}"
+    ${EndIf}
+
+    ; Asks whether to delete the user data too.
+    ; - SetShellVarContext current makes $APPDATA the current user's AppData\Roaming. In a
+    ;   perMachine install, SHCTX is all_users by default and $APPDATA would be ProgramData.
+    ; - /SD IDNO answers No in a silent uninstall, so data is never deleted without asking.
+    ; - Yes deletes %APPDATA%\hindsight with RMDir /r.
     SetShellVarContext current
     MessageBox MB_YESNO|MB_ICONQUESTION \
         "Also delete all user data (database, screenshots, login info)?$\n$\nThis cannot be undone." \

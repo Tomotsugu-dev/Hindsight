@@ -112,17 +112,17 @@ Download the installer for your platform from [Releases](https://github.com/Tomo
 
 ### Windows
 
-Download `hindsight_x.y.z_x64-setup.exe` and double-click to install.
+Download `Backglance_x.y.z_x64-setup.exe` and double-click to install.
 
 > ⚠️ The installer is not code-signed yet, so Windows may show "Windows protected your PC". Click "More info" → "Run anyway".
 
 ### macOS
 
-Download `hindsight_x.y.z_universal.dmg`, double-click to mount, then drag Hindsight into the Applications folder.
+Download `Backglance_x.y.z_universal.dmg`, double-click to mount, then drag Backglance into the Applications folder.
 
 ### Linux
 
-Download `hindsight_x.y.z_amd64.deb` (Ubuntu 22.04 or later, Debian 12 or later) or `hindsight-x.y.z-1.x86_64.rpm` (Fedora) and install it. In a Wayland session, only GNOME 46–51 is supported.
+Download `Backglance_x.y.z_amd64.deb` (Ubuntu 22.04 or later, Debian 12 or later) or `Backglance-x.y.z-1.x86_64.rpm` (Fedora) and install it. In a Wayland session, only GNOME 46–51 is supported.
 
 #### Arch Linux
 

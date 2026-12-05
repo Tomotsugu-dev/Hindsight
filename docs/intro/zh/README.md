@@ -111,17 +111,17 @@
 
 ### Windows
 
-下载 `hindsight_x.y.z_x64-setup.exe`，双击安装即可。
+下载 `Backglance_x.y.z_x64-setup.exe`，双击安装即可。
 
 > ⚠️ 安装包还没有代码签名，Windows 可能会弹出「Windows 已保护你的电脑」。点击「更多信息」→「仍要运行」即可。
 
 ### macOS
 
-下载 `hindsight_x.y.z_universal.dmg`，双击挂载后将 Hindsight 拖入「应用程序」文件夹。
+下载 `Backglance_x.y.z_universal.dmg`，双击挂载后将 Backglance 拖入「应用程序」文件夹。
 
 ### Linux
 
-下载 `hindsight_x.y.z_amd64.deb`（Ubuntu 22.04 及以上、Debian 12 及以上）或 `hindsight-x.y.z-1.x86_64.rpm`（Fedora）并安装。Wayland 会话里只支持 GNOME 46 – 51。
+下载 `Backglance_x.y.z_amd64.deb`（Ubuntu 22.04 及以上、Debian 12 及以上）或 `Backglance-x.y.z-1.x86_64.rpm`（Fedora）并安装。Wayland 会话里只支持 GNOME 46 – 51。
 
 #### Arch Linux
 

@@ -19,7 +19,7 @@ import ctypes, csv, glob, json, os, plistlib, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ.get('BENCH_OUT', os.path.join(HERE, 'run'))
-APP = '/Applications/hindsight.app'
+APP = '/Applications/Backglance.app'
 DATA = os.path.expanduser('~/Library/Application Support/Hindsight')
 DB = [p for p in glob.glob(DATA + '/hindsight.*.sqlite')][0]
 MEMDB = glob.glob(DATA + '/hindsight-memory.*.sqlite')[0]
