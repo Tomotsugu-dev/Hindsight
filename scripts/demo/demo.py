@@ -906,15 +906,17 @@ def installed_app_cmd():
     """已安装正式版 app 的启动命令(默认演示入口;不占用 npm run dev)。"""
     if platform.system() == "Darwin":
         for base in ("/Applications", str(Path.home() / "Applications")):
-            p = Path(base) / "Hindsight.app" / "Contents" / "MacOS" / "hindsight"
+            p = Path(base) / "Backglance.app" / "Contents" / "MacOS" / "hindsight"
             if p.is_file():
                 return [str(p)]
         return None
     if platform.system() == "Windows":
+        # An install from before the rename keeps its old folder when it updates
         for base in (os.environ.get("LOCALAPPDATA", ""), os.environ.get("PROGRAMFILES", "")):
-            p = Path(base) / "Hindsight" / "hindsight.exe"
-            if base and p.is_file():
-                return [str(p)]
+            for folder in ("Backglance", "hindsight"):
+                p = Path(base) / folder / "hindsight.exe"
+                if base and p.is_file():
+                    return [str(p)]
         return None
     return None
 
