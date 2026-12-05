@@ -195,10 +195,6 @@ pub fn run() {
                     bootstrap::show_or_recreate_main(&handle);
                 }
 
-                // TODO: only the current screenshot folder is allowed. If the user changes the
-                // folder without moving the screenshots, and the old folder is outside `$HOME` and
-                // the data folder, search still finds the old screenshots after a restart, but
-                // their images do not show.
                 allow_screenshot_dir(&handle, &cfg.screenshot_path);
 
                 // Windows 自启动自愈:HKCU Run 项在旧版卸载(双装迁移清理)时会被
@@ -247,7 +243,7 @@ pub fn run() {
                 let memdb_for_sync = memdb.clone();
                 let memdb_for_cleanup = memdb.clone();
                 handle.manage(memdb);
-                spawn_cleanup_task(pool.clone(), memdb_for_cleanup);
+                spawn_cleanup_task(handle.clone(), pool.clone(), memdb_for_cleanup);
                 bootstrap::spawn_backfill_tasks(pool.clone());
                 let sync_engine = bootstrap::init_sync_engine(pool.clone(), memdb_for_sync).await;
 
@@ -497,11 +493,14 @@ pub fn run() {
         });
 }
 
-fn spawn_cleanup_task(pool: DbPool, mem: memory::MemoryHandle) {
+fn spawn_cleanup_task(app: tauri::AppHandle, pool: DbPool, mem: memory::MemoryHandle) {
     tokio::spawn(async move {
         // Before the first cleanup, so that the cleanup can find and delete moved screenshots
         // that are too old
         relink_moved_screenshots(&pool, &mem).await;
+        // Run after relink so screenshots already moved into the current folder do not keep old
+        // folders allowlisted.
+        allow_stored_screenshot_dirs(&app, &pool, &mem).await;
         loop {
             match settings::load(&pool).await {
                 Ok(cfg) => {
@@ -540,6 +539,28 @@ async fn relink_moved_screenshots(pool: &DbPool, mem: &memory::MemoryHandle) {
         ),
         Ok(_) => {}
         Err(e) => log::warn!("relink: failed: {e}"),
+    }
+}
+
+/// Adds every screenshot root folder referenced in the databases to Tauri's `asset://` allowlist.
+///
+/// Startup only allowlists the current screenshot folder; when the user switches folders without
+/// moving old screenshots, this step lets those older previews keep loading. Database read errors
+/// are logged and ignored.
+async fn allow_stored_screenshot_dirs(
+    app: &tauri::AppHandle,
+    pool: &DbPool,
+    mem: &memory::MemoryHandle,
+) {
+    match relink::screenshot_roots(pool, mem.settled().await).await {
+        Ok(roots) => {
+            for root in roots {
+                allow_screenshot_dir(app, &root.to_string_lossy());
+            }
+        }
+        Err(e) => log::warn!(
+            "could not list the screenshot folders, so old screenshots may not show: {e}"
+        ),
     }
 }
 
