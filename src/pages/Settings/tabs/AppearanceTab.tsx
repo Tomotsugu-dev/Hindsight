@@ -29,6 +29,7 @@ import {
 import { chooseCustomTheme, loadThemes } from "../../../lib/themeLibrary";
 import { logError } from "../../../lib/logger";
 import { pickDescription } from "../../../utils/pickDescription";
+import { DensitySection } from "./DensitySection";
 import styles from "./AppearanceTab.module.css";
 
 const THEMES_URL = "https://hindsight.kyosweb.com/themes/";
@@ -184,6 +185,8 @@ export default function AppearanceTab() {
           })}
         </div>
       </Section>
+
+      <DensitySection />
 
       <Section title={t("settings.appearance.custom.title")} icon={Paintbrush} bare>
         <div className={styles.body}>

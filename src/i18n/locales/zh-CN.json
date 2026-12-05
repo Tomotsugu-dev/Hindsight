@@ -233,6 +233,12 @@
           "desc": "深色背景，适合夜间"
         }
       },
+      "density": {
+        "title": "密度",
+        "label": "界面密度",
+        "comfortable": "舒适",
+        "compact": "紧凑"
+      },
       "custom": {
         "title": "自定义主题",
         "import": "导入主题",

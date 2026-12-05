@@ -233,6 +233,12 @@
           "desc": "深色背景，適合夜間"
         }
       },
+      "density": {
+        "title": "密度",
+        "label": "介面密度",
+        "comfortable": "舒適",
+        "compact": "緊湊"
+      },
       "custom": {
         "title": "自訂主題",
         "import": "匯入主題",
