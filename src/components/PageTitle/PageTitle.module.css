@@ -1,0 +1,25 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: calc(12px * var(--density));
+  min-width: 0;
+}
+
+/* Same box as the icon next to a Section title. It keeps its size in compact mode */
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--page-color) 13%, transparent);
+  color: var(--page-color);
+}
+
+/* On a dark background the page colors look dim, so mix in some white */
+:global([data-mode="dark"]) .icon {
+  background: color-mix(in oklab, var(--page-color) 22%, transparent);
+  color: color-mix(in oklab, var(--page-color) 70%, white);
+}
