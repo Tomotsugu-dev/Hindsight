@@ -6,8 +6,8 @@
 
 <p align="center">
   <a href="https://hindsight.kyosweb.com">Sitio web</a> ·
-  <a href="https://github.com/Tomotsugu-dev/Hindsight/releases/latest">Descargar</a> ·
-  <a href="https://github.com/Tomotsugu-dev/Hindsight">GitHub</a>
+  <a href="https://github.com/Tomotsugu-dev/Backglance/releases/latest">Descargar</a> ·
+  <a href="https://github.com/Tomotsugu-dev/Backglance">GitHub</a>
 </p>
 
 Backglance registra el uso del ordenador: guarda en segundo plano las aplicaciones y ventanas que utilizas y genera estadísticas diarias, semanales y mensuales. También ofrece funciones opcionales de búsqueda de texto en capturas de pantalla, resúmenes de IA, consultas de actividad con IA y sincronización entre dispositivos.

@@ -6,8 +6,8 @@
 
 <p align="center">
   <a href="https://hindsight.kyosweb.com">官方網站</a> ·
-  <a href="https://github.com/Tomotsugu-dev/Hindsight/releases/latest">下載</a> ·
-  <a href="https://github.com/Tomotsugu-dev/Hindsight">GitHub</a>
+  <a href="https://github.com/Tomotsugu-dev/Backglance/releases/latest">下載</a> ·
+  <a href="https://github.com/Tomotsugu-dev/Backglance">GitHub</a>
 </p>
 
 Backglance 是一款電腦使用情況記錄工具：在背景記錄你使用的應用程式和視窗，產生日、週、月統計，也可選擇透過截圖進行文字搜尋、AI 總結、AI 活動搜尋及多裝置同步。
