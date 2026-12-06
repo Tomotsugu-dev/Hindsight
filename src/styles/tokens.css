@@ -190,16 +190,17 @@
   /* Text levels, from the page title down to chart ticks. Components multiply them by
      --font-scale */
   --font-size-display: 24px; /* page titles */
-  --font-size-headline: 18px; /* large numbers on cards */
+  --font-size-headline: 18px; /* titles above section titles, large numbers on cards */
   --font-size-title: 15px; /* section and dialog titles */
   --font-size-body-lg: 14px; /* settings row labels, the default text size */
   --font-size-body: 13px; /* list items, tabs, body text */
   --font-size-body-sm: 12px; /* descriptions, hints, buttons */
   --font-size-caption: 11px; /* notes, ranks, other small details */
   --font-size-micro: 10px; /* badges, chart ticks */
-  /* The heading levels set their weight too, so a theme can make titles lighter or bolder */
+  /* The heading levels set their weight too, so a theme can make titles lighter or bolder. They
+     have the same weight, so only the size tells the levels apart */
   --font-weight-display: var(--font-weight-semibold);
-  --font-weight-headline: var(--font-weight-600);
+  --font-weight-headline: var(--font-weight-semibold);
   --font-weight-title: var(--font-weight-semibold);
   --font-weight-regular: 450;
   --font-weight-medium: 550;

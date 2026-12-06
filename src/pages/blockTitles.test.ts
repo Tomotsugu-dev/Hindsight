@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import SECTION_CSS from "../components/FormLayout/Section.module.css?raw";
 import INSIGHT_CSS from "../components/InsightTiles/InsightTiles.module.css?raw";
 import PERIOD_CARD_CSS from "../components/PeriodCard/PeriodCard.module.css?raw";
+import TOKENS_CSS from "../styles/tokens.css?raw";
 import DEVICES_CSS from "./Devices/DevicesPage.module.css?raw";
 import HISTORY_CHART_CSS from "./History/HistoryChartCard.module.css?raw";
 import HISTORY_CSS from "./History/HistoryPage.module.css?raw";
@@ -62,4 +63,15 @@ it("留白扁平主题不另写设备页标题和主文字的字重", () => {
   expect(DEVICES_CSS).not.toMatch(
     /:global\(\[data-layout="flat"\]\) \.(sectionTitle|syncTitle|deviceName) \{[^}]*font-weight/,
   );
+});
+
+/** tokens.css 里一个变量第一次出现时的值，也就是所有主题共用的那一份。 */
+function token(name: string): string | undefined {
+  return TOKENS_CSS.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim();
+}
+
+// 标题只靠字号分级，字重都一样。以前 18px 的大标题是 600，比它下面 15px 的区块标题（650）还细
+it("页面标题、大标题和区块标题一样粗", () => {
+  expect(token("--font-weight-display")).toBe(token("--font-weight-title"));
+  expect(token("--font-weight-headline")).toBe(token("--font-weight-title"));
 });
