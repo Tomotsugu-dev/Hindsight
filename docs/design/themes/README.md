@@ -27,7 +27,7 @@ A theme that cannot be read is still listed, with the reason. If the theme in us
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/Tomotsugu-dev/Hindsight/main/docs/design/themes/theme.schema.json",
+  "$schema": "https://raw.githubusercontent.com/Tomotsugu-dev/Backglance/main/docs/design/themes/theme.schema.json",
   "format": 1,
   "id": "harbor",
   "name": "Harbor",

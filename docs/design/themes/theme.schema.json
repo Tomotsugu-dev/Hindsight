@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/Tomotsugu-dev/Hindsight/main/docs/design/themes/theme.schema.json",
+  "$id": "https://raw.githubusercontent.com/Tomotsugu-dev/Backglance/main/docs/design/themes/theme.schema.json",
   "title": "Backglance theme.json",
   "description": "A Backglance theme. See docs/design/themes/README.md.",
   "type": "object",
