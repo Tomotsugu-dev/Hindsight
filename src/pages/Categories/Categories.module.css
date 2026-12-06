@@ -38,7 +38,9 @@
   margin-left: auto;
 }
 
+/* 段落末尾 (i) 的说明框以这里为准定位，见 .infoTipBody */
 .headerText {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -66,9 +68,8 @@
   font-weight: var(--font-weight-medium);
 }
 
-/* 标题旁的 (i) 图标：hover/focus 出现详细说明 tooltip */
+/* 说明段落末尾的 (i) 图标：hover/focus 出现详细说明 tooltip */
 .infoTip {
-  position: relative;
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
@@ -86,13 +87,15 @@
   color: var(--text-muted);
 }
 
+/* 贴在整段说明下面、和段落左边对齐，不跟着图标：图标在段落末尾，常常离窗口右边很近，
+   跟着它会伸出窗口 */
 .infoTipBody {
   position: absolute;
   top: calc(100% + 6px * var(--density));
   left: 0;
   z-index: var(--z-dropdown);
   width: max-content;
-  max-width: calc(320px * var(--font-scale));
+  max-width: min(calc(320px * var(--font-scale)), 100%);
   padding: calc(10px * var(--density)) calc(12px * var(--density));
   background: var(--surface-tooltip);
   color: var(--text-on-tooltip);
