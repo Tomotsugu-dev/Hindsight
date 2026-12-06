@@ -139,4 +139,4 @@ The public variables and the `data-part` names are a promise: Backglance keeps t
 
 ## Share a theme
 
-To list your theme on the [theme website](https://hindsight.kyosweb.com/themes/), see [Themes](https://github.com/Tomotsugu-dev/hindsight-plugins/blob/main/CONTRIBUTING.md#themes) in the hindsight-plugins repository.
+To list your theme on the [theme website](https://hindsight.kyosweb.com/themes/), see [Themes](https://github.com/Tomotsugu-dev/backglance-plugins/blob/main/CONTRIBUTING.md#themes) in the backglance-plugins repository.

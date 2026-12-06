@@ -102,7 +102,7 @@
 - **Busca na memória de tela** — Encontre qualquer texto que já apareceu na sua tela e vá direto à captura e ao momento (capturas e OCR vêm desativados por padrão, ative se quiser)
 - **Agregação multi-dispositivo** — Sincronize opcionalmente os dados de atividade pelo Google Drive ou WebDAV e combine dados de vários dispositivos para análise
 - **Local e privado por padrão** — Por padrão, os dados ficam na sua máquina
-- **Mercado de plugins** — Usuários e desenvolvedores podem criar suas próprias ferramentas de plugin para aumentar a produtividade. Saiba mais no [Mercado de plugins](https://github.com/Tomotsugu-dev/hindsight-plugins)
+- **Mercado de plugins** — Usuários e desenvolvedores podem criar suas próprias ferramentas de plugin para aumentar a produtividade. Saiba mais no [Mercado de plugins](https://github.com/Tomotsugu-dev/backglance-plugins)
 - **Temas personalizados** — Importe um arquivo de tema em Configurações → Aparência → Temas personalizados para personalizar as cores, o modo claro ou escuro e o layout da página.
 
 ## Começo rápido
