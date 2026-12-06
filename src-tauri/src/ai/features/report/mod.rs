@@ -3,6 +3,7 @@
 //! 外部模块只使用这里导出的入口。
 
 mod daily;
+mod fill;
 mod model;
 mod progress;
 mod schedule;

@@ -20,6 +20,8 @@ pub const SUMMARY_PROGRESS_EVENT: &str = "ai://summary-progress";
 /// - `ocr_engine_starting`：报告前的 OCR 清积压阶段开始（`images_total` 为待识别帧数）；
 ///   仅在常驻 OCR 开启且存在积压时发出。
 /// - `ocr_running`：OCR 清积压进度（`image_index` / `images_total`）；收到下一个 phase 即表示结束。
+/// - `filling_daily`: before the weekly report, filling one day's missing daily summary starts
+///   (`fill_date` / `fill_index` / `fill_total`). That day's progress comes as daily events.
 /// - `engine_starting`：本机 `llama-server` 正在冷启动加载模型。
 /// - `segment_started`：日报开始处理某一个时段（`segment_idx`）。
 /// - `summarizing`：正在等待模型返回日报单段或周报的正文。
@@ -45,6 +47,12 @@ pub struct SummaryProgress {
     pub status: Option<&'static str>,
     /// 单段失败或顶层 `error` 阶段的可读错误描述。
     pub message: Option<String>,
+    /// Day that `filling_daily` is filling (`"YYYY-MM-DD"`).
+    pub fill_date: Option<String>,
+    /// Position of that day in this run, counted from 0.
+    pub fill_index: Option<u32>,
+    /// Number of days this run fills.
+    pub fill_total: Option<u32>,
 }
 
 impl SummaryProgress {
@@ -66,6 +74,9 @@ impl SummaryProgress {
             content: None,
             status: None,
             message: None,
+            fill_date: None,
+            fill_index: None,
+            fill_total: None,
         }
     }
 }

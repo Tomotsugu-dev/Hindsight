@@ -157,3 +157,21 @@ pub(super) async fn seed_cloud_settings(pool: &DbPool, port: u16, segments: Vec<
     s.ai.segments = segments;
     settings_repo::save(pool, &s).await.unwrap();
 }
+
+/// 日报模型选本机文件，但文件不存在。周报默认继承日报的模型。
+pub(super) async fn seed_missing_local_model(pool: &DbPool) {
+    // 两个路径设非空：避免 load() 补默认值时回写 settings
+    let mut s = settings_repo::Settings {
+        screenshot_path: "/tmp/hindsight-test-shots".to_string(),
+        ..Default::default()
+    };
+    let no_models = std::env::temp_dir().join(format!(
+        "hindsight-weekly-no-models-{}",
+        uuid::Uuid::new_v4()
+    ));
+    s.ai.models_path = no_models.to_string_lossy().into_owned();
+    s.ai.picks.daily = Some(ModelRef::Local {
+        file: "missing.gguf".to_string(),
+    });
+    settings_repo::save(pool, &s).await.unwrap();
+}

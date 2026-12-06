@@ -23,6 +23,7 @@ use tauri::AppHandle;
 use crate::ai::config::Task;
 use crate::ai::engine::{EngineGuard, EngineSupervisor};
 use crate::ai::features::report::daily::DAILY_SOURCE;
+use crate::ai::features::report::fill::fill_missing_dailies;
 use crate::ai::features::report::model::{acquire_engine, open_model, EngineProgress};
 use crate::ai::features::report::progress::{cancellable, ProgressSink, SummaryProgress};
 use crate::ai::policy::{AiDataPolicy, ProfileChoice};
@@ -81,7 +82,43 @@ impl<S: ProgressSink> WeekSummaryRunner<S> {
         let result = self
             .run_inner(week_start, force_refresh, allow_missing_days, profile)
             .await;
-        // 按了停止不算失败：发 cancelled 并返回 Ok
+        self.finish(week_start, result)
+    }
+
+    /// Fills the week's missing daily summaries, then generates the weekly report.
+    ///
+    /// Days still without a daily summary are handled as with `allow_missing_days = true`:
+    /// their top apps take its place. If Stop is pressed while filling, no weekly report is
+    /// generated.
+    pub async fn run_after_filling(
+        &self,
+        week_start: NaiveDate,
+        today: NaiveDate,
+        force_refresh: bool,
+        profile: &ProfileChoice,
+    ) -> Result<()>
+    where
+        S: Clone,
+    {
+        let result = async {
+            fill_missing_dailies(
+                &self.pool,
+                &self.supervisor,
+                &self.sink,
+                &self.cancel,
+                week_start,
+                today,
+            )
+            .await?;
+            self.run_inner(week_start, force_refresh, true, profile)
+                .await
+        }
+        .await;
+        self.finish(week_start, result)
+    }
+
+    /// Treats Stop as a normal end, not a failure: emits `cancelled` and returns `Ok`.
+    fn finish(&self, week_start: NaiveDate, result: Result<()>) -> Result<()> {
         if matches!(result, Err(Error::SummaryCancelled)) {
             let week_key = week_start.format("%Y-%m-%d").to_string();
             self.emit_phase("cancelled", &week_key, None, None);
@@ -550,9 +587,9 @@ pub async fn precheck_week(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ai::config::ModelRef;
     use crate::ai::features::report::test_util::{
-        phase_seq, seed_cloud_settings, spawn_scripted_openai_server, Canned, RecordingSink,
+        phase_seq, seed_cloud_settings, seed_missing_local_model, spawn_scripted_openai_server,
+        Canned, RecordingSink,
     };
 
     fn row(
@@ -663,25 +700,6 @@ mod tests {
         // 有日报，严格模式才会走到启动引擎那一步
         let daily = row("2026-07-21", 0, "上午", (9, 12), "写代码", "ok");
         ai_summaries::upsert_segment(pool, &daily).await.unwrap();
-    }
-
-    /// 模型选本机文件，但文件不存在。
-    async fn seed_missing_local_model(pool: &DbPool) {
-        // 两个路径设非空：避免 load() 补默认值时回写 settings
-        let mut s = settings_repo::Settings {
-            screenshot_path: "/tmp/hindsight-test-shots".to_string(),
-            ..Default::default()
-        };
-        let no_models = std::env::temp_dir().join(format!(
-            "hindsight-weekly-no-models-{}",
-            uuid::Uuid::new_v4()
-        ));
-        s.ai.models_path = no_models.to_string_lossy().into_owned();
-        // 周报默认继承日报的模型
-        s.ai.picks.daily = Some(ModelRef::Local {
-            file: "missing.gguf".to_string(),
-        });
-        settings_repo::save(pool, &s).await.unwrap();
     }
 
     async fn weekly_rows(pool: &DbPool) -> Vec<(String, String)> {
