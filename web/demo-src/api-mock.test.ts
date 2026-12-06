@@ -140,6 +140,36 @@ async function lastPhase(source: string, run: () => Promise<unknown>): Promise<s
   return phases[phases.length - 1];
 }
 
+// 和应用一样：先逐天补今天以前缺的日报，再生成周报；补上的天在每日检查里算有日报
+it("fills the missing daily reports before the weekly one", async () => {
+  vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {} });
+  vi.useFakeTimers();
+  // 周日晚上：周六能补，今天不补
+  vi.setSystemTime(new Date(2026, 10, 29, 21));
+  const { api: mock, SUMMARY_PROGRESS_EVENT } = await import("./api-mock");
+  const { listen } = await import("./tauri/event");
+  const weekly: { phase: string; fillDate?: string | null }[] = [];
+  const unlisten = await listen<{ phase: string; source: string; fillDate?: string | null }>(
+    SUMMARY_PROGRESS_EVENT,
+    (e) => {
+      if (e.payload.source === "weekly") weekly.push(e.payload);
+    },
+  );
+
+  const run = mock.generateWeekSummary("2026-11-23", false, true, null, true);
+  await vi.runAllTimersAsync();
+  await run;
+  unlisten();
+  vi.useRealTimers();
+
+  expect(weekly.filter((p) => p.phase === "filling_daily").map((p) => p.fillDate)).toEqual([
+    "2026-11-28",
+  ]);
+  expect(weekly[weekly.length - 1].phase).toBe("all_done");
+  const days = (await mock.precheckWeekSummary("2026-11-23")).days;
+  expect(days.map((d) => d.hasDaily)).toEqual([true, true, true, true, true, true, false]);
+});
+
 // 停止要真的停：日报、周报共用一个停止开关，收尾发 cancelled，不再写后面的段
 it("stops a daily or weekly report when asked", async () => {
   vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {} });
