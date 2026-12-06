@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Cloud, CloudOff, Puzzle } from "lucide-react";
 import { NAV_ITEMS, ROUTES } from "../../config/nav";
 import type { NavGroup } from "../../types/nav";
+import { DevMark } from "./DevMark";
 import { NavItem } from "./NavItem";
 import { StatusFooter } from "./StatusFooter";
 import { MemoryOffChip } from "./MemoryOffChip";
@@ -180,10 +181,14 @@ export function Sidebar() {
     void document.fonts?.ready.then(measure).catch(() => {});
   }, [i18n.language, pluginsSeen, sidebarStyle]);
 
+  const logo = (
+    <img className={styles.logoMark} src={logoUrl} alt="" aria-hidden draggable={false} />
+  );
+
   return (
     <aside className={styles.sidebar} data-part="sidebar">
       <div className={styles.brand} data-tauri-drag-region>
-        <img className={styles.logoMark} src={logoUrl} alt="" aria-hidden draggable={false} />
+        {import.meta.env.DEV ? <DevMark>{logo}</DevMark> : logo}
         <span className={styles.logoText}>Backglance</span>
       </div>
 

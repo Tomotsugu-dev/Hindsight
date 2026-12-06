@@ -32,14 +32,12 @@ fn default_icon() -> String {
     "Monitor".into()
 }
 
-/// 启动级身份：默认走系统 config_dir（`~/Library/Application Support/Hindsight/`），
-/// 与数据 DB 物理分离 —— 把 DB 拷到另一台机器时不会带走 device_id。
+/// Returns where `device.json` is: in [`crate::platform::config_dir`], apart from the database, so
+/// a database copied to another computer does not take this device's id along.
 ///
-/// 测试场景例外：`HINDSIGHT_DATA_DIR` 被设时，device.json 跟数据走，确保
-/// [`docs/internal/local-multi-device-test.md`] 的双进程同机测试里两个实例
-/// 各自有独立的 device_id（否则它们共享系统 config_dir 的 device.json 共用同一个
-/// UUID，push 到 Drive 上撞同名文件、互相覆盖，等价于完全没 sync）。生产路径
-/// 不会设这个 env var，行为完全不变。
+/// With `HINDSIGHT_DATA_DIR` set, it is in that folder instead, so two instances on one computer
+/// are two devices. With one id, they would upload files with the same names and overwrite each
+/// other.
 fn device_file() -> Option<PathBuf> {
     if let Ok(custom) = std::env::var("HINDSIGHT_DATA_DIR") {
         let trimmed = custom.trim();
@@ -47,7 +45,7 @@ fn device_file() -> Option<PathBuf> {
             return Some(PathBuf::from(trimmed).join("device.json"));
         }
     }
-    Some(dirs::config_dir()?.join("Hindsight").join("device.json"))
+    Some(crate::platform::config_dir()?.join("device.json"))
 }
 
 static SELF_META: OnceLock<DeviceMeta> = OnceLock::new();
@@ -326,7 +324,14 @@ mod tests {
             assert_eq!(device_file(), Some(dir.join("device.json")));
         }
 
-        let expected_tail = Path::new("Hindsight").join("device.json");
+        // 调试版回落到 Hindsight Dev，和正式版不是同一台「设备」：两个同时登录同一个账号，
+        // 上传的文件名不撞
+        let dir = if cfg!(debug_assertions) {
+            "Hindsight Dev"
+        } else {
+            "Hindsight"
+        };
+        let expected_tail = Path::new(dir).join("device.json");
 
         // 纯空白：等价于没设，回落系统配置目录
         {
@@ -334,7 +339,7 @@ mod tests {
             let p = device_file().expect("空白 env 应回落系统配置目录而不是 None");
             assert!(
                 p.ends_with(&expected_tail),
-                "回落路径应以 Hindsight/device.json 结尾，实际: {}",
+                "回落路径应以 {dir}/device.json 结尾，实际: {}",
                 p.display()
             );
         }
@@ -345,7 +350,7 @@ mod tests {
             let p = device_file().expect("未设 env 时应使用系统配置目录");
             assert!(
                 p.ends_with(&expected_tail),
-                "回落路径应以 Hindsight/device.json 结尾，实际: {}",
+                "回落路径应以 {dir}/device.json 结尾，实际: {}",
                 p.display()
             );
         }

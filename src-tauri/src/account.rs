@@ -7,8 +7,8 @@
 //!   hindsight.<google_uid_a>.sqlite  # 账号 A 的隔离 DB
 //!   hindsight.<google_uid_b>.sqlite  # 账号 B 的隔离 DB
 //!
-//! <config_dir>/Hindsight/
-//!   active_user.json                 # { uid, legacyOwner }
+//! <platform::config_dir()>/
+//!   active_user.json                # { uid, legacyOwner }
 //!   device.json                      # 全机共享，不分账号
 //!   bootstrap.json                   # 数据根路径覆盖
 //! ```
@@ -46,11 +46,7 @@ struct ActiveUserFile {
 }
 
 fn active_user_file() -> Option<PathBuf> {
-    Some(
-        dirs::config_dir()?
-            .join("Hindsight")
-            .join("active_user.json"),
-    )
+    Some(crate::platform::config_dir()?.join("active_user.json"))
 }
 
 fn read_file() -> ActiveUserFile {
@@ -312,6 +308,15 @@ mod tests {
 
     fn touch(dir: &Path, name: &str, body: &str) {
         fs::write(dir.join(name), body).unwrap();
+    }
+
+    // 调试版记的「当前登录的账号」也在 Hindsight Dev 里：调试版登录别的账号，
+    // 正式版下次启动打开的还是原来那份数据库
+    #[test]
+    #[cfg(debug_assertions)]
+    fn debug_builds_keep_the_signed_in_account_apart() {
+        let dev = Path::new("Hindsight Dev").join("active_user.json");
+        assert!(active_user_file().unwrap().ends_with(dev));
     }
 
     /// 核心回归：登录后记忆库必须跟主库一起搬。

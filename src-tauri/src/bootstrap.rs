@@ -34,27 +34,27 @@ struct BootstrapFile {
     data_path: Option<String>,
 }
 
-/// 启动级配置：`dirs::config_dir() / Hindsight / bootstrap.json`
+/// Holds the data folder chosen in Settings, so it is read before the database opens. For a
+/// release:
 ///   Windows: `%APPDATA%\Hindsight\bootstrap.json`
 ///   macOS:   `~/Library/Application Support/Hindsight/bootstrap.json`
 ///   Linux:   `~/.config/Hindsight/bootstrap.json`
-/// 存放的是"DB 应该开在哪里"这种 chicken-and-egg 的信息——在打开 DB 之前就要读到。
 fn config_file() -> Option<PathBuf> {
-    Some(dirs::config_dir()?.join("Hindsight").join("bootstrap.json"))
+    Some(platform::config_dir()?.join("bootstrap.json"))
 }
 
-/// 系统默认数据目录：%APPDATA%/Hindsight 等
+/// The data folder when none is chosen: [`platform::APP_DIR`] in the system data folder.
 fn default_data_root() -> PathBuf {
     dirs::data_dir()
-        .map(|p| p.join("Hindsight"))
+        .map(|p| p.join(platform::APP_DIR))
         .unwrap_or_else(|| PathBuf::from("hindsight-data"))
 }
 
-/// 当前生效的数据根：优先 `HINDSIGHT_DATA_DIR` 环境变量（仅本地多实例测试用）
-/// → 然后 bootstrap.json 里的自定义值 → 最后系统默认。
+/// Returns the data folder in use: `HINDSIGHT_DATA_DIR` if set, then the folder chosen in Settings,
+/// then the default.
 ///
-/// 环境变量是为「在同一台机器跑两个独立 Hindsight 实例模拟两台设备」的本地测试
-/// 场景，详见 [`docs/internal/local-multi-device-test.md`]。生产路径不会设置它。
+/// The variable is for running two instances on one computer as two devices. Releases do not set
+/// it.
 pub fn data_root() -> PathBuf {
     if let Ok(env_path) = std::env::var("HINDSIGHT_DATA_DIR") {
         let trimmed = env_path.trim();
@@ -585,14 +585,14 @@ fn install_tray_icon(app: &mut App) -> tauri::Result<()> {
     // icons/tray-icon-macos.png 由 app 图标的眼睛图形按亮度抠出）：
     // icon_as_template 让系统按菜单栏明暗自动渲染黑 / 白 + 选中态反色。
     // 直接塞彩色 app 图标的话在菜单栏里是一块彩色方糖，不符合 macOS HIG。
-    #[cfg(target_os = "macos")]
+    #[cfg(all(target_os = "macos", not(debug_assertions)))]
     let (tray_icon, as_template) = (
         tauri::image::Image::from_bytes(include_bytes!("../icons/tray-icon-macos.png"))?,
         true,
     );
     // 其它平台保持彩色 app 图标（Windows 托盘本来就该彩色）。
     // 启动期失败需快速失败：Tauri 总会带默认窗口图标，缺失意味着打包资源错误。
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(all(not(target_os = "macos"), not(debug_assertions)))]
     let (tray_icon, as_template) = (
         app.default_window_icon()
             .cloned()
@@ -600,12 +600,23 @@ fn install_tray_icon(app: &mut App) -> tauri::Result<()> {
             .to_owned(),
         false,
     );
+    // A debug build has icons of its own, so it is easy to tell from a release running beside it:
+    // a template with DEV along the bottom on macOS, the app icon with an orange DEV band
+    // elsewhere. Releases do not compile this, so the two images are not in the release binary
+    #[cfg(debug_assertions)]
+    let (tray_icon, as_template) = if cfg!(target_os = "macos") {
+        let icon = include_bytes!("../icons/dev/tray-macos.png");
+        (tauri::image::Image::from_bytes(icon)?, true)
+    } else {
+        let icon = include_bytes!("../icons/dev/tray.png");
+        (tauri::image::Image::from_bytes(icon)?, false)
+    };
 
     let tray = TrayIconBuilder::with_id("hindsight-tray")
         .icon(tray_icon.clone())
         // 非 macOS 平台此标志被忽略
         .icon_as_template(as_template)
-        .tooltip("Backglance")
+        .tooltip(platform::DISPLAY_NAME)
         .menu(&menu)
         // 左键不弹菜单（留给 toggle 显隐）；菜单只在右键 / macOS 上 showMenu 时弹
         .show_menu_on_left_click(false)
@@ -654,18 +665,23 @@ fn handle_tray_icon_event(tray: &tauri::tray::TrayIcon, event: tauri::tray::Tray
     }
 }
 
-/// autostart 从 LaunchAgent 迁到 AppleScript 登录项（v0.7.8）的一次性清理。
+/// Moves autostart from the LaunchAgent that versions before 0.7.8 used to a login item.
 ///
-/// 老版本用 LaunchAgent 模式：开自启会写 `~/Library/LaunchAgents/hindsight.plist`
-/// （文件名 = 插件默认 app_name = package name）。换 AppleScript 模式后这份 plist
-/// 不再被插件管理：留着会双启动（plist 和登录项各拉起一次），而且它正是
-/// 「登录项显示开发者名」问题的载体。
+/// Those versions wrote `~/Library/LaunchAgents/hindsight.plist` (named after the package) when
+/// autostart was on. The plugin no longer manages the file: left in place, it starts the app a
+/// second time, and it makes the login item show the developer's name.
 ///
-/// plist 存在 ⟺ 用户在老版本开过自启 → 删掉后立刻用新模式重新注册，保留用户意图。
-/// 注册走 osascript（System Events），首次可能弹一次自动化授权框；拒绝的话自启
-/// 静默失效，用户在设置里重开即可（is_enabled 会如实显示关闭）。
+/// The file exists only if the user turned autostart on in an older version, so after removing it
+/// this adds the login item again. That goes through System Events and may ask for permission
+/// once. If the user refuses, autostart stays off until they turn it on again in Settings.
+///
+/// Debug builds skip this: the file belongs to the installed release, and the new login item would
+/// start the debug build.
 #[cfg(target_os = "macos")]
 pub fn migrate_autostart_launch_agent(app: &AppHandle) {
+    if cfg!(debug_assertions) {
+        return;
+    }
     let Some(home) = dirs::home_dir() else {
         return;
     };
@@ -734,6 +750,21 @@ mod tests {
         assert_eq!(at(10, 30), gray);
     }
 
+    // 调试版的两张托盘图标都能解码。macOS 那张和正式版一样大、只有黑色：系统按菜单栏的
+    // 明暗给 template 图上色，带了别的颜色就不是单色了
+    #[test]
+    fn debug_tray_icons_decode_and_the_macos_one_is_a_template() {
+        use tauri::image::Image;
+        let release = Image::from_bytes(include_bytes!("../icons/tray-icon-macos.png")).unwrap();
+        let dev = Image::from_bytes(include_bytes!("../icons/dev/tray-macos.png")).unwrap();
+        assert_eq!(
+            (dev.width(), dev.height()),
+            (release.width(), release.height())
+        );
+        assert!(dev.rgba().chunks(4).all(|pixel| pixel[..3] == [0, 0, 0]));
+        Image::from_bytes(include_bytes!("../icons/dev/tray.png")).unwrap();
+    }
+
     // 任务栏上的点占满整张图，角上是空的
     #[test]
     fn the_taskbar_dot_fills_its_image() {
@@ -792,6 +823,17 @@ mod tests {
     #[test]
     fn autostart_is_silent_when_setting_does_not_ask_for_window() {
         assert!(silent_autostart(true, false));
+    }
+
+    // 调试版（npm run tauri dev）的 bootstrap.json 和默认数据目录都在 Hindsight Dev 里。
+    // 和装好的正式版同时开时，不读写同一份数据库，在调试版里改数据目录也不会改到正式版
+    #[test]
+    #[cfg(debug_assertions)]
+    fn debug_builds_keep_their_files_apart_from_the_release() {
+        use super::{config_file, default_data_root};
+        let dev = std::path::Path::new("Hindsight Dev");
+        assert!(config_file().unwrap().ends_with(dev.join("bootstrap.json")));
+        assert!(default_data_root().ends_with(dev));
     }
 
     // 主库被更新版本升级过时对话框的文字：六种语言，有要装的版本就写出来，没有就请用户更新到
