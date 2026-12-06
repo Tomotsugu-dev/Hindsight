@@ -62,10 +62,8 @@ jobs:
         with:
           targets: ${{ matrix.platform == 'macos-15' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: "./src-tauri -> target"
-          key: ${{ matrix.platform }}
+      # No Rust cache: a tag can read only the caches saved under that tag and on main, and main
+      # never builds a release, so a cache saved here would never be read again.
 
       # macOS：把 Developer ID Application .p12 导入临时 keychain。
       # 用临时 keychain 而非 default 是为了 CI 隔离——run 结束随机 cleanup。
