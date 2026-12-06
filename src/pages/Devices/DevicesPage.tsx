@@ -37,6 +37,7 @@ import { Button } from "../../components/Button/Button";
 import { IconButton } from "../../components/Button/IconButton";
 import { TextInput } from "../../components/TextInput/TextInput";
 import { Toggle } from "../../components/FormControls/Toggle";
+import { PageTitle } from "../../components/PageTitle/PageTitle";
 import { SyncOptInDialog } from "./SyncOptInDialog";
 import { connectErrorKind, NUTSTORE_DAV_URL, serviceKind, webdavAccountLabel } from "./syncAccount";
 import styles from "./DevicesPage.module.css";
@@ -100,7 +101,7 @@ export default function DevicesPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <h1 className={styles.title}>{t("devices.title")}</h1>
+        <PageTitle className={styles.title}>{t("devices.title")}</PageTitle>
         <p className={styles.meta}>{t("devices.meta")}</p>
       </header>
 

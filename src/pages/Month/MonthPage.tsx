@@ -30,6 +30,7 @@ import {
 } from "../../components/AppDetailDrawer/AppDetailDrawer";
 import { ViewToggle } from "../../components/ViewToggle/ViewToggle";
 import { PieView } from "../../components/PieView/PieView";
+import { PageTitle } from "../../components/PageTitle/PageTitle";
 import {
   getBarLevel,
   getPieDepth,
@@ -249,7 +250,7 @@ export default function MonthPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <h1 className={styles.title}>{t("month.title")}</h1>
+        <PageTitle className={styles.title}>{t("month.title")}</PageTitle>
         <p className={styles.meta}>
           {t("month.meta", {
             month: fmtMonth(days, offset),

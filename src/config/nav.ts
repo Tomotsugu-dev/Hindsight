@@ -92,3 +92,17 @@ export const NAV_ITEMS: NavItem[] = [
     color: "#64748b",
   },
 ];
+
+/**
+ * Returns the sidebar item that is highlighted on this path, or undefined when none is.
+ *
+ * Uses the sidebar links' rule: an `end` item matches only its own path, and the others also
+ * match every path under them.
+ */
+export function navItemForPath(pathname: string): NavItem | undefined {
+  return NAV_ITEMS.find((item) =>
+    item.end
+      ? pathname === item.path
+      : pathname === item.path || pathname.startsWith(`${item.path}/`),
+  );
+}

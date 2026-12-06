@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { type TabDef } from "../TabNav/TabNav";
 import { FloatingTabNav } from "../TabNav/FloatingTabNav";
+import { PageTitle } from "../PageTitle/PageTitle";
 import styles from "./PageHeader.module.css";
 
 interface PageHeaderProps {
@@ -23,7 +24,7 @@ export function PageHeader({ title, tabs, groups, children, actions }: PageHeade
   return (
     <header className={styles.header} data-part="page-header">
       <div className={styles.text}>
-        <h1 className={styles.title}>{title}</h1>
+        <PageTitle className={styles.title}>{title}</PageTitle>
         {children}
       </div>
       {(hasTabs || actions) && (

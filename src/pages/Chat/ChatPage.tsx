@@ -17,6 +17,7 @@ import ConversationList from "./ConversationList";
 import { chatLocalModelName, chatUsesCloud } from "./chatRouting";
 import { ChatPrivacyDialog } from "./ChatPrivacyDialog";
 import BackfillBanner from "../../components/BackfillBanner/BackfillBanner";
+import { PageTitle } from "../../components/PageTitle/PageTitle";
 import {
   MemoryOffState,
   MemoryUpgradingCard,
@@ -155,7 +156,7 @@ export default function ChatPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <h1 className={styles.title}>{t("chat.title")}</h1>
+        <PageTitle className={styles.title}>{t("chat.title")}</PageTitle>
       </header>
 
       {/* Conversations are kept in the screen memory database: while it is upgrading or off,
