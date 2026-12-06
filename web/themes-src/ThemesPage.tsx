@@ -11,7 +11,7 @@ const LANGUAGE = pageLanguage(location.search, navigator.languages);
 // site.css 按 <html lang> 选字体，渲染前就设好
 document.documentElement.lang = LANGUAGE;
 
-const LOGO = "https://cdn.jsdelivr.net/gh/Tomotsugu-dev/Hindsight@main/src/assets/logo.png";
+const LOGO = "https://cdn.jsdelivr.net/gh/Tomotsugu-dev/Backglance@main/src/assets/logo.png";
 
 // 怎么上架主题。那一节开头再链到主题文件的格式
 const MAKE_A_THEME =
@@ -145,7 +145,7 @@ function TopLine() {
         </nav>
         <LanguageSwitch />
         <ModeToggle />
-        <a href="https://github.com/Tomotsugu-dev/Hindsight" className="topline-github" aria-label="GitHub">
+        <a href="https://github.com/Tomotsugu-dev/Backglance" className="topline-github" aria-label="GitHub">
           <GitHubIcon />
         </a>
       </div>
@@ -188,10 +188,10 @@ function Footer() {
         </div>
         <ul>
           <li>
-            <a href="https://github.com/Tomotsugu-dev/Hindsight/releases">{s.allReleases}</a>
+            <a href="https://github.com/Tomotsugu-dev/Backglance/releases">{s.allReleases}</a>
           </li>
           <li>
-            <a href="https://github.com/Tomotsugu-dev/Hindsight/tree/main/docs/release-notes">{s.changelog}</a>
+            <a href="https://github.com/Tomotsugu-dev/Backglance/tree/main/docs/release-notes">{s.changelog}</a>
           </li>
           <li>
             <a href={DOCS_PAGE[LANGUAGE]}>{s.docs}</a>
@@ -199,10 +199,10 @@ function Footer() {
         </ul>
         <ul>
           <li>
-            <a href="https://github.com/Tomotsugu-dev/Hindsight">{s.repository}</a>
+            <a href="https://github.com/Tomotsugu-dev/Backglance">{s.repository}</a>
           </li>
           <li>
-            <a href="https://github.com/Tomotsugu-dev/Hindsight/issues">{s.reportProblem}</a>
+            <a href="https://github.com/Tomotsugu-dev/Backglance/issues">{s.reportProblem}</a>
           </li>
           <li>
             <a href={`?lang=${LANGUAGE}`} aria-current="page">

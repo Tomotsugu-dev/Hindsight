@@ -61,7 +61,7 @@ const UI = {
   },
 };
 
-const GITHUB = "https://github.com/Tomotsugu-dev/Hindsight";
+const GITHUB = "https://github.com/Tomotsugu-dev/Backglance";
 
 const escapeHtml = (s) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
