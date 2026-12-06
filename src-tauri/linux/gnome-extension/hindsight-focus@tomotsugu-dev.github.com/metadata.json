@@ -3,5 +3,5 @@
   "name": "Backglance Focus",
   "description": "Tells Backglance which window has the focus, and captures that window, so it can record app usage on GNOME. Only Backglance can read it.",
   "shell-version": ["46", "47", "48", "49", "50", "51"],
-  "url": "https://github.com/Tomotsugu-dev/Hindsight"
+  "url": "https://github.com/Tomotsugu-dev/Backglance"
 }

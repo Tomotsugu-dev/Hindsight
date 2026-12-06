@@ -26,8 +26,8 @@ import logoUrl from "../../../assets/logo.png";
 import styles from "./AboutTab.module.css";
 
 const HOMEPAGE_URL = "https://hindsight.kyosweb.com/";
-const REPO_URL = "https://github.com/Tomotsugu-dev/Hindsight";
-const ISSUES_URL = "https://github.com/Tomotsugu-dev/Hindsight/issues";
+const REPO_URL = "https://github.com/Tomotsugu-dev/Backglance";
+const ISSUES_URL = "https://github.com/Tomotsugu-dev/Backglance/issues";
 
 const openExternal = (e: React.MouseEvent, url: string) => {
   e.preventDefault();
