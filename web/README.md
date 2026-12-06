@@ -46,7 +46,7 @@ npx wrangler dev --config web/wrangler.jsonc   # 按线上规则（_headers、40
   for v in docs/intro/*/shot_video/*.mp4; do ffmpeg -v error -y -i "$v" -frames:v 1 -q:v 4 "${v%.mp4}.jpg"; done
   ```
 - **首页功能卡片**：`web/assets/home/<名字>_<lang>.mp4` 和同名 `.webp`（第一帧，当封面）。960×720，30 fps，H.264，无音轨，单个不超过 400 KB。卡片只有约 340 CSS px 宽，所以画面里的字至少 31 px 高。深色版是 `<名字>_<lang>_dark.mp4` / `.webp`，和浅色版时长相同，换色时接着播；时光花园、主题两张只有一版。
-- **logo** 通过 [jsDelivr](https://www.jsdelivr.com/) 引用主分支文件 `https://cdn.jsdelivr.net/gh/Tomotsugu-dev/Hindsight@main/...`。
+- **logo** 通过 [jsDelivr](https://www.jsdelivr.com/) 引用主分支文件 `https://cdn.jsdelivr.net/gh/Tomotsugu-dev/Backglance@main/...`。
 - **下载按钮** 默认指向 `releases/latest`，JS 加载后改写为具体安装包直链，并显示文件大小。
 
 ## 部署
