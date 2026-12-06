@@ -8,8 +8,8 @@ The format of theme files: [Backglance themes](../README.md).
 sequenceDiagram
   participant A as Theme author
   participant R as Author's repo<br/>Releases
-  participant P as hindsight-plugins<br/>main
-  participant S as hindsight-plugins<br/>stats branch
+  participant P as backglance-plugins<br/>main
+  participant S as backglance-plugins<br/>stats branch
   participant W as Website /themes/
   A->>R: Releases,<br/>uploads the zip
   A->>P: Opens a PR that adds<br/>a record to themes.json
@@ -28,7 +28,7 @@ sequenceDiagram
 
 ## themes.json
 
-It is in the main branch of hindsight-plugins. Authors change it with a PR.
+It is in the main branch of backglance-plugins. Authors change it with a PR.
 
 ```json
 {

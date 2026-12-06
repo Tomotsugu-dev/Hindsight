@@ -8,8 +8,8 @@
 sequenceDiagram
   participant A as 主题作者
   participant R as 作者的仓库<br/>Release
-  participant P as hindsight-plugins<br/>main
-  participant S as hindsight-plugins<br/>stats 分支
+  participant P as backglance-plugins<br/>main
+  participant S as backglance-plugins<br/>stats 分支
   participant W as 官网 /themes/
   A->>R: 发版，上传 zip
   A->>P: 提 PR，在<br/>themes.json 加一条
@@ -23,7 +23,7 @@ sequenceDiagram
 
 ## themes.json
 
-放在 hindsight-plugins 的 main 分支，作者提 PR 修改。
+放在 backglance-plugins 的 main 分支，作者提 PR 修改。
 
 ```json
 {

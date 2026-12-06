@@ -1,4 +1,4 @@
-// demo 的插件市场：列出 hindsight-plugins 的 plugins.json 里的两个插件，能装、启用、停用、卸载。
+// demo 的插件市场：列出 backglance-plugins 的 plugins.json 里的两个插件，能装、启用、停用、卸载。
 // 装了什么只记在内存里，刷新页面就复原。插件本身在 demo 里跑不起来，所以装上后没有页面，
 // 侧栏里也不出现。
 import { emit } from "./tauri/event";

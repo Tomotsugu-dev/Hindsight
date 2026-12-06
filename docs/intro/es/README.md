@@ -102,7 +102,7 @@
 - **Búsqueda en el historial de pantalla** — Encuentra cualquier texto que haya aparecido en tu pantalla y accede a la captura y al momento correspondiente (las capturas de pantalla y el OCR están desactivados por defecto; actívalos según lo necesites)
 - **Vista conjunta de varios dispositivos** — Sincroniza opcionalmente los datos de actividad mediante Google Drive o WebDAV y combina datos de varios dispositivos para analizarlos
 - **Almacenamiento local y privacidad ante todo** — Tus datos permanecen en tu equipo por defecto
-- **Mercado de plugins** — Usuarios y desarrolladores pueden crear sus propias herramientas de plugins para aumentar la productividad. Más información en el [Mercado de plugins](https://github.com/Tomotsugu-dev/hindsight-plugins)
+- **Mercado de plugins** — Usuarios y desarrolladores pueden crear sus propias herramientas de plugins para aumentar la productividad. Más información en el [Mercado de plugins](https://github.com/Tomotsugu-dev/backglance-plugins)
 - **Temas personalizados** — Importa un archivo de tema desde Ajustes → Apariencia → Temas personalizados para personalizar los colores, el modo claro u oscuro y la distribución de la página.
 
 ## Inicio rápido

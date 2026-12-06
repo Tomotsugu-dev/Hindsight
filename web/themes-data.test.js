@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { serveThemeData, themeDataSource } from "./themes-data.js";
 
-const RAW = "https://raw.githubusercontent.com/Tomotsugu-dev/hindsight-plugins/stats/themes/";
+const RAW = "https://raw.githubusercontent.com/Tomotsugu-dev/backglance-plugins/stats/themes/";
 
 describe("themeDataSource", () => {
   it("the worker forwards only index.json and <id>.json", () => {

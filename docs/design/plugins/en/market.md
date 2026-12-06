@@ -88,7 +88,7 @@ The outer level is the format version. `plugins` has one record per plugin, and 
 
 ### Download counts
 
-hindsight-plugins counts the downloads of each plugin once a day and writes them to `downloads.json` in its `stats` branch. How it counts them is in [count_downloads.py](https://github.com/Tomotsugu-dev/hindsight-plugins/blob/main/scripts/count_downloads.py) in that repo.
+backglance-plugins counts the downloads of each plugin once a day and writes them to `downloads.json` in its `stats` branch. How it counts them is in [count_downloads.py](https://github.com/Tomotsugu-dev/backglance-plugins/blob/main/scripts/count_downloads.py) in that repo.
 
 ```json
 {

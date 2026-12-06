@@ -88,7 +88,7 @@ sequenceDiagram
 
 ### 下载次数
 
-hindsight-plugins 每天统计一次各插件的下载次数，写进 `stats` 分支的 `downloads.json`。怎么统计见那个仓库的 [count_downloads.py](https://github.com/Tomotsugu-dev/hindsight-plugins/blob/main/scripts/count_downloads.py)。
+backglance-plugins 每天统计一次各插件的下载次数，写进 `stats` 分支的 `downloads.json`。怎么统计见那个仓库的 [count_downloads.py](https://github.com/Tomotsugu-dev/backglance-plugins/blob/main/scripts/count_downloads.py)。
 
 ```json
 {

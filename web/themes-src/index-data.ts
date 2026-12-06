@@ -1,4 +1,4 @@
-// 读主题列表 /themes/data/index.json。文件由 hindsight-plugins 的机器人生成，字段见
+// 读主题列表 /themes/data/index.json。文件由 backglance-plugins 的机器人生成，字段见
 // docs/design/themes/zh/market.md。
 import type { ColorMode, PageLayout } from "@app/lib/theme";
 
