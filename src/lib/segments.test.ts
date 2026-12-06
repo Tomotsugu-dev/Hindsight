@@ -7,6 +7,7 @@ import {
   barMinutes,
   legendItems,
   partTitle,
+  placeParts,
   rankByLevel,
   segmentsBySuper,
 } from "./segments";
@@ -210,6 +211,45 @@ describe("partTitle", () => {
   // 分类刚删、列表还没刷新时找不到名字
   it("没有分类名时只显示时长", () => {
     expect(partTitle("", "5 分")).toBe("5 分");
+  });
+});
+
+// 图例上悬停一个分类时，日、周、月三个图都按它摆放每一段
+describe("placeParts", () => {
+  // 一根柱子：编程 10 分钟、浏览 20 分钟、社交 30 分钟，共 60 分钟
+  const parts = [
+    { id: "code", secs: 600 },
+    { id: "browse", secs: 1200 },
+    { id: "talk", secs: 1800 },
+  ];
+  const starts = (placed: ReturnType<typeof placeParts>) =>
+    Object.fromEntries(placed.map((p) => [p.id, Math.round(p.start * 10) / 10]));
+
+  it("悬停的分类排到起点，其他分类按原来的顺序接在后面", () => {
+    expect(starts(placeParts(parts, "talk"))).toEqual({ talk: 0, code: 50, browse: 66.7 });
+  });
+
+  it("没有悬停，或者这根柱子里没有悬停的分类时，位置不变", () => {
+    const unchanged = { code: 0, browse: 16.7, talk: 50 };
+    expect(starts(placeParts(parts, null))).toEqual(unchanged);
+    expect(starts(placeParts(parts, "game"))).toEqual(unchanged);
+  });
+
+  // 比例不变，悬停前后的柱子才能对着坐标轴读
+  it("悬停不改变每一段的长度", () => {
+    const sizes = (firstId: string | null) => placeParts(parts, firstId).map((p) => p.size);
+    expect(sizes("talk")).toEqual(sizes(null));
+  });
+
+  // 顺序不变，每一段在页面上还是原来那个元素，才能滑到新位置，而不是重画
+  it("返回的段和传入的顺序一样", () => {
+    expect(placeParts(parts, "talk").map((p) => p.id)).toEqual(["code", "browse", "talk"]);
+  });
+
+  it("标出摆在起点和末端的段", () => {
+    const placed = placeParts(parts, "browse");
+    expect(placed.filter((p) => p.first).map((p) => p.id)).toEqual(["browse"]);
+    expect(placed.filter((p) => p.last).map((p) => p.id)).toEqual(["talk"]);
   });
 });
 

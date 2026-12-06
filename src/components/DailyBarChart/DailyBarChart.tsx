@@ -3,7 +3,7 @@ import { useBarParts } from "../../hooks/useBarParts";
 import type { BarLevel } from "../../state/statsView";
 import { formatAxisTick, useDurationFormatter } from "../../utils/duration";
 import type { DaySummary } from "../../api/hindsight";
-import { barMinutes, barSecs } from "../../lib/segments";
+import { barMinutes, placeParts } from "../../lib/segments";
 import styles from "./DailyBarChart.module.css";
 
 interface DailyBarChartProps {
@@ -17,7 +17,8 @@ interface DailyBarChartProps {
   onIndexClick?: (index: number) => void;
   /** Colors the bars by category or by super category. */
   level?: BarLevel;
-  /** The legend entry under the mouse: its parts keep their color and the other parts fade. */
+  /** The legend entry under the mouse: its parts slide to the bottom of each bar and keep their
+   *  color, and the other parts fade. */
   highlightedId?: string | null;
 }
 
@@ -86,7 +87,6 @@ export function DailyBarChart({
           <div className={styles.bars}>
             {days.map((day, i) => {
               const total = totals[i];
-              const totalSecs = barSecs(day.segments);
               const heightPct = (total / yMax) * 100;
               const interactive = !!onIndexClick;
               const selected = selectedIndex === i;
@@ -110,15 +110,17 @@ export function DailyBarChart({
                     data-dimmed={dimmed || undefined}
                   >
                     {total > 0 &&
-                      toParts(day.segments).map((part) => (
+                      placeParts(toParts(day.segments), highlightedId).map((part) => (
                         <div
                           key={part.id}
                           className={styles.segment}
                           style={{
-                            height: `${(part.secs / totalSecs) * 100}%`,
+                            bottom: `${part.start}%`,
+                            height: `${part.size}%`,
                             background: part.color,
                           }}
                           title={part.title}
+                          data-last={part.last || undefined}
                           data-faded={
                             (highlightedId !== null && part.id !== highlightedId) || undefined
                           }

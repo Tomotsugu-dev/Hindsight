@@ -86,8 +86,8 @@
 }
 
 .bar {
+  position: relative;
   height: 100%;
-  display: flex;
   border-radius: var(--radius-pill);
   overflow: hidden;
   transition: filter 180ms var(--ease-out);
@@ -97,12 +97,15 @@
   filter: brightness(1.04) saturate(1.04);
 }
 
+/* Each part is placed from the left, so a part can slide to the left end when its legend entry
+   is under the mouse */
 .segment {
-  height: 100%;
-  flex-shrink: 0;
+  position: absolute;
+  top: 0;
+  bottom: 0;
 }
 
-.segment:not(:first-child) {
+.segment:not([data-first]) {
   box-shadow: inset 1px 0 0 var(--segment-seam);
 }
 
@@ -113,7 +116,9 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .segment {
-    transition: opacity 120ms ease;
+    transition:
+      left 240ms var(--ease-out),
+      opacity 240ms var(--ease-out);
   }
 }
 

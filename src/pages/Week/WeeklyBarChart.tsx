@@ -3,7 +3,7 @@ import { useCategories } from "../../state/categories";
 import { useBarParts } from "../../hooks/useBarParts";
 import type { BarLevel } from "../../state/statsView";
 import type { DaySummary } from "../../api/hindsight";
-import { barMinutes, barSecs } from "../../lib/segments";
+import { barMinutes, placeParts } from "../../lib/segments";
 import styles from "./WeeklyBarChart.module.css";
 
 interface WeeklyBarChartProps {
@@ -14,7 +14,8 @@ interface WeeklyBarChartProps {
   onIndexClick?: (index: number) => void;
   /** Colors the bars by category or by super category. */
   level?: BarLevel;
-  /** The legend entry under the mouse: its parts keep their color and the other parts fade. */
+  /** The legend entry under the mouse: its parts slide to the left end of each bar and keep their
+   *  color, the other parts fade, and each row shows that entry's time. */
   highlightedId?: string | null;
 }
 
@@ -67,8 +68,13 @@ export function WeeklyBarChart({
     <div className={styles.chart} data-part="chart">
       {days.map((day, i) => {
         const total = totals[i];
-        const totalSecs = barSecs(day.segments);
+        const parts = placeParts(toParts(sortSegments(day.segments)), highlightedId);
         const widthPct = maxTotal > 0 ? (total / maxTotal) * 100 : 0;
+        // With a legend entry under the mouse, the row shows that category's time for the day
+        const shown =
+          highlightedId === null
+            ? total
+            : Math.round((parts.find((p) => p.id === highlightedId)?.secs ?? 0) / 60);
         const isToday = day.date.toDateString() === today.toDateString();
         const selected = selectedIndex === i;
         const dimmed = selectedIndex !== null && selectedIndex !== i;
@@ -92,15 +98,17 @@ export function WeeklyBarChart({
             <div className={styles.track}>
               {total > 0 && (
                 <div className={styles.bar} style={{ width: `${widthPct}%` }}>
-                  {toParts(sortSegments(day.segments)).map((part) => (
+                  {parts.map((part) => (
                     <div
                       key={part.id}
                       className={styles.segment}
                       style={{
-                        width: `${(part.secs / totalSecs) * 100}%`,
+                        left: `${part.start}%`,
+                        width: `${part.size}%`,
                         background: part.color,
                       }}
                       title={part.title}
+                      data-first={part.first || undefined}
                       data-faded={
                         (highlightedId !== null && part.id !== highlightedId) || undefined
                       }
@@ -110,8 +118,8 @@ export function WeeklyBarChart({
               )}
             </div>
 
-            <div className={`${styles.total} ${total === 0 ? styles.totalEmpty : ""}`}>
-              {fmtTotal(total)}
+            <div className={`${styles.total} ${shown === 0 ? styles.totalEmpty : ""}`}>
+              {fmtTotal(shown)}
             </div>
           </button>
         );
