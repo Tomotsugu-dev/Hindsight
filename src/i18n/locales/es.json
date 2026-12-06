@@ -1795,7 +1795,7 @@
         "continueAnyway": "Generar de todos modos",
         "fillAndGenerate": "Completar informes diarios y generar",
         "fillHint": "También puedes generar primero los {{count}} informe(s) diario(s) que faltan antes de hoy y después el informe semanal. El modelo se ejecuta una vez por día, así que con muchos días puede tardar.",
-        "fillNoModelTooltip": "Los informes diarios usan el modelo diario. Elige uno primero en el menú de modelos de la pestaña Diario.",
+        "fillNoModelTooltip": "No hay ningún modelo seleccionado para los informes diarios. Elige uno primero en el menú de modelos de la pestaña Diario.",
         "partialMissing": {
           "title": "Algunos días no tienen informe diario",
           "message": "Faltan {{count}} día(s) de informe diario ({{dates}}). Esos días usarán estadísticas de apps. ¿Continuar?"

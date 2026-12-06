@@ -29,6 +29,8 @@ on:
       - docs/features/**
       - scripts/web/**
       - scripts/docs/**
+      - scripts/shots/web-demo.mjs
+      - scripts/tests/layout.test.mjs
       - package.json
       - package-lock.json
       - .github/workflows/web.yml
@@ -40,6 +42,8 @@ on:
       - docs/features/**
       - scripts/web/**
       - scripts/docs/**
+      - scripts/shots/web-demo.mjs
+      - scripts/tests/layout.test.mjs
       - package.json
       - package-lock.json
       - .github/workflows/web.yml
@@ -89,3 +93,37 @@ jobs:
           # The alias becomes part of a hostname: lowercase letters, digits and dashes only.
           alias=$(echo "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//' | cut -c1-40 | sed -E 's/-+$//')
           npx --yes wrangler@4.152.0 versions upload --config web/wrangler.jsonc --preview-alias "$alias"
+
+  # Opens every page of the demo, and the dialogs listed in the test, in a headless browser, and
+  # reports anything that sticks out of its box. Text is as wide as the fonts make it, and each
+  # system has other fonts, so it runs on all three. It runs beside the deploy, so it does not hold
+  # the site back.
+  layout:
+    name: Check the layout (${{ matrix.os }})
+    # Not on a push to main: a pull request must be up to date with main before it merges, so its
+    # run already checked the same code.
+    if: github.event_name != 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install deps
+        run: npm ci
+
+      # It only reports for now: it found problems that are not fixed yet.
+      - name: Check the layout
+        continue-on-error: true
+        timeout-minutes: 5
+        run: npm run test:layout-browser

@@ -1795,7 +1795,7 @@
         "continueAnyway": "Gerar mesmo assim",
         "fillAndGenerate": "Completar resumos diários e gerar",
         "fillHint": "Você também pode gerar primeiro os {{count}} resumo(s) diário(s) que faltam antes de hoje e depois o relatório semanal. O modelo roda uma vez para cada dia, então muitos dias podem demorar.",
-        "fillNoModelTooltip": "Os resumos diários usam o modelo diário. Escolha um primeiro no menu de modelos da aba Diário.",
+        "fillNoModelTooltip": "Nenhum modelo selecionado para os resumos diários. Escolha um primeiro no menu de modelos da aba Diário.",
         "partialMissing": {
           "title": "Alguns dias não têm relatório diário",
           "message": "{{count}} dia(s) sem resumo diário ({{dates}}). Esses dias usarão estatísticas de apps. Continuar?"

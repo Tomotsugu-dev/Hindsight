@@ -6,6 +6,7 @@ import i18n, {
   LOCALE_STORAGE_KEY,
   mapToSupported,
 } from "./i18n-demo";
+import { textWidth } from "./widest-locale";
 
 describe("demo i18n 按需加载", () => {
   const storage = new Map<string, string>();
@@ -67,5 +68,23 @@ describe("demo i18n 按需加载", () => {
     await ensureInitialLocale();
     expect(i18n.language).toBe("zh-TW");
     expect(i18n.hasResourceBundle("zh-TW", "translation")).toBe(true);
+  });
+
+  it("?lang=widest 用六种语言里最宽的文字，以英文的名义显示", async () => {
+    vi.stubGlobal("location", { search: "?lang=widest" });
+    storage.set(LOCALE_STORAGE_KEY, "zh-CN");
+
+    await ensureInitialLocale();
+
+    expect(i18n.language).toBe("en");
+    const key = "aiSummary.weekly.confirm.fillAndGenerate";
+    const all = await Promise.all(
+      ["zh-CN", "zh-TW", "en", "ja", "pt-BR", "es"].map(async (lng) => {
+        const mod = await import(`../../src/i18n/locales/${lng}.json`);
+        return key.split(".").reduce((o, k) => o[k], mod.default) as unknown as string;
+      }),
+    );
+    const widest = all.reduce((a, b) => (textWidth(b) > textWidth(a) ? b : a));
+    expect(i18n.t(key)).toBe(widest);
   });
 });
