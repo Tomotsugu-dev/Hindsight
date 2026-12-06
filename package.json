@@ -34,6 +34,7 @@
     "build:web": "npm run build:demo && npm run build:themes && npm run build:docs && node scripts/web/build.mjs",
     "shots:features": "node scripts/shots/features.mjs",
     "shots:readme": "node scripts/shots/readme/shoot.mjs",
+    "shots:banners": "node scripts/shots/banners.mjs",
     "tauri": "tauri",
     "release": "node scripts/release.mjs",
     "tauri:build:mac": "set -a; . ./.env.local; set +a; tauri build"
