@@ -69,6 +69,7 @@
 }
 
 .syncCard {
+  composes: states from "../../styles/cardStates.module.css";
   display: flex;
   flex-direction: column;
   gap: calc(16px * var(--density));
@@ -660,6 +661,7 @@
 }
 
 .deviceRow {
+  composes: states from "../../styles/cardStates.module.css";
   position: relative;
   display: flex;
   align-items: center;

@@ -29,6 +29,7 @@
 }
 
 .card {
+  composes: states from "../../styles/cardStates.module.css";
   background: var(--surface-card-elevated);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
@@ -62,11 +63,13 @@
   gap: calc(10px * var(--density));
 }
 
-/* A long title wraps instead of the time */
+/* The card's main number, as large as the numbers on the insight tiles. A long title wraps
+   instead of it */
 .cardTotal {
-  font-size: calc(var(--font-size-body-sm) * var(--font-scale));
-  font-weight: var(--font-weight-600);
+  font-size: calc(var(--font-size-headline) * var(--font-scale));
+  font-weight: var(--font-weight-headline);
   color: var(--text-strong);
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

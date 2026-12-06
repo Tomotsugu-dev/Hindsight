@@ -117,6 +117,9 @@
   --border-strong: rgba(0, 0, 0, 0.12);
   /* Dashed edge of an empty slot or an "add" button */
   --border-dashed: rgba(0, 0, 0, 0.18);
+  /* A card's border while the pointer is in it, and while the keyboard focus is in it */
+  --card-border-hover: color-mix(in oklab, var(--text-strong) 28%, transparent);
+  --card-border-focus: color-mix(in oklab, var(--color-accent) 60%, transparent);
 
   /* Gray fills: tracks, inputs, quiet buttons and their hover. Three steps like the borders:
      faint black here, faint white in dark mode. */
