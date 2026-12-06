@@ -15,17 +15,17 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Tomotsugu-dev/Hindsight/releases">
-    <img alt="GitHub Release" src="https://img.shields.io/github/v/release/Tomotsugu-dev/Hindsight?color=blue&logo=github">
+  <a href="https://github.com/Tomotsugu-dev/Backglance/releases">
+    <img alt="GitHub Release" src="https://img.shields.io/github/v/release/Tomotsugu-dev/Backglance?color=blue&logo=github">
   </a>
-  <a href="https://github.com/Tomotsugu-dev/Hindsight/releases">
-    <img alt="GitHub Downloads" src="https://img.shields.io/github/downloads/Tomotsugu-dev/Hindsight/total?style=flat&logo=github&color=brightgreen">
+  <a href="https://github.com/Tomotsugu-dev/Backglance/releases">
+    <img alt="GitHub Downloads" src="https://img.shields.io/github/downloads/Tomotsugu-dev/Backglance/total?style=flat&logo=github&color=brightgreen">
   </a>
-  <a href="https://github.com/Tomotsugu-dev/Hindsight/stargazers">
-    <img alt="GitHub Stars" src="https://img.shields.io/github/stars/Tomotsugu-dev/Hindsight?style=flat&logo=github&color=yellow">
+  <a href="https://github.com/Tomotsugu-dev/Backglance/stargazers">
+    <img alt="GitHub Stars" src="https://img.shields.io/github/stars/Tomotsugu-dev/Backglance?style=flat&logo=github&color=yellow">
   </a>
-  <a href="https://github.com/Tomotsugu-dev/Hindsight/actions/workflows/ci.yml">
-    <img alt="CI" src="https://github.com/Tomotsugu-dev/Hindsight/actions/workflows/ci.yml/badge.svg">
+  <a href="https://github.com/Tomotsugu-dev/Backglance/actions/workflows/ci.yml">
+    <img alt="CI" src="https://github.com/Tomotsugu-dev/Backglance/actions/workflows/ci.yml/badge.svg">
   </a>
   <a href="LICENSE">
     <img alt="License" src="https://img.shields.io/badge/license-GPL--3.0-green">
@@ -38,7 +38,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Tomotsugu-dev/Hindsight/releases"><b>Download latest</b></a> ·
+  <a href="https://github.com/Tomotsugu-dev/Backglance/releases"><b>Download latest</b></a> ·
   <a href="#interface-preview">Interface Preview</a> ·
   <a href="#key-features">Key Features</a> ·
   <a href="#quick-start">Quick Start</a>
@@ -108,7 +108,7 @@
 
 ## Quick Start
 
-Download the installer for your platform from [Releases](https://github.com/Tomotsugu-dev/Hindsight/releases) and install it.
+Download the installer for your platform from [Releases](https://github.com/Tomotsugu-dev/Backglance/releases) and install it.
 
 ### Windows
 
@@ -129,12 +129,12 @@ Download `Backglance_x.y.z_amd64.deb` (Ubuntu 22.04 or later, Debian 12 or later
 Build the package from source and install it with `makepkg`. It is built on your machine, which takes a few minutes:
 
 ```bash
-git clone --depth 1 https://github.com/Tomotsugu-dev/Hindsight.git
-cd Hindsight/packaging/arch
+git clone --depth 1 https://github.com/Tomotsugu-dev/Backglance.git
+cd Backglance/packaging/arch
 makepkg -si
 ```
 
-When a new version comes out, run `git pull` in the `Hindsight` folder, then run `makepkg -si` again in `packaging/arch`.
+When a new version comes out, run `git pull` in the `Backglance` folder, then run `makepkg -si` again in `packaging/arch`.
 
 ## Acknowledgements
 
