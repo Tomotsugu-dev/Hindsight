@@ -62,7 +62,7 @@
   "plugins": {
     "updater": {
       "endpoints": [
-        "https://github.com/Tomotsugu-dev/Hindsight/releases/latest/download/latest.json"
+        "https://github.com/Tomotsugu-dev/Backglance/releases/latest/download/latest.json"
       ],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDI2RTc4NERGREUwNzM0OUUKUldTZU5BZmUzNFRuSmsyRDZBN1l4UWRpOVNldzRyd1BSNllMUjA5WlRZL2xFVjI1RDFrb0UyUUMK"
     }
