@@ -15,7 +15,7 @@ interface WeeklyBarChartProps {
   /** Colors the bars by category or by super category. */
   level?: BarLevel;
   /** The legend entry under the mouse: its parts slide to the left end of each bar and keep their
-   *  color, and the other parts fade. */
+   *  color, the other parts fade, and each row shows that entry's time. */
   highlightedId?: string | null;
 }
 
@@ -70,6 +70,11 @@ export function WeeklyBarChart({
         const total = totals[i];
         const parts = placeParts(toParts(sortSegments(day.segments)), highlightedId);
         const widthPct = maxTotal > 0 ? (total / maxTotal) * 100 : 0;
+        // With a legend entry under the mouse, the row shows that category's time for the day
+        const shown =
+          highlightedId === null
+            ? total
+            : Math.round((parts.find((p) => p.id === highlightedId)?.secs ?? 0) / 60);
         const isToday = day.date.toDateString() === today.toDateString();
         const selected = selectedIndex === i;
         const dimmed = selectedIndex !== null && selectedIndex !== i;
@@ -113,8 +118,8 @@ export function WeeklyBarChart({
               )}
             </div>
 
-            <div className={`${styles.total} ${total === 0 ? styles.totalEmpty : ""}`}>
-              {fmtTotal(total)}
+            <div className={`${styles.total} ${shown === 0 ? styles.totalEmpty : ""}`}>
+              {fmtTotal(shown)}
             </div>
           </button>
         );

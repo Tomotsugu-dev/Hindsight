@@ -71,6 +71,11 @@ function lefts(html: string) {
   );
 }
 
+/** 每行右边显示的时长。类名带哈希，比如 `_total_69836e`。 */
+function totals(html: string) {
+  return [...html.matchAll(/<div class="[^"]*total[^"]*">([^<]*)<\/div>/g)].map((m) => m[1]);
+}
+
 /** 没开「减少动态效果」时才生效的那段样式。 */
 function motionBlock(css: string): string {
   const start = css.indexOf("@media (prefers-reduced-motion: no-preference)");
@@ -101,6 +106,18 @@ describe("WeeklyBarChart", () => {
   // 每天的这一类都从左端开始，长短才能直接比
   it("图例高亮一个分类：这个分类的段从最左边开始，其他段接在后面", () => {
     expect(lefts(render("talk"))).toEqual({ "社交 · 10 分": 0, "编程 · 1 小时 12 分": 12.2 });
+  });
+
+  it("没有高亮时，每行右边显示当天的总时长", () => {
+    expect(totals(render(null))).toEqual(["1 小时 22 分"]);
+  });
+
+  it("图例高亮一个分类：每行右边显示这个分类当天的时长", () => {
+    expect(totals(render("talk"))).toEqual(["10 分"]);
+  });
+
+  it("图例高亮的分类这天没用过：右边显示「—」", () => {
+    expect(totals(render("game"))).toEqual(["—"]);
   });
 
   it("段滑到新位置有过渡，开了「减少动态效果」就直接跳过去", () => {
