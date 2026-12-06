@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { demoOptions, withDemoPage, withDemoSession } from "../shots/web-demo.mjs";
+import { demoOptions, settle, withDemoPage, withDemoSession } from "../shots/web-demo.mjs";
 
 const LANGS = ["en", "zh-CN", "zh-TW", "ja", "pt-BR", "es"];
 const THEMES = ["default", "minimal", "flat", "dark"];
@@ -50,32 +50,6 @@ function cutTexts(menu) {
   // scrollWidth and clientWidth are whole pixels
   if (menu.scrollWidth > menu.clientWidth + 1) cut.push("(the menu scrolls sideways)");
   return cut;
-}
-
-/** Waits until <main> has not changed for 300 ms, at most 5 s. Pages load their data after they open. */
-async function settle(page) {
-  await page.locator("main").evaluate(
-    (main) =>
-      new Promise((resolve) => {
-        const done = () => {
-          observer.disconnect();
-          clearTimeout(limit);
-          resolve();
-        };
-        let quiet = setTimeout(done, 300);
-        const limit = setTimeout(done, 5000);
-        const observer = new MutationObserver(() => {
-          clearTimeout(quiet);
-          quiet = setTimeout(done, 300);
-        });
-        observer.observe(main, {
-          subtree: true,
-          childList: true,
-          attributes: true,
-          characterData: true,
-        });
-      }),
-  );
 }
 
 /** Opens each dropdown in <main> in turn and returns the cut-off texts in its menu. */

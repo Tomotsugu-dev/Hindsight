@@ -24,6 +24,7 @@
     "test:weekly-duration-browser": "node --test scripts/tests/weekly-duration.test.mjs",
     "test:pie-center-browser": "node --test scripts/tests/pie-center-text.test.mjs",
     "test:dropdown-text-browser": "node --test scripts/tests/dropdown-text.test.mjs",
+    "test:layout-browser": "node --test scripts/tests/layout.test.mjs",
     "test:watch": "vitest",
     "preview": "vite preview",
     "build:demo": "vite build --config web/vite.config.ts",

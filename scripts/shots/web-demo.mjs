@@ -16,6 +16,8 @@ export const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 const configFile = path.join(repo, "web/vite.config.ts");
 export const scopes = { day: "today", week: "week", month: "month", history: "history" };
 const languages = new Set(["zh-CN", "zh-TW", "en", "ja", "pt-BR", "es"]);
+/** 「最宽语言」：每条文字取六种语言里最宽的，见 web/demo-src/widest-locale.ts。页面上按英文处理 */
+export const WIDEST = "widest";
 
 // 「对话」截图问的问题。每种语言的问题要和 web/demo-src/api-mock.ts 里的
 // DEMO_PROJECT_ANSWERS 一致，demo 才会给出像样的回答。
@@ -51,7 +53,7 @@ export function tokyoToday() {
  * date 是演示数据的「今天」，不给就用东京当天；截图时页面时钟固定在这天中午。
  */
 export async function demoOptions({ lang, theme, date }) {
-  if (!languages.has(lang)) throw new Error("不支持的界面语言。");
+  if (!languages.has(lang) && lang !== WIDEST) throw new Error("不支持的界面语言。");
   if (!["minimal", "default", "flat", "dark"].includes(theme)) {
     throw new Error("--theme 只支持 minimal、default、flat、dark。");
   }
@@ -88,6 +90,32 @@ async function launchBrowser() {
       );
     }
   }
+}
+
+/** 等 <main> 300 ms 内没有变化，最多等 5 s。页面打开以后才去拿数据。 */
+export async function settle(page) {
+  await page.locator("main").evaluate(
+    (main) =>
+      new Promise((resolve) => {
+        const done = () => {
+          observer.disconnect();
+          clearTimeout(limit);
+          resolve();
+        };
+        let quiet = setTimeout(done, 300);
+        const limit = setTimeout(done, 5000);
+        const observer = new MutationObserver(() => {
+          clearTimeout(quiet);
+          quiet = setTimeout(done, 300);
+        });
+        observer.observe(main, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          characterData: true,
+        });
+      }),
+  );
 }
 
 /** 关掉动画和输入光标，免得截图落在动画中间。页面重新载入后要再加一次。 */
@@ -398,13 +426,15 @@ export async function withDemoSession(fn) {
  * fn 拿到的对象交给 shoot 截图。
  */
 export async function withDemoPage(session, opts, fn) {
+  // 最宽语言里的文字各来自不同语言，labels 给英文的，只是为了别的脚本能照常拿到它
+  const labelLang = opts.lang === WIDEST ? "en" : opts.lang;
   const labels = JSON.parse(
-    await readFile(path.join(repo, `src/i18n/locales/${opts.lang}.json`), "utf8"),
+    await readFile(path.join(repo, `src/i18n/locales/${labelLang}.json`), "utf8"),
   );
   const context = await session.browser.newContext({
     viewport: { width: opts.width, height: opts.height },
     deviceScaleFactor: 2,
-    locale: opts.lang,
+    locale: labelLang,
     timezoneId: "Asia/Tokyo",
     colorScheme: opts.theme === "dark" ? "dark" : "light",
     reducedMotion: "reduce",

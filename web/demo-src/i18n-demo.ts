@@ -3,6 +3,7 @@
 // 把 6 份语言 JSON 改为按需动态 import，首屏只下载当前这 1 份语言包。
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import { widestLocale, type Messages } from "./widest-locale";
 
 export const LOCALE_STORAGE_KEY = "hindsight.locale";
 export const FALLBACK_LOCALE = "en";
@@ -105,8 +106,25 @@ export async function changeLocale(lng: string): Promise<void> {
   await i18n.changeLanguage(target);
 }
 
+/** `?lang=widest`：界面检查用的「最宽语言」，见 [`./widest-locale.ts`] */
+export const WIDEST_LOCALE = "widest";
+
+/** 加载六种语言，合成「最宽语言」，用英文的名义注册：复数按英文的规则选 */
+async function loadWidestLocale(): Promise<void> {
+  const all = await Promise.all(Object.values(LOCALE_LOADERS).map((load) => load()));
+  i18n.addResourceBundle(
+    FALLBACK_LOCALE,
+    "translation",
+    widestLocale(all.map((mod) => mod.default as Messages)),
+    true,
+    true,
+  );
+  await i18n.changeLanguage(FALLBACK_LOCALE);
+}
+
 /** 渲染前加载当前页面所需的那 1 份语言包 */
 export async function ensureInitialLocale(): Promise<void> {
+  if (readQueryLocale() === WIDEST_LOCALE) return loadWidestLocale();
   const target = resolveInitialLocale();
   try {
     await loadLocale(target);
