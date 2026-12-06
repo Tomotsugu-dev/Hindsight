@@ -16,19 +16,23 @@
     box-shadow 200ms ease-out;
 }
 
-/* —— 悬浮提示（右侧） —— */
+/* —— 悬浮提示（上方居中，能换行） ——
+   结束时间那个框离窗口右边近，右边放不下长一点的语言 */
 .tooltip {
   position: absolute;
-  left: calc(100% + 8px * var(--density));
-  top: 50%;
-  transform: translateY(-50%) translateX(-4px);
+  left: 50%;
+  bottom: calc(100% + 8px * var(--density));
+  transform: translateX(-50%) translateY(4px);
+  width: max-content;
+  max-width: 280px;
   padding: calc(5px * var(--density)) calc(10px * var(--density));
   background: var(--surface-tooltip);
   color: var(--text-on-tooltip);
   font-size: calc(var(--font-size-caption) * var(--font-scale));
   font-weight: var(--font-weight-500);
   letter-spacing: 0.005em;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
   border-radius: var(--radius-sm);
   box-shadow: 0 4px 14px rgba(var(--shadow-rgb), calc(0.18 * var(--shadow-strength)));
   opacity: 0;
@@ -40,21 +44,21 @@
     transform 160ms ease-out;
 }
 
-/* 左指小三角箭头（指向字段） */
+/* 朝下的小三角箭头（指向字段） */
 .tooltip::after {
   content: "";
   position: absolute;
-  right: 100%;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
   border: 4px solid transparent;
-  border-right-color: var(--surface-tooltip);
+  border-top-color: var(--surface-tooltip);
 }
 
 /* hover 500ms 才浮现 — 防误触 */
 .wrap:hover .tooltip {
   opacity: 1;
-  transform: translateY(-50%) translateX(0);
+  transform: translateX(-50%) translateY(0);
   transition-delay: 500ms;
 }
 
