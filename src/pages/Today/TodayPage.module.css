@@ -49,9 +49,10 @@
 }
 
 .cardTitle {
-  font-size: calc(var(--font-size-body) * var(--font-scale));
-  font-weight: var(--font-weight-600);
+  font-size: calc(var(--font-size-title) * var(--font-scale));
+  font-weight: var(--font-weight-title);
   color: var(--text-strong);
+  letter-spacing: -0.005em;
   margin: 0;
 }
 
@@ -62,11 +63,13 @@
   gap: calc(10px * var(--density));
 }
 
+/* A long title wraps instead of the time */
 .cardTotal {
   font-size: calc(var(--font-size-body-sm) * var(--font-scale));
   font-weight: var(--font-weight-600);
   color: var(--text-strong);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* 选中态显示在排行卡标题旁的纯文字时段标签，如 "14:00–14:59"。
@@ -77,6 +80,7 @@
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
+  white-space: nowrap;
 }
 
 /* 排行两栏 */

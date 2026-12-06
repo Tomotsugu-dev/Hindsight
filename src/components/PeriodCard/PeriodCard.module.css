@@ -45,11 +45,11 @@
 }
 
 .cardTitle {
-  font-size: calc(var(--font-size-body-lg) * var(--font-scale));
-  font-weight: var(--font-weight-semibold);
+  font-size: calc(var(--font-size-title) * var(--font-scale));
+  font-weight: var(--font-weight-title);
   color: var(--text-strong);
   margin: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
 }
 
 /* 卡片头右侧：picker + 日期导航 并排；整组还放不下时日期导航再换一行，同样靠右 */
