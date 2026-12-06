@@ -1,0 +1,14 @@
+/* The border of a card on a page. It gets clearer while the pointer or the keyboard focus is in
+   the card, so it is easy to see which card you are in. Cards take it with composes */
+.states {
+  transition: border-color 150ms var(--ease-out);
+}
+
+.states:hover {
+  border-color: var(--card-border-hover);
+}
+
+/* Only the keyboard focus: a click also focuses a button, and the border would stay on after it */
+.states:has(:focus-visible) {
+  border-color: var(--card-border-focus);
+}

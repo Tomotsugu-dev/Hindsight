@@ -170,6 +170,7 @@
 
 /* —— 卡片 —— */
 .card {
+  composes: states from "../../styles/cardStates.module.css";
   min-width: 0;
   background: var(--surface-card-elevated);
   border: 1px solid var(--border-default);

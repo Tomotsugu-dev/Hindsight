@@ -30,6 +30,7 @@
 
 /* 排行卡片（图表卡用 PeriodCard，排行卡仍走本地 .card 样式） */
 .card {
+  composes: states from "../../styles/cardStates.module.css";
   background: var(--surface-card-elevated);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);

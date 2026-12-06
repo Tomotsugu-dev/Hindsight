@@ -1,5 +1,6 @@
 /* —— 卡片（与设置页 Section.card 同款） —— */
 .card {
+  composes: states from "../../styles/cardStates.module.css";
   background: var(--surface-card-elevated);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);

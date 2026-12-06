@@ -144,6 +144,7 @@
 }
 
 .card {
+  composes: states from "../../styles/cardStates.module.css";
   display: flex;
   flex-direction: column;
   background: var(--surface-card-elevated);
