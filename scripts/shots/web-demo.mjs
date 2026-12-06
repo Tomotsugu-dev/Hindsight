@@ -77,7 +77,7 @@ export async function demoOptions({ lang, theme, date }) {
   return { lang, theme, fixedTime, width, height };
 }
 
-async function launchBrowser() {
+export async function launchBrowser() {
   try {
     return await chromium.launch({ channel: "chrome", headless: true });
   } catch (chromeError) {

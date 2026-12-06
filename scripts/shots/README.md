@@ -3,7 +3,9 @@
 两个脚本都使用网页 demo 自带的数据和真实页面组件截图，构建 demo、打开页面、截图这些步骤共用 `web-demo.mjs`：
 
 - `features.mjs`：给 `docs/features/zh` 下的功能文档截图。
-- `readme/shoot.mjs`：给 README 截介绍图，见最后一节。
+- `readme/shoot.mjs`：给 README 截介绍图，见「README 介绍图」一节。
+
+另有 `banners.mjs` 画 README 顶部的横幅和仓库的 social preview，不用网页 demo，见最后一节。
 
 窗口尺寸来自 `src-tauri/tauri.macos.conf.json`，带 macOS 红绿灯；以 2 倍像素保存，默认输出 1920 × 1440 的整窗口图片。
 
@@ -73,3 +75,21 @@ npm run shots:readme -- --only daily,cloud_sync
 语言对应的目录：`zh-CN` → `zh`，`zh-TW` → `zh-TW`，`en` → `en`，`ja` → `ja`，`pt-BR` → `pt`，`es` → `es`。
 
 默认日期取周日，是因为演示数据里今天以后没有记录，周统计要这天才七天都满；月统计在月初只会有前几天的柱子。
+
+## 横幅和 social preview
+
+```sh
+npm run shots:banners
+```
+
+用 `src/assets/logo.svg` 画三张图，保存到 `docs/intro`：
+
+- `readme-banner.png`、`readme-banner-dark.png`：README 顶部的横幅，2560 × 640，透明背景。README 按读者的浅色、深色模式选一张。
+- `social-preview.png`：1200 × 630。生成后要到 GitHub 仓库的 Settings → Social preview 重新上传，网页上才会换。
+
+这三张图没有别的源文件。要改名字、标语或右边的柱状图，改 `banners.mjs` 里的文字和数据再运行。文字用应用的字体，在 macOS 上是 SF Pro，所以在 macOS 上运行。
+
+| 参数 | 用途 | 默认值 |
+| --- | --- | --- |
+| `--out` | 输出目录 | `docs/intro` |
+| `--name` | 图上的名字 | `Backglance` |
