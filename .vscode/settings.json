@@ -8,7 +8,6 @@
     "**/.vite": true,
     "src-tauri/target": true,
     "src-tauri/gen": true,
-    "src-tauri/icons": true,
     "src-tauri/Cargo.lock": true,
     "src-tauri/build.rs": true,
     "src-tauri/.gitignore": true,
