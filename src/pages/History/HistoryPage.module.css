@@ -198,11 +198,11 @@
   margin: 0;
 }
 
-/* The card's main number, as large as the numbers on the insight tiles. A long title wraps
-   instead of it */
+/* The card's total, as large as its title and no larger: the title names the card, and the total
+   only sums up the list. A long title wraps instead of it */
 .cardTotal {
-  font-size: calc(var(--font-size-headline) * var(--font-scale));
-  font-weight: var(--font-weight-headline);
+  font-size: calc(var(--font-size-title) * var(--font-scale));
+  font-weight: var(--font-weight-title);
   color: var(--text-strong);
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
