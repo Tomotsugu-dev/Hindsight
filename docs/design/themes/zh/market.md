@@ -31,17 +31,17 @@ sequenceDiagram
   "themes": [
     {
       "id": "harbor",
-      "repo": "someone/hindsight-harbor",
+      "repo": "someone/backglance-harbor",
       "homepage": "https://someone.github.io/harbor/",
       "versions": [
         {
           "version": "1.1.0",
-          "url": "https://github.com/someone/hindsight-harbor/releases/download/1.1.0/harbor-1.1.0.zip",
+          "url": "https://github.com/someone/backglance-harbor/releases/download/1.1.0/harbor-1.1.0.zip",
           "sha256": "…"
         },
         {
           "version": "1.0.0",
-          "url": "https://github.com/someone/hindsight-harbor/releases/download/1.0.0/harbor-1.0.0.zip",
+          "url": "https://github.com/someone/backglance-harbor/releases/download/1.0.0/harbor-1.0.0.zip",
           "sha256": "…"
         }
       ]
@@ -95,9 +95,9 @@ harbor-1.0.0.zip
       "layout": "card",
       "mode": "light",
       "tokens": { "--color-accent": "#3b6e8f" },
-      "repo": "someone/hindsight-harbor",
+      "repo": "someone/backglance-harbor",
       "homepage": "https://someone.github.io/harbor/",
-      "release_url": "https://github.com/someone/hindsight-harbor/releases/tag/1.1.0",
+      "release_url": "https://github.com/someone/backglance-harbor/releases/tag/1.1.0",
       "sha256": "…",
       "downloads": 7
     }
