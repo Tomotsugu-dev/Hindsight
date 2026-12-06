@@ -654,18 +654,23 @@ fn handle_tray_icon_event(tray: &tauri::tray::TrayIcon, event: tauri::tray::Tray
     }
 }
 
-/// autostart 从 LaunchAgent 迁到 AppleScript 登录项（v0.7.8）的一次性清理。
+/// Moves autostart from the LaunchAgent that versions before 0.7.8 used to a login item.
 ///
-/// 老版本用 LaunchAgent 模式：开自启会写 `~/Library/LaunchAgents/hindsight.plist`
-/// （文件名 = 插件默认 app_name = package name）。换 AppleScript 模式后这份 plist
-/// 不再被插件管理：留着会双启动（plist 和登录项各拉起一次），而且它正是
-/// 「登录项显示开发者名」问题的载体。
+/// Those versions wrote `~/Library/LaunchAgents/hindsight.plist` (named after the package) when
+/// autostart was on. The plugin no longer manages the file: left in place, it starts the app a
+/// second time, and it makes the login item show the developer's name.
 ///
-/// plist 存在 ⟺ 用户在老版本开过自启 → 删掉后立刻用新模式重新注册，保留用户意图。
-/// 注册走 osascript（System Events），首次可能弹一次自动化授权框；拒绝的话自启
-/// 静默失效，用户在设置里重开即可（is_enabled 会如实显示关闭）。
+/// The file exists only if the user turned autostart on in an older version, so after removing it
+/// this adds the login item again. That goes through System Events and may ask for permission
+/// once. If the user refuses, autostart stays off until they turn it on again in Settings.
+///
+/// Debug builds skip this: the file belongs to the installed release, and the new login item would
+/// start the debug build.
 #[cfg(target_os = "macos")]
 pub fn migrate_autostart_launch_agent(app: &AppHandle) {
+    if cfg!(debug_assertions) {
+        return;
+    }
     let Some(home) = dirs::home_dir() else {
         return;
     };

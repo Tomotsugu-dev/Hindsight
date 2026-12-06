@@ -79,7 +79,9 @@ pub async fn update_settings(
         .await;
     svc.set_idle_threshold(next.idle_threshold_seconds).await;
 
-    if next.auto_start != prev_autostart {
+    // Debug builds save the setting but leave the system entry alone: the entry would start the
+    // debug build at login, and on Windows and Linux it has the same name as the release's
+    if next.auto_start != prev_autostart && !cfg!(debug_assertions) {
         let mgr = app.autolaunch();
         let res = if next.auto_start {
             mgr.enable()
