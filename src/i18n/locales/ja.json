@@ -1738,7 +1738,8 @@
       },
       "status": {
         "generated": "{{time}} に生成",
-        "failed": "前回の生成に失敗しました"
+        "failed": "前回の生成に失敗しました",
+        "filling": "日報を補完中 {{index}}/{{total}} · {{date}}"
       },
       "days": {
         "aria": "この週の毎日の日報",
@@ -1782,10 +1783,14 @@
       "errors": {
         "noSummaryModel": "先にモデルメニューでモデルを選んでください。",
         "generationFailed": "週報の生成に失敗しました",
+        "fillLeft": "{{count}} 日分の日報を補完できませんでした：{{dates}}。その日を開くと理由を確認できます。",
         "unknown": "不明なエラー"
       },
       "confirm": {
         "continueAnyway": "このまま生成",
+        "fillAndGenerate": "日報を補完して生成",
+        "fillHint": "今日より前に足りない {{count}} 日分の日報を先に生成してから、週報を生成することもできます。日報は 1 日ずつモデルを実行するので、日数が多いと時間がかかります。",
+        "fillNoModelTooltip": "日報の補完には日報のモデルを使います。先に「日次」タブのモデルメニューで選んでください",
         "partialMissing": {
           "title": "日報がない日があります",
           "message": "今週 {{count}} 日分の日報がありません（{{dates}}）。該当日はアプリ統計で代替します。続行しますか？"

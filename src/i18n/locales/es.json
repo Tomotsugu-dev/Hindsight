@@ -1743,7 +1743,8 @@
       },
       "status": {
         "generated": "Generado el {{time}}",
-        "failed": "La última generación falló"
+        "failed": "La última generación falló",
+        "filling": "Generando informes diarios {{index}}/{{total}} · {{date}}"
       },
       "days": {
         "aria": "Informes diarios de la semana",
@@ -1787,10 +1788,14 @@
       "errors": {
         "noSummaryModel": "Elige primero un modelo en el menú de modelos.",
         "generationFailed": "No se pudo generar el informe semanal",
+        "fillLeft": "{{count}} día(s) siguen sin informe diario: {{dates}}. Abre el día para ver el motivo.",
         "unknown": "Error desconocido"
       },
       "confirm": {
         "continueAnyway": "Generar de todos modos",
+        "fillAndGenerate": "Completar informes diarios y generar",
+        "fillHint": "También puedes generar primero los {{count}} informe(s) diario(s) que faltan antes de hoy y después el informe semanal. El modelo se ejecuta una vez por día, así que con muchos días puede tardar.",
+        "fillNoModelTooltip": "Los informes diarios usan el modelo diario. Elige uno primero en el menú de modelos de la pestaña Diario.",
         "partialMissing": {
           "title": "Algunos días no tienen informe diario",
           "message": "Faltan {{count}} día(s) de informe diario ({{dates}}). Esos días usarán estadísticas de apps. ¿Continuar?"
