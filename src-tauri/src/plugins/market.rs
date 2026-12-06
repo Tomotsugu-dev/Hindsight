@@ -18,16 +18,16 @@ use crate::storage::DbPool;
 
 /// The URL of the online plugin list.
 pub const PLUGINS_JSON_URL: &str =
-    "https://raw.githubusercontent.com/Tomotsugu-dev/hindsight-plugins/main/plugins.json";
+    "https://raw.githubusercontent.com/Tomotsugu-dev/backglance-plugins/main/plugins.json";
 
-/// The download count of each plugin. hindsight-plugins counts them once a day and writes them to
+/// The download count of each plugin. backglance-plugins counts them once a day and writes them to
 /// the stats branch.
 pub const DOWNLOADS_JSON_URL: &str =
-    "https://raw.githubusercontent.com/Tomotsugu-dev/hindsight-plugins/stats/downloads.json";
+    "https://raw.githubusercontent.com/Tomotsugu-dev/backglance-plugins/stats/downloads.json";
 
 /// The folder of plugin icons in the official repository. A plugin's icon is `<id>.png` in it.
 const ICONS_URL: &str =
-    "https://raw.githubusercontent.com/Tomotsugu-dev/hindsight-plugins/main/icons/";
+    "https://raw.githubusercontent.com/Tomotsugu-dev/backglance-plugins/main/icons/";
 
 /// The GitHub account that holds the code of official plugins.
 const OFFICIAL_ACCOUNT: &str = "Tomotsugu-dev";
@@ -979,7 +979,7 @@ mod tests {
         assert_eq!(
             urls,
             [
-                Some("https://raw.githubusercontent.com/Tomotsugu-dev/hindsight-plugins/main/icons/pomodoro.png"),
+                Some("https://raw.githubusercontent.com/Tomotsugu-dev/backglance-plugins/main/icons/pomodoro.png"),
                 None
             ]
         );
