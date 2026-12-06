@@ -58,3 +58,15 @@ describe("卡片边框", () => {
     expect(TOKENS_CSS).toMatch(/:root \{[^}]*--card-border-focus:/);
   });
 });
+
+// 排行卡片右上角的总时长是这张卡片最重要的数字，和统计卡片里的数字一样大。以前是 12px，比标题还小
+it.each([
+  ["日统计", TODAY_CSS],
+  ["周统计", WEEK_CSS],
+  ["月统计", MONTH_CSS],
+  ["全部历史", HISTORY_CSS],
+])("%s卡片的总时长用卡片大数字的字号", (_, css) => {
+  expect(value(css, ".cardTotal", "font-size")).toBe(
+    "calc(var(--font-size-headline) * var(--font-scale))",
+  );
+});
