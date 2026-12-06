@@ -411,6 +411,7 @@ export interface WeekPrecheckResp {
 export type SummaryPhase =
   | "ocr_engine_starting"
   | "ocr_running"
+  | "filling_daily"
   | "engine_starting"
   | "segment_started"
   | "summarizing"
@@ -436,6 +437,12 @@ export interface SummaryProgress {
   status: SummarySegmentStatus | null;
   /** error / engine_starting 时的提示文字 */
   message: string | null;
+  /** filling_daily 时 = 正在补的那天 "YYYY-MM-DD"；其它阶段为 null */
+  fillDate: string | null;
+  /** filling_daily 时 = 正在补第几天，从 0 数 */
+  fillIndex: number | null;
+  /** filling_daily 时 = 这一轮一共补几天 */
+  fillTotal: number | null;
 }
 
 /** 段总结落库状态。
@@ -1087,17 +1094,22 @@ export const api = {
    *   - false（默认）= 严格模式：本周一天日报都没有时后端写 error 行让前端引导用户先补日报
    *   - true = 宽松模式：前端已通过 precheckWeekSummary 检测到缺失日并用确认弹框跟用户
    *     确认过——缺失天用当日 top apps 顶替进 prompt，整周缺失但有 activity 时仅基于
-   *     整周 + 每日 top apps 做简化分析。 */
+   *     整周 + 每日 top apps 做简化分析。
+   *
+   *  fillMissingDays = true：先补上今天以前缺的日报，再按宽松模式生成周报。补日报时
+   *  发 phase = "filling_daily" 的周报事件，每一天的进度走日报事件。 */
   generateWeekSummary: (
     weekStart: string,
     forceRefresh: boolean,
     allowMissingDays: boolean = false,
     profile: string | null = null,
+    fillMissingDays: boolean = false,
   ) =>
     invoke<void>("generate_week_summary", {
       weekStart,
       forceRefresh,
       allowMissingDays,
+      fillMissingDays,
       profile,
     }),
   /** 周报生成前预览：返回该周 7 天每天的"是否有日报 / 是否有活动"。
