@@ -585,14 +585,14 @@ fn install_tray_icon(app: &mut App) -> tauri::Result<()> {
     // icons/tray-icon-macos.png 由 app 图标的眼睛图形按亮度抠出）：
     // icon_as_template 让系统按菜单栏明暗自动渲染黑 / 白 + 选中态反色。
     // 直接塞彩色 app 图标的话在菜单栏里是一块彩色方糖，不符合 macOS HIG。
-    #[cfg(target_os = "macos")]
+    #[cfg(all(target_os = "macos", not(debug_assertions)))]
     let (tray_icon, as_template) = (
         tauri::image::Image::from_bytes(include_bytes!("../icons/tray-icon-macos.png"))?,
         true,
     );
     // 其它平台保持彩色 app 图标（Windows 托盘本来就该彩色）。
     // 启动期失败需快速失败：Tauri 总会带默认窗口图标，缺失意味着打包资源错误。
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(all(not(target_os = "macos"), not(debug_assertions)))]
     let (tray_icon, as_template) = (
         app.default_window_icon()
             .cloned()
@@ -600,6 +600,17 @@ fn install_tray_icon(app: &mut App) -> tauri::Result<()> {
             .to_owned(),
         false,
     );
+    // A debug build has icons of its own, so it is easy to tell from a release running beside it:
+    // a template with DEV along the bottom on macOS, the app icon with an orange DEV band
+    // elsewhere. Releases do not compile this, so the two images are not in the release binary
+    #[cfg(debug_assertions)]
+    let (tray_icon, as_template) = if cfg!(target_os = "macos") {
+        let icon = include_bytes!("../icons/dev/tray-macos.png");
+        (tauri::image::Image::from_bytes(icon)?, true)
+    } else {
+        let icon = include_bytes!("../icons/dev/tray.png");
+        (tauri::image::Image::from_bytes(icon)?, false)
+    };
 
     let tray = TrayIconBuilder::with_id("hindsight-tray")
         .icon(tray_icon.clone())
@@ -737,6 +748,21 @@ mod tests {
         assert_eq!(at(36, 7), [255, 0, 0, 255]);
         assert_eq!(at(36, 16)[3], 0);
         assert_eq!(at(10, 30), gray);
+    }
+
+    // 调试版的两张托盘图标都能解码。macOS 那张和正式版一样大、只有黑色：系统按菜单栏的
+    // 明暗给 template 图上色，带了别的颜色就不是单色了
+    #[test]
+    fn debug_tray_icons_decode_and_the_macos_one_is_a_template() {
+        use tauri::image::Image;
+        let release = Image::from_bytes(include_bytes!("../icons/tray-icon-macos.png")).unwrap();
+        let dev = Image::from_bytes(include_bytes!("../icons/dev/tray-macos.png")).unwrap();
+        assert_eq!(
+            (dev.width(), dev.height()),
+            (release.width(), release.height())
+        );
+        assert!(dev.rgba().chunks(4).all(|pixel| pixel[..3] == [0, 0, 0]));
+        Image::from_bytes(include_bytes!("../icons/dev/tray.png")).unwrap();
     }
 
     // 任务栏上的点占满整张图，角上是空的
