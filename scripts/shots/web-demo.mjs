@@ -22,12 +22,12 @@ export const WIDEST = "widest";
 // 「对话」截图问的问题。每种语言的问题要和 web/demo-src/api-mock.ts 里的
 // DEMO_PROJECT_ANSWERS 一致，demo 才会给出像样的回答。
 export const CHAT_QUESTIONS = {
-  "zh-CN": "这周我在 Hindsight 项目上花了多少时间？",
-  "zh-TW": "這週我在 Hindsight 專案上花了多少時間？",
-  en: "How much time did I spend on the Hindsight project this week?",
-  ja: "今週、Hindsight プロジェクトにどのくらい時間を使いましたか？",
-  "pt-BR": "Quanto tempo passei no projeto Hindsight esta semana?",
-  es: "¿Cuánto tiempo dediqué al proyecto Hindsight esta semana?",
+  "zh-CN": "这周我在 Backglance 项目上花了多少时间？",
+  "zh-TW": "這週我在 Backglance 專案上花了多少時間？",
+  en: "How much time did I spend on the Backglance project this week?",
+  ja: "今週、Backglance プロジェクトにどのくらい時間を使いましたか？",
+  "pt-BR": "Quanto tempo passei no projeto Backglance esta semana?",
+  es: "¿Cuánto tiempo dediqué al proyecto Backglance esta semana?",
 };
 
 /** 按 --only 选出要截的图，默认全部；有对不上的名字就报错。 */
@@ -272,7 +272,7 @@ async function openChat(page, shot, labels, lang) {
 /**
  * 「云同步」页：demo 一开始没登录，页面会自己展开「选择同步服务」。跟用户一样，先点 Google
  * 卡片上的「配置 OAuth」，填一组假的凭证，再点「使用 Google 登录」；demo 模拟登录成功，
- * 账号是 demo@hindsight.app。等「已连接到 Google Drive」出来再截图。
+ * 账号是 demo@example.com。等「已连接到 Google Drive」出来再截图。
  *
  * 侧栏的登录状态只在窗口获得焦点时和每分钟刷新一次。用户从浏览器登录完会切回应用，
  * 这里补发一次焦点事件，等侧栏不再显示「未登录」。

@@ -859,7 +859,7 @@ export const api = {
       ...structuredClone(mockAuthState),
       signedIn: true,
       uid: "demo-uid",
-      email: "demo@hindsight.app",
+      email: "demo@example.com",
       configured: true,
     };
     return structuredClone(state.authState);
@@ -1374,9 +1374,9 @@ async function stopAnswer(
 // 两处要一致。分项取自周统计里 Code、cursor、chrome 的本周时长，都不超过它们。
 const DEMO_PROJECT_ANSWERS: { question: string; answer: string }[] = [
   {
-    question: "这周我在 Hindsight 项目上花了多少时间？",
+    question: "这周我在 Backglance 项目上花了多少时间？",
     answer: [
-      "这周你在 Hindsight 项目上共花了约 **12 小时 36 分钟**：",
+      "这周你在 Backglance 项目上共花了约 **12 小时 36 分钟**：",
       "",
       "| 应用 | 时长 |",
       "| --- | --- |",
@@ -1386,9 +1386,9 @@ const DEMO_PROJECT_ANSWERS: { question: string; answer: string }[] = [
     ].join("\n"),
   },
   {
-    question: "這週我在 Hindsight 專案上花了多少時間？",
+    question: "這週我在 Backglance 專案上花了多少時間？",
     answer: [
-      "這週你在 Hindsight 專案上共花了約 **12 小時 36 分鐘**：",
+      "這週你在 Backglance 專案上共花了約 **12 小時 36 分鐘**：",
       "",
       "| 應用程式 | 時長 |",
       "| --- | --- |",
@@ -1398,9 +1398,9 @@ const DEMO_PROJECT_ANSWERS: { question: string; answer: string }[] = [
     ].join("\n"),
   },
   {
-    question: "How much time did I spend on the Hindsight project this week?",
+    question: "How much time did I spend on the Backglance project this week?",
     answer: [
-      "This week you spent about **12 h 36 min** on the Hindsight project:",
+      "This week you spent about **12 h 36 min** on the Backglance project:",
       "",
       "| App | Time |",
       "| --- | --- |",
@@ -1410,9 +1410,9 @@ const DEMO_PROJECT_ANSWERS: { question: string; answer: string }[] = [
     ].join("\n"),
   },
   {
-    question: "今週、Hindsight プロジェクトにどのくらい時間を使いましたか？",
+    question: "今週、Backglance プロジェクトにどのくらい時間を使いましたか？",
     answer: [
-      "今週は Hindsight プロジェクトに約 **12 時間 36 分** を使いました：",
+      "今週は Backglance プロジェクトに約 **12 時間 36 分** を使いました：",
       "",
       "| アプリ | 時間 |",
       "| --- | --- |",
@@ -1422,9 +1422,9 @@ const DEMO_PROJECT_ANSWERS: { question: string; answer: string }[] = [
     ].join("\n"),
   },
   {
-    question: "Quanto tempo passei no projeto Hindsight esta semana?",
+    question: "Quanto tempo passei no projeto Backglance esta semana?",
     answer: [
-      "Esta semana você passou cerca de **12 h 36 min** no projeto Hindsight:",
+      "Esta semana você passou cerca de **12 h 36 min** no projeto Backglance:",
       "",
       "| App | Tempo |",
       "| --- | --- |",
@@ -1434,9 +1434,9 @@ const DEMO_PROJECT_ANSWERS: { question: string; answer: string }[] = [
     ].join("\n"),
   },
   {
-    question: "¿Cuánto tiempo dediqué al proyecto Hindsight esta semana?",
+    question: "¿Cuánto tiempo dediqué al proyecto Backglance esta semana?",
     answer: [
-      "Esta semana dedicaste unas **12 h 36 min** al proyecto Hindsight:",
+      "Esta semana dedicaste unas **12 h 36 min** al proyecto Backglance:",
       "",
       "| App | Tiempo |",
       "| --- | --- |",
@@ -1461,7 +1461,7 @@ function chatDemoAnswer(question: string): {
         {
           index: 1,
           app: "Visual Studio Code",
-          title: "hindsight — src/pages/Chat/ChatPage.tsx",
+          title: "Backglance — src/pages/Chat/ChatPage.tsx",
           startedTs: `${day}T10:12:00+08:00`,
           endedTs: `${day}T11:03:00+08:00`,
           framePath: null,
@@ -1469,7 +1469,7 @@ function chatDemoAnswer(question: string): {
         {
           index: 2,
           app: "Cursor",
-          title: "hindsight — web/demo-src/fixtures.ts",
+          title: "Backglance — web/demo-src/fixtures.ts",
           startedTs: `${day}T14:20:00+08:00`,
           endedTs: `${day}T15:30:00+08:00`,
           framePath: null,
@@ -1477,7 +1477,7 @@ function chatDemoAnswer(question: string): {
         {
           index: 3,
           app: "Google Chrome",
-          title: "Hindsight — README",
+          title: "Backglance — README",
           startedTs: `${day}T16:20:00+08:00`,
           endedTs: `${day}T16:41:00+08:00`,
           framePath: "/demo/screenshots/github-readme.jpg",
@@ -1503,7 +1503,7 @@ function chatDemoAnswer(question: string): {
       {
         index: 1,
         app: "Visual Studio Code",
-        title: "hindsight — src/pages/Chat/ChatPage.tsx",
+        title: "Backglance — src/pages/Chat/ChatPage.tsx",
         startedTs: `${today}T10:12:00+08:00`,
         endedTs: `${today}T11:03:00+08:00`,
         framePath: null,
@@ -1511,7 +1511,7 @@ function chatDemoAnswer(question: string): {
       {
         index: 2,
         app: "Google Chrome",
-        title: "Hindsight — README",
+        title: "Backglance — README",
         startedTs: `${today}T14:20:00+08:00`,
         endedTs: `${today}T14:41:00+08:00`,
         framePath: "/demo/screenshots/github-readme.jpg",
@@ -1685,7 +1685,7 @@ function mockAppDetail(kind: "hours" | "days", count: number, iconProcess: strin
   return {
     buckets,
     titles: [
-      { title: `hindsight — ${name}`, secs: 5400, host: null },
+      { title: `Backglance — ${name}`, secs: 5400, host: null },
       { title: `docs / design notes — ${name}`, secs: 2700, host: null },
       { title: "GitHub — Pull Request #42", secs: 1500, host: null },
     ],
