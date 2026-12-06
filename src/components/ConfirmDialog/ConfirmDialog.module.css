@@ -89,6 +89,8 @@
 
 .actions {
   display: flex;
+  /* 三个按钮在英文、西班牙文里放不下一行，折到下一行，不伸出弹窗 */
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: calc(8px * var(--density));
   margin-top: calc(6px * var(--density));

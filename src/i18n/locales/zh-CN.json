@@ -1790,7 +1790,7 @@
         "continueAnyway": "继续生成",
         "fillAndGenerate": "补全日报并生成",
         "fillHint": "也可以先补上今天以前缺的 {{count}} 天日报，再生成周报。补日报要逐天调用模型，天数多时会等比较久。",
-        "fillNoModelTooltip": "补日报要用日报的模型，请先到日报页的模型菜单里选一个",
+        "fillNoModelTooltip": "没有选择日报的模型。请先到日报页的模型菜单里选一个",
         "partialMissing": {
           "title": "部分日期没有日报",
           "message": "本周有 {{count}} 天缺少日报（{{dates}}）。继续生成时，缺失日期将改用应用统计代替，是否继续？"

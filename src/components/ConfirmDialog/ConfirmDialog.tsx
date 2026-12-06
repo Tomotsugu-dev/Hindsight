@@ -20,7 +20,7 @@ interface ConfirmDialogProps {
   confirmIcon?: LucideIcon;
   cancelLabel?: string;
   variant?: "primary" | "danger";
-  /** Grays out the confirm button, and Enter does nothing */
+  /** Grays out the confirm button; clicking it or pressing Enter does nothing */
   confirmDisabled?: boolean;
   /** Tooltip of the confirm button, such as why it is grayed out */
   confirmTitle?: string;
@@ -117,9 +117,10 @@ export function ConfirmDialog({
             tone={variant === "danger" ? "danger" : "accent"}
             icon={ConfirmIcon}
             loading={busy}
-            disabled={confirmDisabled}
+            // 用 aria-disabled 不用 disabled：原生 disabled 的按钮悬停不出提示，用户看不到为什么点不了
+            aria-disabled={confirmDisabled || undefined}
             title={confirmTitle}
-            onClick={onConfirm}
+            onClick={confirmDisabled ? undefined : onConfirm}
             // 弹窗打开时聚焦默认按钮符合 a11y 最佳实践（屏幕阅读器、键盘 user 都期望）
             // eslint-disable-next-line jsx-a11y/no-autofocus
             autoFocus
