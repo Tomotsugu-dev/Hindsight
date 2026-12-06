@@ -605,7 +605,7 @@ fn install_tray_icon(app: &mut App) -> tauri::Result<()> {
         .icon(tray_icon.clone())
         // 非 macOS 平台此标志被忽略
         .icon_as_template(as_template)
-        .tooltip("Backglance")
+        .tooltip(platform::DISPLAY_NAME)
         .menu(&menu)
         // 左键不弹菜单（留给 toggle 显隐）；菜单只在右键 / macOS 上 showMenu 时弹
         .show_menu_on_left_click(false)

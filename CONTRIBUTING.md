@@ -114,6 +114,10 @@ npm ci
 npm run tauri dev
 ```
 
+The development build keeps its data and settings in a `Hindsight Dev` folder,
+apart from an installed Backglance, so the two can run at the same time. It
+starts with no data.
+
 Before submitting frontend or shared changes, run:
 
 ```sh

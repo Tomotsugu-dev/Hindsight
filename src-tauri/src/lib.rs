@@ -96,6 +96,10 @@ pub fn run() {
     #[cfg(target_os = "macos")]
     let autostart = autostart.macos_launcher(tauri_plugin_autostart::MacosLauncher::AppleScript);
 
+    // Changed before the app is built, because plugins read the identifier when they start
+    let mut context = tauri::generate_context!();
+    platform::use_debug_identity(context.config_mut());
+
     let mut builder = tauri::Builder::default();
     if !multi_instance_test {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
@@ -478,7 +482,7 @@ pub fn run() {
             commands::island::island_hover,
             commands::island::island_drag,
         ])
-        .build(tauri::generate_context!())
+        .build(context)
         // 启动期失败需快速失败：generate_context! / build() 失败 = Tauri runtime
         // 自身无法初始化（资源缺失 / capabilities 配置错），应用无法运行
         .expect("启动 Tauri 应用失败")

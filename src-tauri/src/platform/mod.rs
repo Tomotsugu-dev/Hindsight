@@ -177,6 +177,27 @@ pub fn config_dir() -> Option<std::path::PathBuf> {
     Some(dirs::config_dir()?.join(APP_DIR))
 }
 
+/// The name in the window title and the tray tooltip.
+pub const DISPLAY_NAME: &str = if cfg!(debug_assertions) {
+    "Backglance Dev"
+} else {
+    PRODUCT_NAME
+};
+
+/// Gives a debug build its own app identifier and window title; a release keeps `config` as is.
+///
+/// The identifier names the single-instance lock on every platform, so a debug build is not sent
+/// to a running release. On Windows it also names the WebView data folder.
+pub fn use_debug_identity(config: &mut tauri::Config) {
+    if !cfg!(debug_assertions) {
+        return;
+    }
+    config.identifier.push_str(".dev");
+    for window in &mut config.app.windows {
+        window.title = DISPLAY_NAME.to_owned();
+    }
+}
+
 /// Auto start argument for Windows platform.
 pub const AUTOSTART_ARG: &str = "--autostart";
 
@@ -695,4 +716,22 @@ pub fn read_machine_id() -> Result<Vec<u8>> {
     std::fs::read_to_string("/etc/machine-id")
         .map(|s| s.trim().as_bytes().to_vec())
         .map_err(|e| Error::Other(format!("read /etc/machine-id failed: {e}")))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // 调试版换一个应用标识：单实例锁按标识区分，正式版开着时调试版照样能启动。
+    // 窗口标题和托盘提示带 Dev，两个同时开时分得清哪个是哪个
+    #[test]
+    #[cfg(debug_assertions)]
+    fn debug_builds_get_their_own_identifier_and_name() {
+        let mut config: tauri::Config =
+            serde_json::from_str(include_str!("../../tauri.conf.json")).unwrap();
+        use_debug_identity(&mut config);
+        assert_eq!(config.identifier, "com.tomotsugu.hindsight.dev");
+        assert_eq!(config.app.windows[0].title, "Backglance Dev");
+        assert_eq!(DISPLAY_NAME, "Backglance Dev");
+    }
 }
