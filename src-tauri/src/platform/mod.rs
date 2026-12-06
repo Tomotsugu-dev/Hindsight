@@ -198,6 +198,37 @@ pub fn use_debug_identity(config: &mut tauri::Config) {
     }
 }
 
+/// Gives the windows of a debug build the app icon with DEV along the bottom, so its taskbar
+/// button is easy to tell from a release's. On macOS the Dock shows the app icon instead, see
+/// `use_debug_dock_icon`.
+#[cfg(all(debug_assertions, not(target_os = "macos")))]
+pub fn use_debug_window_icon<R: tauri::Runtime>(context: &mut tauri::Context<R>) {
+    let icon = tauri::image::Image::from_bytes(include_bytes!("../../icons/dev/window.png"))
+        .expect("icons/dev/window.png should be a valid PNG");
+    context.set_default_window_icon(Some(icon));
+}
+
+/// Replaces the Dock icon of a debug build with the one that has DEV along the bottom.
+///
+/// Tauri sets the Dock icon of a debug build to `icon.icns` when the app is ready, so call this
+/// after that.
+#[cfg(all(target_os = "macos", debug_assertions))]
+pub fn use_debug_dock_icon() {
+    use objc2::{AllocAnyThread, MainThreadMarker};
+    use objc2_app_kit::{NSApplication, NSImage};
+    use objc2_foundation::NSData;
+
+    let Some(mtm) = MainThreadMarker::new() else {
+        return;
+    };
+    let data = NSData::with_bytes(include_bytes!("../../icons/dev/dock.png"));
+    let Some(icon) = NSImage::initWithData(NSImage::alloc(), &data) else {
+        return;
+    };
+    // SAFETY: called on the main thread, with an image that is not None
+    unsafe { NSApplication::sharedApplication(mtm).setApplicationIconImage(Some(&icon)) };
+}
+
 /// Auto start argument for Windows platform.
 pub const AUTOSTART_ARG: &str = "--autostart";
 
@@ -733,5 +764,21 @@ mod tests {
         assert_eq!(config.identifier, "com.tomotsugu.hindsight.dev");
         assert_eq!(config.app.windows[0].title, "Backglance Dev");
         assert_eq!(DISPLAY_NAME, "Backglance Dev");
+    }
+
+    // 调试版的 Dock 图标能解码，而且是正方形，Dock 才不会把它压扁
+    #[test]
+    fn the_debug_dock_icon_is_a_square_image() {
+        let icon =
+            tauri::image::Image::from_bytes(include_bytes!("../../icons/dev/dock.png")).unwrap();
+        assert_eq!(icon.width(), icon.height());
+    }
+
+    // 调试版的窗口图标能解码，而且是正方形：任务栏按正方形缩放它
+    #[test]
+    fn the_debug_window_icon_is_a_square_image() {
+        let icon =
+            tauri::image::Image::from_bytes(include_bytes!("../../icons/dev/window.png")).unwrap();
+        assert_eq!(icon.width(), icon.height());
     }
 }
