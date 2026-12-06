@@ -128,6 +128,19 @@ npm test
 npx vite build
 ```
 
+CI also opens every page of the web demo in a headless browser on Windows,
+macOS and Linux. It fails when something sticks out of its box, text is cut
+off, or a page scrolls sideways. To run it yourself, you need Google Chrome, or
+run `npx playwright install chromium` first:
+
+```sh
+npm run test:layout-browser
+```
+
+It finds pages through their links. A page that only a button opens, and every
+dialog, needs a line in `ENTRIES` or `DIALOGS` in
+`scripts/tests/layout.test.mjs`.
+
 For Rust changes, build the frontend first because `tauri_build` expects `dist/`
 to exist, then run:
 

@@ -18,6 +18,13 @@
 # - backend checks use Tauri's dev context, so they do not need frontend assets.
 # - tests skip optimizing the application, while dependencies keep their O2
 #   override for CPU-heavy tests such as XLSX export.
+# - the layout jobs open every page of the web demo in a headless browser and
+#   look for anything that sticks out of its box. Text is as wide as the fonts
+#   make it, and each system has other fonts, so they run on Linux, macOS and
+#   Windows. They run only on pull requests that change what the pages show:
+#   a pull request must be up to date with main before it merges, so a run on
+#   main would check the same code again. `Layout` sums the three up into one
+#   check for main to require, and passes when they are skipped.
 
 name: CI
 
@@ -41,6 +48,7 @@ jobs:
       pull-requests: read
     outputs:
       code: ${{ steps.filter.outputs.code }}
+      pages: ${{ steps.pages.outputs.pages }}
     steps:
       - uses: actions/checkout@v4
 
@@ -55,6 +63,22 @@ jobs:
               - '**'
               - '!docs/**'
               - '!**/*.md'
+
+      # `pages` is true when at least one changed file can change how the pages
+      # of the web demo look. A separate step, because a file needs to match
+      # only one of these paths, not all of them.
+      - uses: dorny/paths-filter@v4
+        id: pages
+        with:
+          filters: |
+            pages:
+              - 'src/**'
+              - 'web/**'
+              - 'scripts/shots/web-demo.mjs'
+              - 'scripts/tests/layout.test.mjs'
+              - 'package.json'
+              - 'package-lock.json'
+              - '.github/workflows/ci.yml'
 
   frontend:
     name: Frontend (lint + tsc + test + build)
@@ -176,3 +200,42 @@ jobs:
         env:
           CARGO_PROFILE_TEST_OPT_LEVEL: 0
         run: cargo test
+
+  layout:
+    name: Check the layout (${{ matrix.os }})
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.pages == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Check the layout
+        timeout-minutes: 5
+        run: npm run test:layout-browser
+
+  layout-result:
+    name: Layout
+    needs: [changes, layout]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Passed on every system, or skipped
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          LAYOUT: ${{ needs.layout.result }}
+        run: |
+          echo "changes: $CHANGES, layout: $LAYOUT"
+          [ "$CHANGES" = success ] && { [ "$LAYOUT" = success ] || [ "$LAYOUT" = skipped ]; }
