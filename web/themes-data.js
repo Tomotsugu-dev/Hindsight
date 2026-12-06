@@ -1,4 +1,4 @@
-// /themes/data/<文件名> → hindsight-plugins 的 stats 分支里 themes/ 下的同名文件。
+// /themes/data/<文件名> → backglance-plugins 的 stats 分支里 themes/ 下的同名文件。
 //
 // 浏览器不直接读 raw.githubusercontent.com：中国大陆常常连不上它，官网能打开。文件由机器人生成，
 // 格式见 docs/design/themes/zh/market.md。只转发 index.json 和 <id>.json，别的路径一律 404，
@@ -6,7 +6,7 @@
 
 export const THEMES_DATA_PREFIX = "/themes/data/";
 
-const SOURCE = "https://raw.githubusercontent.com/Tomotsugu-dev/hindsight-plugins/stats/themes/";
+const SOURCE = "https://raw.githubusercontent.com/Tomotsugu-dev/backglance-plugins/stats/themes/";
 
 // 主题 id 加 .json，id 的规则和 Hindsight 一样。index.json 也合这个规则
 const FILE_NAME = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.json$/;
