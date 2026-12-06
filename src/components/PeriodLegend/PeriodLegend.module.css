@@ -1,10 +1,20 @@
+/* The switch and the entries sit side by side, with their text on one baseline. Only the entries
+   wrap, so a second line starts under the first entry */
 .legend {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   gap: calc(18px * var(--density));
   padding: calc(14px * var(--density)) calc(18px * var(--density)) calc(16px * var(--density));
   border-top: 1px solid var(--border-subtle);
+}
+
+.entries {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(18px * var(--density));
+  min-width: 0;
 }
 
 .legendItem {
@@ -14,6 +24,12 @@
   font-size: calc(var(--font-size-body-sm) * var(--font-scale));
   color: var(--text-regular);
   font-weight: var(--font-weight-500);
+}
+
+/* The name gives the entry its baseline. Without it the baseline would be the bottom of the dot,
+   which has no text */
+.legendName {
+  align-self: baseline;
 }
 
 .legendDot {

@@ -58,15 +58,19 @@ export function PeriodLegend({
           ))}
         </div>
       ) : null}
-      {items.map((item) => (
-        <LegendEntry key={item.id} item={item} onHighlight={onHighlight} />
-      ))}
-      {workHoursLabel ? (
-        <span className={styles.legendItem}>
-          <span className={styles.legendBand} aria-hidden />
-          {workHoursLabel}
-        </span>
-      ) : null}
+      {/* The entries wrap on their own, so a second line starts under the first entry and not
+          under the switch */}
+      <div className={styles.entries}>
+        {items.map((item) => (
+          <LegendEntry key={item.id} item={item} onHighlight={onHighlight} />
+        ))}
+        {workHoursLabel ? (
+          <span className={styles.legendItem}>
+            <span className={styles.legendBand} aria-hidden />
+            <span className={styles.legendName}>{workHoursLabel}</span>
+          </span>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -89,7 +93,7 @@ export function LegendEntry({
       onMouseLeave={onHighlight ? () => onHighlight(null) : undefined}
     >
       <span className={styles.legendDot} style={{ background: item.color }} aria-hidden />
-      {item.name}
+      <span className={styles.legendName}>{item.name}</span>
     </span>
   );
 }
