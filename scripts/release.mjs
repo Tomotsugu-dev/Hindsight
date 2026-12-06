@@ -25,7 +25,7 @@ import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-const REPO = "Tomotsugu-dev/Hindsight";
+const REPO = "Tomotsugu-dev/Backglance";
 
 function run(cmd, opts = {}) {
   console.log(`\n> ${cmd}`);
