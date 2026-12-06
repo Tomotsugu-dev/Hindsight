@@ -439,7 +439,7 @@ export default function DailyTab() {
     });
 
     const md = lines.join("\n");
-    const filename = `hindsight-daily-${date}.md`;
+    const filename = `backglance-daily-${date}.md`;
 
     // Tauri webview 不可靠支持浏览器原生 `<a download>`——改用 Tauri save dialog
     // 让用户选位置 + 后端 std::fs 写文件 + 顶部绿色 successBar 显示落盘绝对路径。

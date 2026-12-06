@@ -415,7 +415,7 @@ describe("renderUsageExport", () => {
   });
 
   it("HTML：文件名用 .html 扩展名", () => {
-    expect(usageExportFilename(fixture, "html")).toBe("hindsight-usage-2026-06-29_2026-07-02.html");
+    expect(usageExportFilename(fixture, "html")).toBe("backglance-usage-2026-06-29_2026-07-02.html");
   });
 
   it("collectAppIcons：只收集会渲染的 Top N 唯一进程,拿不到图标的只跳过", async () => {
@@ -446,7 +446,7 @@ describe("renderUsageExport", () => {
       daily: { date: string; totalSeconds: number; apps: unknown[] }[];
       weekly: null;
     };
-    expect(parsed.source).toBe("Hindsight");
+    expect(parsed.source).toBe("Backglance");
     expect(parsed.daily[0].date).toBe("2026-06-30");
     expect(parsed.daily[0].totalSeconds).toBe(3600);
     expect(parsed.daily[0].apps).toHaveLength(12);
@@ -467,8 +467,8 @@ describe("renderUsageExport", () => {
 describe("usageExportFilename / fmtLocalDate", () => {
   it("文件名按范围 + 扩展名拼接", () => {
     const range = { rangeStart: "2026-06-29", rangeEnd: "2026-07-02" };
-    expect(usageExportFilename(range, "xlsx")).toBe("hindsight-usage-2026-06-29_2026-07-02.xlsx");
-    expect(usageExportFilename(range, "markdown")).toBe("hindsight-usage-2026-06-29_2026-07-02.md");
+    expect(usageExportFilename(range, "xlsx")).toBe("backglance-usage-2026-06-29_2026-07-02.xlsx");
+    expect(usageExportFilename(range, "markdown")).toBe("backglance-usage-2026-06-29_2026-07-02.md");
   });
 
   it("fmtLocalDate 本地时区补零", () => {
