@@ -14,17 +14,17 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Tomotsugu-dev/Hindsight/releases">
-    <img alt="GitHub Release" src="https://img.shields.io/github/v/release/Tomotsugu-dev/Hindsight?color=blue&logo=github">
+  <a href="https://github.com/Tomotsugu-dev/Backglance/releases">
+    <img alt="GitHub Release" src="https://img.shields.io/github/v/release/Tomotsugu-dev/Backglance?color=blue&logo=github">
   </a>
-  <a href="https://github.com/Tomotsugu-dev/Hindsight/releases">
-    <img alt="GitHub Downloads" src="https://img.shields.io/github/downloads/Tomotsugu-dev/Hindsight/total?style=flat&logo=github&color=brightgreen">
+  <a href="https://github.com/Tomotsugu-dev/Backglance/releases">
+    <img alt="GitHub Downloads" src="https://img.shields.io/github/downloads/Tomotsugu-dev/Backglance/total?style=flat&logo=github&color=brightgreen">
   </a>
-  <a href="https://github.com/Tomotsugu-dev/Hindsight/stargazers">
-    <img alt="GitHub Stars" src="https://img.shields.io/github/stars/Tomotsugu-dev/Hindsight?style=flat&logo=github&color=yellow">
+  <a href="https://github.com/Tomotsugu-dev/Backglance/stargazers">
+    <img alt="GitHub Stars" src="https://img.shields.io/github/stars/Tomotsugu-dev/Backglance?style=flat&logo=github&color=yellow">
   </a>
-  <a href="https://github.com/Tomotsugu-dev/Hindsight/actions/workflows/ci.yml">
-    <img alt="CI" src="https://github.com/Tomotsugu-dev/Hindsight/actions/workflows/ci.yml/badge.svg">
+  <a href="https://github.com/Tomotsugu-dev/Backglance/actions/workflows/ci.yml">
+    <img alt="CI" src="https://github.com/Tomotsugu-dev/Backglance/actions/workflows/ci.yml/badge.svg">
   </a>
   <a href="../../../LICENSE">
     <img alt="License" src="https://img.shields.io/badge/license-GPL--3.0-green">
@@ -37,7 +37,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Tomotsugu-dev/Hindsight/releases"><b>下載最新版</b></a> ·
+  <a href="https://github.com/Tomotsugu-dev/Backglance/releases"><b>下載最新版</b></a> ·
   <a href="#介面預覽">介面預覽</a> ·
   <a href="#主要功能">主要功能</a> ·
   <a href="#快速開始">快速開始</a>
@@ -107,7 +107,7 @@
 
 ## 快速開始
 
-從 [Releases](https://github.com/Tomotsugu-dev/Hindsight/releases) 下載對應平台的安裝檔並安裝。
+從 [Releases](https://github.com/Tomotsugu-dev/Backglance/releases) 下載對應平台的安裝檔並安裝。
 
 ### Windows
 
@@ -128,12 +128,12 @@
 用 `makepkg` 在你的電腦上從原始碼編譯並安裝，需要幾分鐘：
 
 ```bash
-git clone --depth 1 https://github.com/Tomotsugu-dev/Hindsight.git
-cd Hindsight/packaging/arch
+git clone --depth 1 https://github.com/Tomotsugu-dev/Backglance.git
+cd Backglance/packaging/arch
 makepkg -si
 ```
 
-有新版本時，在 `Hindsight` 目錄裡執行 `git pull`，再到 `packaging/arch` 裡重新執行 `makepkg -si`。
+有新版本時，在 `Backglance` 目錄裡執行 `git pull`，再到 `packaging/arch` 裡重新執行 `makepkg -si`。
 
 ## 致謝
 
