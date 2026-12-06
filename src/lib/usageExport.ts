@@ -363,7 +363,7 @@ export function usageExportFilename(
   format: UsageExportFormat,
 ): string {
   const ext = format === "markdown" ? "md" : format;
-  return `hindsight-usage-${data.rangeStart}_${data.rangeEnd}.${ext}`;
+  return `backglance-usage-${data.rangeStart}_${data.rangeEnd}.${ext}`;
 }
 
 // —— JSON：字段最全（分类 ID / 大类 / 精确秒 / 日均），给程序处理。 ——
@@ -384,7 +384,7 @@ function renderJson(data: UsageExportData): string {
 
   return JSON.stringify(
     {
-      source: "Hindsight",
+      source: "Backglance",
       type: "usage-statistics",
       version: 1,
       exportedAt: data.exportedAt,

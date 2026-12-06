@@ -601,7 +601,7 @@ export default function WeeklyTab() {
       }
     }
     const md = lines.join("\n");
-    const filename = `hindsight-weekly-${monday}.md`;
+    const filename = `backglance-weekly-${monday}.md`;
 
     let chosenPath: string | null = null;
     try {
