@@ -8,6 +8,7 @@ import {
   modelLabel,
   parseDateStr,
   toDateStr,
+  fillableDays,
   weekDayKind,
 } from "./reportFormat";
 
@@ -115,5 +116,26 @@ describe("weekDayKind", () => {
   it("今天和之前看有没有日报", () => {
     expect(weekDayKind({ date: today, hasDaily: true }, today)).toBe("daily");
     expect(weekDayKind({ date: "2026-11-02", hasDaily: false }, today)).toBe("noDaily");
+  });
+});
+
+describe("fillableDays", () => {
+  const today = "2026-11-04";
+  const day = (date: string, hasDaily: boolean, hasActivity: boolean) => ({
+    date,
+    hasDaily,
+    hasActivity,
+  });
+
+  // 跟后端补日报挑的天一样
+  it("只挑今天以前、有活动、没有日报的天", () => {
+    const days = [
+      day("2026-11-02", false, true),
+      day("2026-11-03", true, true),
+      day("2026-11-01", false, false),
+      day("2026-11-04", false, true),
+      day("2026-11-05", false, true),
+    ];
+    expect(fillableDays(days, today).map((d) => d.date)).toEqual(["2026-11-02"]);
   });
 });

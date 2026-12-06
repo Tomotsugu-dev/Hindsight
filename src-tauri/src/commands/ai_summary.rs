@@ -7,7 +7,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
-use chrono::{Datelike, Duration, NaiveDate};
+use chrono::{Datelike, Duration, Local, NaiveDate};
 use tauri::{AppHandle, Emitter, State};
 
 use crate::ai::engine::EngineSupervisor;
@@ -210,6 +210,10 @@ fn align_to_monday(date: NaiveDate) -> NaiveDate {
 ///   - 部分缺：用当日 top apps 顶替进入 prompt
 ///   - 整周缺但有 activity：仅基于整周 + 每日 top apps 做简化分析
 ///
+/// `fill_missing_days = true`: fills the missing daily summaries before today, then generates
+/// the weekly report as with `allow_missing_days = true`. The whole run holds [`RunLock`], so
+/// scheduled runs cannot start in between.
+///
 /// Tauri 命令参数不支持 doc 注释或 `#[serde(default)]`，前端必须显式传布尔值。
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
@@ -223,6 +227,7 @@ pub async fn generate_week_summary(
     week_start: String,
     force_refresh: bool,
     allow_missing_days: bool,
+    fill_missing_days: bool,
     profile: Option<String>,
 ) -> Result<(), String> {
     let Ok(_run) = run_lock.0.try_lock() else {
@@ -252,10 +257,17 @@ pub async fn generate_week_summary(
     );
 
     let profile = ProfileChoice::from(profile);
-    if let Err(e) = runner
-        .run(monday, force_refresh, allow_missing_days, &profile)
-        .await
-    {
+    let result = if fill_missing_days {
+        let today = Local::now().date_naive();
+        runner
+            .run_after_filling(monday, today, force_refresh, &profile)
+            .await
+    } else {
+        runner
+            .run(monday, force_refresh, allow_missing_days, &profile)
+            .await
+    };
+    if let Err(e) = result {
         // 顶层失败也 emit 一条 error 让前端 toast——和 daily 同款 UX
         let mut p =
             SummaryProgress::base(WEEKLY_SOURCE.to_string(), monday_str.clone(), "error", 1);

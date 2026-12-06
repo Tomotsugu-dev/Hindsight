@@ -83,3 +83,11 @@ export function weekDayKind(day: { date: string; hasDaily: boolean }, today: str
   if (day.date > today) return "future";
   return day.hasDaily ? "daily" : "noDaily";
 }
+
+/** 能补日报的天：今天以前、有活动、还没有日报。今天没过完，不补。 */
+export function fillableDays<D extends { date: string; hasDaily: boolean; hasActivity: boolean }>(
+  days: D[],
+  today: string,
+): D[] {
+  return days.filter((d) => d.date < today && d.hasActivity && !d.hasDaily);
+}

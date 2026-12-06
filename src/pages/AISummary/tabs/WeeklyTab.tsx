@@ -42,6 +42,7 @@ import tl from "./SegmentTimeline.module.css";
 import { SummaryEditor } from "./SummaryEditor";
 import {
   compactDuration,
+  fillableDays,
   formatGeneratedAt,
   heatLevel,
   modelLabel,
@@ -67,6 +68,12 @@ function weekRangeFromOffset(weekOffset: number): { monday: string; sunday: stri
 /** 把 "YYYY-MM-DD" 转成 "MM-DD" 简写（缺失日确认框里用）。 */
 function toShortDate(s: string): string {
   return s.length === 10 ? s.slice(5) : s;
+}
+
+/** 把缺失日数组拼成 "MM-DD 周三, MM-DD 周四"。
+ *  weekday 由后端按当前 prompt 语言生成；分隔符用 ASCII 逗号兼容各语言。 */
+function formatMissingDates(missing: WeekPrecheckDay[]): string {
+  return missing.map((d) => `${toShortDate(d.date)} ${d.weekday}`).join(", ");
 }
 
 /** 这次按下是不是按在 `el` 自己的滚动条上。 */
@@ -138,6 +145,8 @@ export default function WeeklyTab() {
     kind: "partial" | "full";
     missingDays: WeekPrecheckDay[];
     activityOnlyCount: number;
+    /** 能补日报的天数：今天以前、有活动、没有日报 */
+    fillCount: number;
     forceRefresh: boolean;
   } | null>(null);
 
@@ -148,6 +157,15 @@ export default function WeeklyTab() {
   // 周报用自己的模型（没单独选就跟日报），走云端或有本地文件就能生成
   const route = settings ? reportRoute(settings.ai, "weekly") : null;
   const hasModel = !!route && (Boolean(route.cloud) || route.local !== "");
+  // 补日报用日报自己的模型
+  const dailyRoute = settings ? reportRoute(settings.ai, "daily") : null;
+  const hasDailyModel = !!dailyRoute && (Boolean(dailyRoute.cloud) || dailyRoute.local !== "");
+  // 补日报按自动日报的配置挑天；那套配置删了就用默认分类，跟后端一样
+  const autoDailyProfile = ((): string | null => {
+    const visibility = settings?.ai.visibility;
+    const id = visibility?.auto.daily ?? null;
+    return id && visibility?.profiles[id] ? id : null;
+  })();
 
   // 全局 store 订阅——切走再回来还在跑的 weekly run 仍能保持"停止"按钮
   const runSnap = useSyncExternalStore(
@@ -216,6 +234,9 @@ export default function WeeklyTab() {
     };
   }, [monday, weekOffset]);
 
+  // 补日报时加一：点开的那天重读日报
+  const [dayRowsReload, setDayRowsReload] = useState(0);
+
   // 点中某天：读那天的日报
   useEffect(() => {
     if (!selected) return;
@@ -234,7 +255,54 @@ export default function WeeklyTab() {
     return () => {
       cancelled = true;
     };
-  }, [selected]);
+  }, [selected, dayRowsReload]);
+
+  /** 补日报时重读这周哪天有日报，热力图和点开的那天跟着变。
+   *  listLeft：整轮结束时，把还没补上的天放进错误条。 */
+  const refreshAfterFill = useRef<(listLeft: boolean) => void>(() => {});
+  refreshAfterFill.current = (listLeft) => {
+    const week = monday;
+    setDayRowsReload((v) => v + 1);
+    // 哪天有日报跟配置无关；没补上的天要跟后端一样按自动日报的配置算
+    api
+      .precheckWeekSummary(week, autoDailyProfile)
+      .then((r) => {
+        if (mondayRef.current !== week) return;
+        setDays(r.days);
+        // 出错时错误条已经写了原因
+        if (!listLeft || getWeeklyRunningSnapshot().topError != null) return;
+        const left = fillableDays(r.days, toDateStr(new Date()));
+        if (left.length === 0) return;
+        setTopError(
+          t("aiSummary.weekly.errors.fillLeft", {
+            count: left.length,
+            dates: formatMissingDates(left),
+          }),
+        );
+      })
+      .catch((e) => logError("weekly.daysAfterFill", e));
+  };
+  // 这一轮补过日报的那周；用户按了停止就不列没补上的天
+  const fillWeekRef = useRef<string | null>(null);
+  const stoppedRef = useRef(false);
+  // 第 n 天开始，说明前一天补完了
+  useEffect(() => {
+    const fill = runSnap.fill;
+    if (!fill || !runSnap.runningWeek) return;
+    fillWeekRef.current = runSnap.runningWeek;
+    if (fill.index > 0 && runSnap.runningWeek === mondayRef.current) {
+      refreshAfterFill.current(false);
+    }
+  }, [runSnap.fill, runSnap.runningWeek]);
+  // 整轮结束
+  useEffect(() => {
+    if (runSnap.generating) return;
+    const week = fillWeekRef.current;
+    const stopped = stoppedRef.current;
+    fillWeekRef.current = null;
+    stoppedRef.current = false;
+    if (week !== null && week === mondayRef.current) refreshAfterFill.current(!stopped);
+  }, [runSnap.generating]);
 
   // 点中某天时，点格子和面板以外的地方、或按 Esc，回到整周回顾
   const heatRef = useRef<HTMLUListElement>(null);
@@ -316,35 +384,48 @@ export default function WeeklyTab() {
       return;
     }
 
+    // 能补几天按自动日报的配置算，读不到就不给补全的选项
+    let fillCount = 0;
+    try {
+      const forFill =
+        autoDailyProfile === profile
+          ? precheck
+          : await api.precheckWeekSummary(monday, autoDailyProfile);
+      fillCount = fillableDays(forFill.days, toDateStr(new Date())).length;
+    } catch (e) {
+      logError("weekly.precheckFill", e);
+    }
+
     // 整周缺 vs 部分缺：弹对应确认框
     setPendingConfirm({
       kind: precheck.daysWithDaily === 0 ? "full" : "partial",
       missingDays,
       activityOnlyCount: precheck.daysActivityOnly,
+      fillCount,
       forceRefresh,
     });
   };
 
-  /** 用户在缺失日确认弹框点"继续生成"——以 allowMissingDays=true 跑后端。 */
-  const onConfirmMissing = async () => {
+  /** 用户在缺失日确认弹框点"继续生成"——以 allowMissingDays=true 跑后端。
+   *  fill = true：先补上今天以前缺的日报，再生成周报。 */
+  const onConfirmMissing = async (fill: boolean) => {
     if (!pendingConfirm) return;
     const force = pendingConfirm.forceRefresh;
     setPendingConfirm(null);
     try {
-      await startWeeklyGenerate(monday, force, true, profiles.selected);
+      await startWeeklyGenerate(monday, force, true, profiles.selected, fill);
     } catch {
       /* store 已设过 topError */
     }
   };
 
-  /** 把缺失日数组拼成 "MM-DD 周三, MM-DD 周四" 形式给 ConfirmDialog message。
-   *  weekday 由后端按当前 prompt 语言生成；分隔符用 ASCII 逗号兼容三语。 */
-  const formatMissingDates = (missing: WeekPrecheckDay[]): string =>
-    missing.map((d) => `${toShortDate(d.date)} ${d.weekday}`).join(", ");
-
   const onCancel = async () => {
+    stoppedRef.current = true;
     await cancelWeeklyGenerate();
   };
+
+  // 缺日报弹框里能不能选「补全日报并生成」
+  const canFill = (pendingConfirm?.fillCount ?? 0) > 0;
 
   const isRunningHere = runSnap.generating && runSnap.runningWeek === monday;
   const stage = isRunningHere ? runSnap.stage : "idle";
@@ -446,6 +527,16 @@ export default function WeeklyTab() {
   // 工具栏下面的状态行：在跑时说到哪一步，没生成时一句话，生成了说什么时候、用的哪个模型
   const status = ((): { busy: boolean; text: string } => {
     if (generating) {
+      const fill = runSnap.fill;
+      if (stage === "filling" && fill) {
+        const day = cells.find((c) => c.date === fill.date)?.longDate ?? fill.date;
+        const text = t("aiSummary.weekly.status.filling", {
+          index: fill.index + 1,
+          total: fill.total,
+          date: day,
+        });
+        return { busy: true, text };
+      }
       const text =
         enginePhase ??
         (stage === "summarizing"
@@ -749,19 +840,43 @@ export default function WeeklyTab() {
         message={
           pendingConfirm == null
             ? ""
-            : pendingConfirm.kind === "full"
-              ? pendingConfirm.activityOnlyCount > 0
-                ? t("aiSummary.weekly.confirm.fullMissing.message", {
-                    activityCount: pendingConfirm.activityOnlyCount,
-                  })
-                : t("aiSummary.weekly.confirm.fullMissing.messageNoActivity")
-              : t("aiSummary.weekly.confirm.partialMissing.message", {
-                  count: pendingConfirm.missingDays.length,
-                  dates: formatMissingDates(pendingConfirm.missingDays),
-                })
+            : [
+                pendingConfirm.kind === "full"
+                  ? pendingConfirm.activityOnlyCount > 0
+                    ? t("aiSummary.weekly.confirm.fullMissing.message", {
+                        activityCount: pendingConfirm.activityOnlyCount,
+                      })
+                    : t("aiSummary.weekly.confirm.fullMissing.messageNoActivity")
+                  : t("aiSummary.weekly.confirm.partialMissing.message", {
+                      count: pendingConfirm.missingDays.length,
+                      dates: formatMissingDates(pendingConfirm.missingDays),
+                    }),
+                canFill
+                  ? t("aiSummary.weekly.confirm.fillHint", { count: pendingConfirm.fillCount })
+                  : null,
+              ]
+                .filter(Boolean)
+                .join("\n\n")
         }
-        confirmLabel={t("aiSummary.weekly.confirm.continueAnyway")}
-        onConfirm={() => void onConfirmMissing()}
+        // 有能补的天时，补全是主按钮，「继续生成」退到旁边
+        confirmLabel={
+          canFill
+            ? t("aiSummary.weekly.confirm.fillAndGenerate")
+            : t("aiSummary.weekly.confirm.continueAnyway")
+        }
+        confirmDisabled={canFill && !hasDailyModel}
+        confirmTitle={
+          canFill && !hasDailyModel ? t("aiSummary.weekly.confirm.fillNoModelTooltip") : undefined
+        }
+        extra={
+          canFill
+            ? {
+                label: t("aiSummary.weekly.confirm.continueAnyway"),
+                onClick: () => void onConfirmMissing(false),
+              }
+            : undefined
+        }
+        onConfirm={() => void onConfirmMissing(canFill)}
         onCancel={() => setPendingConfirm(null)}
       />
     </>

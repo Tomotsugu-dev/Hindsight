@@ -23,9 +23,17 @@ import { logWarn } from "../lib/logger";
 
 /** 周报当前的子阶段：
  *  - "idle"：空闲（没在跑）
+ *  - "filling"：生成周报前，正在逐天补缺的日报
  *  - "engine_starting"：本地 llama-server 冷启动加载模型中
  *  - "summarizing"：step 2 单次 chat 在跑（无进度条，只有 spinner） */
-export type WeeklyStage = "idle" | "engine_starting" | "summarizing";
+export type WeeklyStage = "idle" | "filling" | "engine_starting" | "summarizing";
+
+/** 正在补的那一天：哪天、第几天（从 0 数）、一共几天。 */
+export interface WeeklyFillProgress {
+  date: string;
+  index: number;
+  total: number;
+}
 
 export interface WeeklyRunningSnapshot {
   /** 是否有 weekly run 正在跑。按钮"停止"<->"开始"切换的根。 */
@@ -36,6 +44,8 @@ export interface WeeklyRunningSnapshot {
   stage: WeeklyStage;
   /** 引擎冷启动提示文案；非 null 时卡片上方会显示一行 hint。 */
   enginePhase: string | null;
+  /** 补日报的进度；不在补日报时为 null。 */
+  fill: WeeklyFillProgress | null;
   /** 顶层错误；null = 无错。组件用 useSyncExternalStore 读，UI 调 clearTopError 清。 */
   topError: string | null;
 }
@@ -45,6 +55,7 @@ const EMPTY_SNAP: WeeklyRunningSnapshot = Object.freeze({
   runningWeek: null,
   stage: "idle",
   enginePhase: null,
+  fill: null,
   topError: null,
 });
 
@@ -93,6 +104,22 @@ function ensureListener(): void {
         });
         notify();
         break;
+      // 补日报：这一天自己的进度走日报事件，这里只记补到哪一天
+      case "filling_daily":
+        snap = Object.freeze({
+          ...snap,
+          generating: true,
+          runningWeek: p.date,
+          stage: "filling",
+          enginePhase: null,
+          fill: {
+            date: p.fillDate ?? "",
+            index: p.fillIndex ?? 0,
+            total: p.fillTotal ?? 0,
+          },
+        });
+        notify();
+        break;
       case "engine_starting":
         snap = Object.freeze({
           ...snap,
@@ -100,6 +127,7 @@ function ensureListener(): void {
           runningWeek: p.date,
           stage: "engine_starting",
           enginePhase: p.message ?? i18next.t("aiSummary.weekly.engineLoading"),
+          fill: null,
         });
         notify();
         break;
@@ -110,6 +138,7 @@ function ensureListener(): void {
           runningWeek: p.date,
           stage: "summarizing",
           enginePhase: null,
+          fill: null,
         });
         notify();
         break;
@@ -177,6 +206,7 @@ export function setTopError(msg: string): void {
     runningWeek: null,
     stage: "idle",
     enginePhase: null,
+    fill: null,
   });
   notify();
 }
@@ -193,6 +223,8 @@ export async function startWeeklyGenerate(
   allowMissingDays: boolean = false,
   /** 用户选的配置 id；null = 默认分类 */
   profile: string | null = null,
+  /** 先补上今天以前缺的日报，再生成周报 */
+  fillMissingDays: boolean = false,
 ): Promise<void> {
   ensureListener();
   snap = Object.freeze({
@@ -203,7 +235,13 @@ export async function startWeeklyGenerate(
   });
   notify();
   try {
-    await api.generateWeekSummary(weekStart, forceRefresh, allowMissingDays, profile);
+    await api.generateWeekSummary(
+      weekStart,
+      forceRefresh,
+      allowMissingDays,
+      profile,
+      fillMissingDays,
+    );
     // generateWeekSummary 在 all_done 后 resolve；事件流已经把 generating 置回 false
   } catch (e) {
     setTopError(localizeAiError(typeof e === "string" ? e : String(e)));

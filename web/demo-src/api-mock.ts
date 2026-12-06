@@ -1029,23 +1029,28 @@ export const api = {
     weekStart: string,
     _forceRefresh: boolean,
     _allowMissingDays: boolean = false,
+    _profile: string | null = null,
+    fillMissingDays: boolean = false,
   ): Promise<void> => {
+    if (fillMissingDays && !(await simulateFill(weekStart))) return;
     await simulateWeeklyProgress(weekStart);
   },
   precheckWeekSummary: async (weekStart: string): Promise<WeekPrecheckResp> => {
     const weekdays = weekdaysForLocale(i18n.language || "zh-CN");
     // Local midnight. `new Date("YYYY-MM-DD")` is UTC midnight, the day before west of UTC.
     const [y, m, d] = weekStart.split("-").map((s) => parseInt(s, 10));
-    return {
-      days: Array.from({ length: 7 }, (_, i) => ({
-        date: ymd(new Date(y, m - 1, d + i)),
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const date = ymd(new Date(y, m - 1, d + i));
+      return {
+        date,
         weekday: weekdays[i],
-        hasDaily: i < 5, // 前 5 天有日报
+        // 前 5 天有日报，其余的天补过或生成过也算
+        hasDaily: i < 5 || (state.daySummaries.get(`daily:${date}`)?.length ?? 0) > 0,
         hasActivity: true,
-      })),
-      daysWithDaily: 5,
-      daysActivityOnly: 2,
-    };
+      };
+    });
+    const daysWithDaily = days.filter((day) => day.hasDaily).length;
+    return { days, daysWithDaily, daysActivityOnly: 7 - daysWithDaily };
   },
   getWeekSummary: async (weekStart: string): Promise<SegmentSummaryRow | null> => {
     const row = state.daySummaries.get(`weekly:${weekStart}`)?.[0];
@@ -1784,6 +1789,33 @@ async function simulateSummaryProgress(date: string, source: string): Promise<vo
   }
 
   await emit(SUMMARY_EVENT, { phase: "all_done", date, source });
+}
+
+/**
+ * Like the app, generates the missing daily reports before today, one day at a time. Returns
+ * false, after sending the weekly `cancelled`, if the user stopped it.
+ */
+async function simulateFill(monday: string): Promise<boolean> {
+  const today = ymd(new Date());
+  const days = (await api.precheckWeekSummary(monday)).days.filter(
+    (day) => day.date < today && day.hasActivity && !day.hasDaily,
+  );
+  for (const [index, day] of days.entries()) {
+    await emit(SUMMARY_EVENT, {
+      phase: "filling_daily",
+      date: monday,
+      source: "weekly",
+      fillDate: day.date,
+      fillIndex: index,
+      fillTotal: days.length,
+    });
+    await simulateSummaryProgress(day.date, "daily");
+    if (summaryStopped) {
+      await emit(SUMMARY_EVENT, { phase: "cancelled", date: monday, source: "weekly" });
+      return false;
+    }
+  }
+  return true;
 }
 
 /**

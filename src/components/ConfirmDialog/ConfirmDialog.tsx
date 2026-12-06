@@ -22,6 +22,10 @@ interface ConfirmDialogProps {
   variant?: "primary" | "danger";
   /** Grays out the confirm button, and Enter does nothing */
   confirmDisabled?: boolean;
+  /** Tooltip of the confirm button, such as why it is grayed out */
+  confirmTitle?: string;
+  /** A second choice, shown between Cancel and the confirm button */
+  extra?: { label: string; onClick: () => void };
   /** 正在执行：确认按钮转圈，两个按钮都不能点，弹窗关不掉 */
   busy?: boolean;
   onConfirm: () => void;
@@ -39,6 +43,8 @@ export function ConfirmDialog({
   cancelLabel,
   variant = "primary",
   confirmDisabled = false,
+  confirmTitle,
+  extra,
   busy = false,
   onConfirm,
   onCancel,
@@ -101,12 +107,18 @@ export function ConfirmDialog({
           <Button disabled={busy} onClick={onCancel}>
             {cancelText}
           </Button>
+          {extra ? (
+            <Button disabled={busy} onClick={extra.onClick}>
+              {extra.label}
+            </Button>
+          ) : null}
           <Button
             variant="solid"
             tone={variant === "danger" ? "danger" : "accent"}
             icon={ConfirmIcon}
             loading={busy}
             disabled={confirmDisabled}
+            title={confirmTitle}
             onClick={onConfirm}
             // 弹窗打开时聚焦默认按钮符合 a11y 最佳实践（屏幕阅读器、键盘 user 都期望）
             // eslint-disable-next-line jsx-a11y/no-autofocus

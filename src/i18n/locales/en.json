@@ -1743,7 +1743,8 @@
       },
       "status": {
         "generated": "Generated {{time}}",
-        "failed": "The last run failed"
+        "failed": "The last run failed",
+        "filling": "Generating daily reports {{index}}/{{total}} · {{date}}"
       },
       "days": {
         "aria": "Daily reports this week",
@@ -1787,10 +1788,14 @@
       "errors": {
         "noSummaryModel": "Pick a model in the model menu first.",
         "generationFailed": "Weekly report generation failed",
+        "fillLeft": "{{count}} day(s) still have no daily report: {{dates}}. Open a day to see why.",
         "unknown": "Unknown error"
       },
       "confirm": {
         "continueAnyway": "Generate anyway",
+        "fillAndGenerate": "Fill in daily reports and generate",
+        "fillHint": "You can also first generate the {{count}} missing daily report(s) before today, then the weekly report. The model runs once for each day, so many days can take a while.",
+        "fillNoModelTooltip": "Daily reports use the daily model. Pick one in the model menu on the Daily tab first.",
         "partialMissing": {
           "title": "Some days don't have a daily report",
           "message": "{{count}} day(s) lack a daily report ({{dates}}). Those days will fall back to app stats. Continue?"

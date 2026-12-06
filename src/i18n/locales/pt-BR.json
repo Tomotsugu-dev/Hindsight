@@ -1743,7 +1743,8 @@
       },
       "status": {
         "generated": "Gerado em {{time}}",
-        "failed": "A última geração falhou"
+        "failed": "A última geração falhou",
+        "filling": "Gerando resumos diários {{index}}/{{total}} · {{date}}"
       },
       "days": {
         "aria": "Relatórios diários da semana",
@@ -1787,10 +1788,14 @@
       "errors": {
         "noSummaryModel": "Escolha primeiro um modelo no menu de modelos.",
         "generationFailed": "Falha na geração do relatório semanal",
+        "fillLeft": "{{count}} dia(s) continuam sem resumo diário: {{dates}}. Abra o dia para ver o motivo.",
         "unknown": "Erro desconhecido"
       },
       "confirm": {
         "continueAnyway": "Gerar mesmo assim",
+        "fillAndGenerate": "Completar resumos diários e gerar",
+        "fillHint": "Você também pode gerar primeiro os {{count}} resumo(s) diário(s) que faltam antes de hoje e depois o relatório semanal. O modelo roda uma vez para cada dia, então muitos dias podem demorar.",
+        "fillNoModelTooltip": "Os resumos diários usam o modelo diário. Escolha um primeiro no menu de modelos da aba Diário.",
         "partialMissing": {
           "title": "Alguns dias não têm relatório diário",
           "message": "{{count}} dia(s) sem resumo diário ({{dates}}). Esses dias usarão estatísticas de apps. Continuar?"
