@@ -34,27 +34,27 @@ struct BootstrapFile {
     data_path: Option<String>,
 }
 
-/// 启动级配置：`dirs::config_dir() / Hindsight / bootstrap.json`
+/// Holds the data folder chosen in Settings, so it is read before the database opens. For a
+/// release:
 ///   Windows: `%APPDATA%\Hindsight\bootstrap.json`
 ///   macOS:   `~/Library/Application Support/Hindsight/bootstrap.json`
 ///   Linux:   `~/.config/Hindsight/bootstrap.json`
-/// 存放的是"DB 应该开在哪里"这种 chicken-and-egg 的信息——在打开 DB 之前就要读到。
 fn config_file() -> Option<PathBuf> {
-    Some(dirs::config_dir()?.join("Hindsight").join("bootstrap.json"))
+    Some(platform::config_dir()?.join("bootstrap.json"))
 }
 
-/// 系统默认数据目录：%APPDATA%/Hindsight 等
+/// The data folder when none is chosen: [`platform::APP_DIR`] in the system data folder.
 fn default_data_root() -> PathBuf {
     dirs::data_dir()
-        .map(|p| p.join("Hindsight"))
+        .map(|p| p.join(platform::APP_DIR))
         .unwrap_or_else(|| PathBuf::from("hindsight-data"))
 }
 
-/// 当前生效的数据根：优先 `HINDSIGHT_DATA_DIR` 环境变量（仅本地多实例测试用）
-/// → 然后 bootstrap.json 里的自定义值 → 最后系统默认。
+/// Returns the data folder in use: `HINDSIGHT_DATA_DIR` if set, then the folder chosen in Settings,
+/// then the default.
 ///
-/// 环境变量是为「在同一台机器跑两个独立 Hindsight 实例模拟两台设备」的本地测试
-/// 场景，详见 [`docs/internal/local-multi-device-test.md`]。生产路径不会设置它。
+/// The variable is for running two instances on one computer as two devices. Releases do not set
+/// it.
 pub fn data_root() -> PathBuf {
     if let Ok(env_path) = std::env::var("HINDSIGHT_DATA_DIR") {
         let trimmed = env_path.trim();
@@ -792,6 +792,17 @@ mod tests {
     #[test]
     fn autostart_is_silent_when_setting_does_not_ask_for_window() {
         assert!(silent_autostart(true, false));
+    }
+
+    // 调试版（npm run tauri dev）的 bootstrap.json 和默认数据目录都在 Hindsight Dev 里。
+    // 和装好的正式版同时开时，不读写同一份数据库，在调试版里改数据目录也不会改到正式版
+    #[test]
+    #[cfg(debug_assertions)]
+    fn debug_builds_keep_their_files_apart_from_the_release() {
+        use super::{config_file, default_data_root};
+        let dev = std::path::Path::new("Hindsight Dev");
+        assert!(config_file().unwrap().ends_with(dev.join("bootstrap.json")));
+        assert!(default_data_root().ends_with(dev));
     }
 
     // 主库被更新版本升级过时对话框的文字：六种语言，有要装的版本就写出来，没有就请用户更新到

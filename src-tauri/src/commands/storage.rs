@@ -1196,9 +1196,9 @@ mod tests {
     fn set_data_root_persists_bootstrap_json_and_takes_effect() {
         let _env_lock = crate::repo::test_util::lock_data_dir_env();
 
-        let cfg = dirs::config_dir()
+        // 测试是调试构建，写的是 Hindsight Dev 里那份，碰不到正式版的 bootstrap.json
+        let cfg = crate::platform::config_dir()
             .expect("测试环境应有 config_dir")
-            .join("Hindsight")
             .join("bootstrap.json");
         let prev_file = std::fs::read(&cfg).ok();
         let _restore = BootstrapRestore {

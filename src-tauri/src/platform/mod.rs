@@ -163,6 +163,20 @@ pub const NOTIFICATION_SOUND: Option<&str> = None;
 /// Application display name; must match `productName` in `tauri.conf.json`.
 pub(crate) const PRODUCT_NAME: &str = "Backglance";
 
+/// The folder under the system data and config folders. Debug builds, such as `tauri dev`, use
+/// their own, so they can run beside an installed release without sharing its data or settings.
+pub const APP_DIR: &str = if cfg!(debug_assertions) {
+    "Hindsight Dev"
+} else {
+    "Hindsight"
+};
+
+/// The folder for files read before the database opens, such as `device.json`:
+/// [`APP_DIR`] in the system config folder.
+pub fn config_dir() -> Option<std::path::PathBuf> {
+    Some(dirs::config_dir()?.join(APP_DIR))
+}
+
 /// Auto start argument for Windows platform.
 pub const AUTOSTART_ARG: &str = "--autostart";
 
