@@ -8,7 +8,7 @@ export async function getVersion(): Promise<string> {
 }
 
 export async function getName(): Promise<string> {
-  return "Hindsight";
+  return "Backglance";
 }
 
 export async function getTauriVersion(): Promise<string> {

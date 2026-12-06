@@ -859,7 +859,7 @@ export const api = {
       ...structuredClone(mockAuthState),
       signedIn: true,
       uid: "demo-uid",
-      email: "demo@hindsight.app",
+      email: "demo@example.com",
       configured: true,
     };
     return structuredClone(state.authState);
@@ -1374,9 +1374,9 @@ async function stopAnswer(
 // 两处要一致。分项取自周统计里 Code、cursor、chrome 的本周时长，都不超过它们。
 const DEMO_PROJECT_ANSWERS: { question: string; answer: string }[] = [
   {
-    question: "这周我在 Hindsight 项目上花了多少时间？",
+    question: "这周我在 Backglance 项目上花了多少时间？",
     answer: [
-      "这周你在 Hindsight 项目上共花了约 **12 小时 36 分钟**：",
+      "这周你在 Backglance 项目上共花了约 **12 小时 36 分钟**：",
       "",
       "| 应用 | 时长 |",
       "| --- | --- |",
@@ -1386,9 +1386,9 @@ const DEMO_PROJECT_ANSWERS: { question: string; answer: string }[] = [
     ].join("\n"),
   },
   {
-    question: "這週我在 Hindsight 專案上花了多少時間？",
+    question: "這週我在 Backglance 專案上花了多少時間？",
     answer: [
-      "這週你在 Hindsight 專案上共花了約 **12 小時 36 分鐘**：",
+      "這週你在 Backglance 專案上共花了約 **12 小時 36 分鐘**：",
       "",
       "| 應用程式 | 時長 |",
       "| --- | --- |",
@@ -1398,9 +1398,9 @@ const DEMO_PROJECT_ANSWERS: { question: string; answer: string }[] = [
     ].join("\n"),
   },
   {
-    question: "How much time did I spend on the Hindsight project this week?",
+    question: "How much time did I spend on the Backglance project this week?",
     answer: [
-      "This week you spent about **12 h 36 min** on the Hindsight project:",
+      "This week you spent about **12 h 36 min** on the Backglance project:",
       "",
       "| App | Time |",
       "| --- | --- |",
@@ -1410,9 +1410,9 @@ const DEMO_PROJECT_ANSWERS: { question: string; answer: string }[] = [
     ].join("\n"),
   },
   {
-    question: "今週、Hindsight プロジェクトにどのくらい時間を使いましたか？",
+    question: "今週、Backglance プロジェクトにどのくらい時間を使いましたか？",
     answer: [
-      "今週は Hindsight プロジェクトに約 **12 時間 36 分** を使いました：",
+      "今週は Backglance プロジェクトに約 **12 時間 36 分** を使いました：",
       "",
       "| アプリ | 時間 |",
       "| --- | --- |",
@@ -1422,9 +1422,9 @@ const DEMO_PROJECT_ANSWERS: { question: string; answer: string }[] = [
     ].join("\n"),
   },
   {
-    question: "Quanto tempo passei no projeto Hindsight esta semana?",
+    question: "Quanto tempo passei no projeto Backglance esta semana?",
     answer: [
-      "Esta semana você passou cerca de **12 h 36 min** no projeto Hindsight:",
+      "Esta semana você passou cerca de **12 h 36 min** no projeto Backglance:",
       "",
       "| App | Tempo |",
       "| --- | --- |",
@@ -1434,9 +1434,9 @@ const DEMO_PROJECT_ANSWERS: { question: string; answer: string }[] = [
     ].join("\n"),
   },
   {
-    question: "¿Cuánto tiempo dediqué al proyecto Hindsight esta semana?",
+    question: "¿Cuánto tiempo dediqué al proyecto Backglance esta semana?",
     answer: [
-      "Esta semana dedicaste unas **12 h 36 min** al proyecto Hindsight:",
+      "Esta semana dedicaste unas **12 h 36 min** al proyecto Backglance:",
       "",
       "| App | Tiempo |",
       "| --- | --- |",
@@ -1461,7 +1461,7 @@ function chatDemoAnswer(question: string): {
         {
           index: 1,
           app: "Visual Studio Code",
-          title: "hindsight — src/pages/Chat/ChatPage.tsx",
+          title: "Backglance — src/pages/Chat/ChatPage.tsx",
           startedTs: `${day}T10:12:00+08:00`,
           endedTs: `${day}T11:03:00+08:00`,
           framePath: null,
@@ -1469,7 +1469,7 @@ function chatDemoAnswer(question: string): {
         {
           index: 2,
           app: "Cursor",
-          title: "hindsight — web/demo-src/fixtures.ts",
+          title: "Backglance — web/demo-src/fixtures.ts",
           startedTs: `${day}T14:20:00+08:00`,
           endedTs: `${day}T15:30:00+08:00`,
           framePath: null,
@@ -1477,7 +1477,7 @@ function chatDemoAnswer(question: string): {
         {
           index: 3,
           app: "Google Chrome",
-          title: "Hindsight — README",
+          title: "Backglance — README",
           startedTs: `${day}T16:20:00+08:00`,
           endedTs: `${day}T16:41:00+08:00`,
           framePath: "/demo/screenshots/github-readme.jpg",
@@ -1503,7 +1503,7 @@ function chatDemoAnswer(question: string): {
       {
         index: 1,
         app: "Visual Studio Code",
-        title: "hindsight — src/pages/Chat/ChatPage.tsx",
+        title: "Backglance — src/pages/Chat/ChatPage.tsx",
         startedTs: `${today}T10:12:00+08:00`,
         endedTs: `${today}T11:03:00+08:00`,
         framePath: null,
@@ -1511,7 +1511,7 @@ function chatDemoAnswer(question: string): {
       {
         index: 2,
         app: "Google Chrome",
-        title: "Hindsight — README",
+        title: "Backglance — README",
         startedTs: `${today}T14:20:00+08:00`,
         endedTs: `${today}T14:41:00+08:00`,
         framePath: "/demo/screenshots/github-readme.jpg",
@@ -1539,43 +1539,43 @@ const DEMO_SCREENS: {
   {
     sessionId: 1,
     app: "Google Chrome",
-    title: "Tomotsugu-dev/Hindsight — GitHub",
+    title: "Tomotsugu-dev/Backglance — GitHub",
     dayOffset: 0,
     start: "14:08",
     end: "14:16",
     frame: "/demo/screenshots/github-files.jpg",
     text: [
-      "Tomotsugu-dev / Hindsight",
+      "Tomotsugu-dev / Backglance",
       "Local-first desktop activity tracker — see where your hours go, with on-device AI daily summaries and optional multi-device sync",
       "hindsight.kyosweb.com",
-      "activity-tracker ai cross-platform daily-reports llm local-first privacy screen-time time-tracker",
-      ".github/workflows .vscode docs scripts src-tauri src web CONTRIBUTING.md",
-      "chore(vscode): point rust-analyzer at src-tauri/Cargo.toml",
-      "feat(ui): add website icons, filters, and sorting to the Websites tab",
-      "Hindsight v0.9.1",
+      "activity-tracker ai cross-platform daily-reports llm local-first screen-time time-tracker time-tracking-app",
+      ".github .vscode docs packaging/arch scripts src-tauri src web .gitattributes .gitignore .nvmrc",
+      "chore: show src-tauri/icons in the VS Code explorer",
+      "test(web): add a widest locale to the web demo",
+      "GPL-3.0 license",
     ].join("\n"),
   },
   {
     sessionId: 2,
     app: "Google Chrome",
-    title: "Hindsight — README",
+    title: "Backglance — README",
     dayOffset: 0,
     start: "14:20",
     end: "14:41",
     frame: "/demo/screenshots/github-readme.jpg",
     text: [
+      "Key Features",
+      "See where your time goes — Automatically records computer activity in the background and visualizes it in a range of charts, with statistics by activity category (such as entertainment or work)",
+      "AI daily report — A local model summarizes your activities throughout the day into a daily report",
+      'AI chat — Ask "What did I do today?" or "How long did I spend on project X this month?" — answered from your own records',
+      "Multi-device aggregation — Optionally sync activity data with Google Drive or WebDAV and combine data from multiple devices for analysis",
       "Local & privacy-first — Data stays on your machine by default",
-      "Why Hindsight",
-      'Have you ever closed the laptop at midnight feeling like you "worked all day" but couldn\'t say what you actually got done? A while back I went hunting for a tracker to fix exactly that. Tried a bunch — none of them stuck:',
-      "ActivityWatch — open-source, privacy-first, technically ticks all the right boxes. Honest take: the UI just doesn't pull me in. I'd install it, look at it once, never open it again.",
-      "WorkReview — couldn't find one with both (a) cross-device visibility and (b) an hourly timeline like iPhone's Screen Time. I really wanted that \"what was I doing at 3pm\" zoomable view for desktop, and nothing had it the way I wanted.",
-      'Toggl / RescueTime / paid SaaS — these feel built for teams and HR-style "billable hours" tracking. The dashboards are dense, the flow is project-tagging-first, and the data lives on someone else\'s servers. Wrong tool for "personal awareness."',
-      "To fix exactly these gaps, I built Hindsight.",
+      "Plugin marketplace — Users and developers can create their own plugin tools to boost productivity. Learn more in the Plugin Marketplace",
+      "Custom themes — Import a theme file from Settings → Appearance → Custom Themes to customize colors, light or dark mode, and page layout.",
       "Quick Start. Download the installer for your platform from Releases and install it.",
-      "Windows. Download hindsight_x.y.z_x64-setup.exe and double-click to install.",
-      'First launch will trigger "Windows protected your PC" — the installer is not yet signed with an EV code-signing certificate, so SmartScreen will block it. Click "More info" → "Run anyway" to continue.',
-      "macOS. Download hindsight_x.y.z_universal.dmg (Apple Silicon + Intel universal binary), double-click to mount, then drag Hindsight into the Applications folder. The app is signed with an Apple Developer certificate and notarized, so it opens normally without any Gatekeeper warning.",
-      "All activity data and screenshots are stored locally by default. If you enable Google Drive sync, only activity metadata will be uploaded, screenshots will not be uploaded.",
+      "Windows. Download Backglance_x.y.z_x64-setup.exe and double-click to install.",
+      'The installer is not code-signed yet, so Windows may show "Windows protected your PC". Click "More info" → "Run anyway".',
+      "macOS. Download Backglance_x.y.z_universal.dmg, double-click to mount, then drag Backglance into the Applications folder.",
     ].join("\n"),
   },
   {
@@ -1685,7 +1685,7 @@ function mockAppDetail(kind: "hours" | "days", count: number, iconProcess: strin
   return {
     buckets,
     titles: [
-      { title: `hindsight — ${name}`, secs: 5400, host: null },
+      { title: `Backglance — ${name}`, secs: 5400, host: null },
       { title: `docs / design notes — ${name}`, secs: 2700, host: null },
       { title: "GitHub — Pull Request #42", secs: 1500, host: null },
     ],
