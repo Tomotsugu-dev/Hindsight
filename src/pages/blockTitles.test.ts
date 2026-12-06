@@ -75,3 +75,21 @@ it("页面标题、大标题和区块标题一样粗", () => {
   expect(token("--font-weight-display")).toBe(token("--font-weight-title"));
   expect(token("--font-weight-headline")).toBe(token("--font-weight-title"));
 });
+
+// 标题右边的时间：西班牙语的标题长，以前会把「44 h 21 min」「19/12 sáb」挤成两行。标题可以折行，时间不行
+it.each([
+  ["日统计", TODAY_CSS],
+  ["周统计", WEEK_CSS],
+  ["月统计", MONTH_CSS],
+  ["全部历史", HISTORY_CSS],
+])("%s卡片标题旁的总时长不折行", (_, css) => {
+  expect(value(css, ".cardTotal", "white-space")).toBe("nowrap");
+});
+
+it.each([
+  ["日统计", TODAY_CSS],
+  ["周统计", WEEK_CSS],
+  ["月统计", MONTH_CSS],
+])("%s卡片标题旁选中的时段不折行", (_, css) => {
+  expect(value(css, ".selectionLabel", "white-space")).toBe("nowrap");
+});
